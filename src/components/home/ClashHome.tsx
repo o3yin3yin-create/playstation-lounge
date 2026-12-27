@@ -11,9 +11,10 @@ import { TransferSessionModal } from '../admin/TransferSessionModal';
 import { CheckoutModal } from '../admin/CheckoutModal';
 import { AddDeviceModal } from '../admin/AddDeviceModal';
 import { ManageDevicesModal } from '../admin/ManageDevicesModal';
+import { TimeUpAlarm } from '../admin/TimeUpAlarm';
 
 export const ClashHome: React.FC = () => {
-  const { devices, sessions, settings } = useLounge();
+  const { devices, sessions, settings, extendSession } = useLounge();
 
   // Selected device for full details modal
   const [selectedDevice, setSelectedDevice] = useState<Device | null>(null);
@@ -39,6 +40,7 @@ export const ClashHome: React.FC = () => {
       
       {/* Centered Mobile/Tablet App Shell matching user's sketch */}
       <div className="w-full max-w-lg mx-auto flex flex-col space-y-4">
+        <TimeUpAlarm onCheckout={(s) => setCheckoutSession(s)} onExtend={(s, m) => extendSession(s.id, m)} />
         
         {/* Top Header Bar: big bold "Clash." wordmark and the devices editor.
             Role, cloud sync, theme and lock controls live in the admin bar above. */}

@@ -155,7 +155,7 @@ export const CafePOS: React.FC = () => {
               <Coffee className="w-10 h-10 text-[#8C8C8C] mx-auto opacity-50" />
               <div className="text-white font-bold text-sm">مفيش أصناف</div>
               <p className="text-xs text-[#8C8C8C]">
-                Click &quot;Add Menu Item&quot; to add tea, coffee, cold drinks, or snacks.
+                اضغط «إضافة صنف» تضيف شاي أو قهوة أو مشروبات باردة أو سناكس.
               </p>
             </div>
           ) : (

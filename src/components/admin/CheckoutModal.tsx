@@ -99,7 +99,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ session, onClose }
                 <span className="flex items-center gap-1.5">
                   {stats.appliedRule === 'grace_period' && (
                     <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">
-                      Grace Period (Free)
+                      فترة السماح (مجانًا)
                     </span>
                   )}
                   {stats.appliedRule === 'minimum_charge' && (

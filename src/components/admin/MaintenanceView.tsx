@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { Wrench, Plus, Check } from 'lucide-react';
 import { useLounge } from '../../context/LoungeContext';
-import { formatCurrency } from '../../lib/calculations';
+import { formatCurrency, formatArabicDateTime, formatItemCount } from '../../lib/calculations';
 import { MaintenanceItem } from '../../types';
 
 export const MaintenanceView: React.FC = () => {
@@ -66,13 +66,13 @@ export const MaintenanceView: React.FC = () => {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="p-5 rounded-3xl bg-[#141414] border border-[#333333] shadow-xl">
           <div className="text-xs font-bold text-[#A3A3A3] mb-1">في الصيانة</div>
-          <div className="text-2xl font-black text-white">{pendingList.length} items</div>
+          <div className="text-2xl font-black text-white">{formatItemCount(pendingList.length)}</div>
           <p className="text-[11px] text-[#8C8C8C] mt-1">تحت الفحص أو الإصلاح</p>
         </div>
 
         <div className="p-5 rounded-3xl bg-[#141414] border border-[#333333] shadow-xl">
           <div className="text-xs font-bold text-white mb-1">اتصلحت</div>
-          <div className="text-2xl font-black text-white">{repairedList.length} items</div>
+          <div className="text-2xl font-black text-white">{formatItemCount(repairedList.length)}</div>
           <p className="text-[11px] text-[#8C8C8C] mt-1">جاهز للاستخدام</p>
         </div>
 
@@ -115,7 +115,7 @@ export const MaintenanceView: React.FC = () => {
                 </p>
 
                 <div className="flex items-center justify-between pt-2">
-                  <span className="text-[11px] text-[#8C8C8C]">{item.createdAt}</span>
+                  <span className="text-[11px] text-[#8C8C8C]">{formatArabicDateTime(item.createdAt)}</span>
                   <button
                     onClick={() => resolveMaintenanceLog(item.id)}
                     className="px-4 py-2 rounded-full border border-[#333333] bg-[#1A1A1A] hover:bg-emerald-600 hover:text-white hover:border-emerald-600 text-[#DEDEDE] text-xs font-bold flex items-center gap-1.5 transition-all shadow-sm"

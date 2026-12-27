@@ -67,7 +67,7 @@ export const DigitalMenu: React.FC = () => {
               <h3 className="font-bold text-sm text-white">{item.name}</h3>
               <p className="text-xs text-[#8C8C8C] mt-0.5">
                 {item.category === 'hot'
-                  ? 'Hot'
+                  ? 'سخن'
                   : item.category === 'cold'
                   ? 'بارد'
                   : item.category === 'fresh'

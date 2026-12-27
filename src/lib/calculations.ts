@@ -50,6 +50,15 @@ export function formatArabicTime(value?: string | Date): string {
 /**
  * Format duration in minutes to readable English string (e.g. 1h 45m)
  */
+/** Arabic count phrasing for list sizes (١ عنصر، عنصرين، ٣ عناصر …). */
+export function formatItemCount(count: number): string {
+  if (count === 0) return 'مفيش عناصر';
+  if (count === 1) return 'عنصر واحد';
+  if (count === 2) return 'عنصرين';
+  if (count <= 10) return `${count} عناصر`;
+  return `${count} عنصر`;
+}
+
 export function formatMinutesArabic(totalMinutes: number): string {
   if (totalMinutes < 0) totalMinutes = 0;
   const hours = Math.floor(totalMinutes / 60);

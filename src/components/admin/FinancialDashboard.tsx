@@ -361,7 +361,7 @@ export const FinancialDashboard: React.FC = () => {
                 <input
                   type="text"
                   required
-                  placeholder="e.g. Soda cans wholesale, controller maintenance..."
+                  placeholder="مثلاً بضاعة مشروبات، صيانة دراع..."
                   value={expenseTitle}
                   onChange={(e) => setExpenseTitle(e.target.value)}
                   className="w-full p-2.5 rounded-xl bg-[#1A1A1A] border border-[#333333] text-white text-xs placeholder-[#8C8C8C] focus:outline-none focus:border-white"

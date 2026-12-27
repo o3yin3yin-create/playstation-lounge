@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { Trophy, Calendar, DollarSign, Users, PlusCircle, CheckCircle2, Sparkles } from 'lucide-react';
 import { useLounge } from '../../context/LoungeContext';
-import { formatCurrency } from '../../lib/calculations';
+import { formatCurrency, formatArabicDateTime } from '../../lib/calculations';
 
 export const TournamentsView: React.FC = () => {
   const { tournaments, addTournamentParticipant } = useLounge();
@@ -34,7 +34,7 @@ export const TournamentsView: React.FC = () => {
             <span>بطولات وتحديات Clash</span>
           </div>
           <h1 className="text-2xl md:text-3xl font-black text-white flex items-baseline gap-2">
-            PlayStation Leagues &amp; Tournaments
+            بطولات ودوريات PlayStation
           </h1>
           <p className="text-xs md:text-sm text-[#8C8C8C] mt-1 max-w-xl">
             نافس في بطولات EA FC 25 وTekken 8 وPES. تحدّى أحسن اللاعبين واكسب جوائز كاش!
@@ -70,7 +70,7 @@ export const TournamentsView: React.FC = () => {
               <div className="grid grid-cols-2 gap-2 text-xs pt-1">
                 <div className="p-3 rounded-2xl bg-[#1A1A1A] border border-[#333333]/60">
                   <span className="text-[#8C8C8C] block text-[10px] mb-0.5">التاريخ والوقت:</span>
-                  <span className="font-bold text-white">{t.date}</span>
+                  <span className="font-bold text-white">{formatArabicDateTime(t.date)}</span>
                 </div>
 
                 <div className="p-3 rounded-2xl bg-[#1A1A1A] border border-[#333333]/60">
@@ -85,7 +85,7 @@ export const TournamentsView: React.FC = () => {
                   <Sparkles className="w-4 h-4" />
                   الجوائز:
                 </span>
-                <span className="text-white font-extrabold">{t.prizePool}</span>
+                <span className="text-white font-extrabold">{String(t.prizePool || '').replace(/\s*EGP\s*/gi, ' ').trim()} ج.م</span>
               </div>
 
               {/* Participants */}
@@ -95,7 +95,7 @@ export const TournamentsView: React.FC = () => {
                     <Users className="w-3.5 h-3.5 text-[#8C8C8C]" />
                     اللاعبين المسجلين:
                   </span>
-                  <span className="text-white font-bold">{t.participants.length} players</span>
+                  <span className="text-white font-bold">{t.participants.length} لاعب</span>
                 </div>
 
                 <div className="flex flex-wrap gap-1.5">
@@ -145,7 +145,7 @@ export const TournamentsView: React.FC = () => {
                 <input
                   type="text"
                   required
-                  placeholder="e.g. Youssef Ahmed"
+                  placeholder="مثلاً يوسف أحمد"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   className="w-full p-2.5 rounded-xl bg-[#1A1A1A] border border-[#333333] text-white text-xs placeholder-[#8C8C8C] focus:border-white focus:outline-none"

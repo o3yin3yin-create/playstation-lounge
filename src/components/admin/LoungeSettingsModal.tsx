@@ -73,7 +73,7 @@ export const LoungeSettingsModal: React.FC<LoungeSettingsModalProps> = ({ onClos
               </div>
             </div>
             <p className="text-[11px] text-[#8C8C8C] leading-relaxed">
-              If a customer leaves or cancels within this duration, gaming time cost is completely waived (0 EGP).
+              لو العميل مشي أو ألغى خلال المدة دي، حساب وقت اللعب بيتلغى بالكامل (0 ج.م).
             </p>
           </div>
 

@@ -130,7 +130,7 @@ export const ManageDevicesModal: React.FC<ManageDevicesModalProps> = ({ onClose,
                     <label className="block text-xs font-semibold text-[#DEDEDE] mb-1">ملاحظات / الشاشة:</label>
                     <input
                       type="text"
-                      placeholder="e.g. 55 inch TV"
+                      placeholder="مثلاً شاشة 55 بوصة"
                       value={editNotes}
                       onChange={(e) => setEditNotes(e.target.value)}
                       className="w-full p-2.5 rounded-xl bg-[#141414] border border-[#333333] text-white text-xs focus:outline-none focus:border-white"

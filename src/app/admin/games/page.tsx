@@ -97,7 +97,7 @@ export default function AdminGamesPage() {
 
                   <div className="flex items-center gap-2">
                     <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-[#1A1A1A] border border-[#333333] text-[#DEDEDE] font-semibold whitespace-nowrap">
-                      {game.psVersion}
+                      {game.psVersion === 'Both' ? 'الاتنين' : game.psVersion}
                     </span>
                     <button
                       onClick={() => {
@@ -115,10 +115,10 @@ export default function AdminGamesPage() {
               </div>
 
               <div className="pt-3 border-t border-[#333333]/50 space-y-1.5 text-xs">
-                <div className="text-[#8C8C8C] font-semibold">Installed on ({devicesWithGame.length}):</div>
+                <div className="text-[#8C8C8C] font-semibold">متسطّبة على ({devicesWithGame.length}):</div>
                 <div className="flex flex-wrap gap-1.5">
                   {devicesWithGame.length === 0 ? (
-                    <span className="text-[#8C8C8C]/60 text-[11px]">مش متسطّبة</span>
+                    <span className="text-[#8C8C8C]/60 text-[11px]">مش متاحة</span>
                   ) : (
                     devicesWithGame.map((d) => (
                       <span
@@ -156,7 +156,7 @@ export default function AdminGamesPage() {
                 <input
                   type="text"
                   required
-                  placeholder="e.g. EA SPORTS FC 25, GTA V..."
+                  placeholder="مثلاً EA SPORTS FC 25، GTA V..."
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   className="w-full p-2.5 rounded-xl bg-[#1A1A1A] border border-[#333333] text-white text-xs placeholder-[#8C8C8C] focus:outline-none focus:border-white"
@@ -182,7 +182,7 @@ export default function AdminGamesPage() {
                   <input
                     type="text"
                     required
-                    placeholder="e.g. 1 - 4 Players"
+                    placeholder="مثلاً من 1 لـ 4 لاعبين"
                     value={playersCount}
                     onChange={(e) => setPlayersCount(e.target.value)}
                     className="w-full p-2.5 rounded-xl bg-[#1A1A1A] border border-[#333333] text-white text-xs placeholder-[#8C8C8C] focus:outline-none focus:border-white"

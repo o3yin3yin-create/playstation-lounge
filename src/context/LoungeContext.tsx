@@ -882,7 +882,10 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       prev.map((s) => {
         if (s.id !== sessionId || s.status !== 'active') return s;
         if (s.sessionType !== 'fixed') return s;
-        return { ...s, plannedMinutes: (s.plannedMinutes || 0) + extra };
+        // Extend from now, not from the original plan: the extra minutes have to
+        // be minutes the customer can still play, and the alarm has to clear.
+        const elapsedMinutes = Math.max(0, (Date.now() - new Date(s.startTime).getTime()) / 60000);
+        return { ...s, plannedMinutes: Math.ceil(elapsedMinutes) + extra };
       })
     );
   };

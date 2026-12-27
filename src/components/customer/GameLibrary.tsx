@@ -24,7 +24,7 @@ export const GameLibrary: React.FC = () => {
             <span className="text-xs font-bold text-[#8C8C8C] uppercase tracking-wider">مكتبة الألعاب</span>
           </div>
           <p className="text-xs text-[#8C8C8C] mt-1">
-            دوّر على لعبة وشوف متسطّبة على أنهي أجهزة
+            دوّر على لعبة وشوف متاحة على أنهي أجهزة
           </p>
         </div>
 
@@ -59,7 +59,7 @@ export const GameLibrary: React.FC = () => {
                 <div className="flex items-start justify-between gap-2">
                   <h3 className="font-bold text-base text-white">{game.title}</h3>
                   <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-[#1A1A1A] border border-[#333333] text-[#DEDEDE] font-semibold whitespace-nowrap">
-                    {game.psVersion}
+                    {game.psVersion === 'Both' ? 'الاتنين' : game.psVersion}
                   </span>
                 </div>
 
@@ -72,10 +72,10 @@ export const GameLibrary: React.FC = () => {
               </div>
 
               <div className="pt-3 border-t border-[#333333]/50 space-y-1.5 text-xs">
-                <div className="text-[#8C8C8C] font-semibold">Available on ({devicesWithGame.length}):</div>
+                <div className="text-[#8C8C8C] font-semibold">متاحة على ({devicesWithGame.length}):</div>
                 <div className="flex flex-wrap gap-1.5">
                   {devicesWithGame.length === 0 ? (
-                    <span className="text-[#8C8C8C]/60 text-[11px]">مش متسطّبة حالياً</span>
+                    <span className="text-[#8C8C8C]/60 text-[11px]">مش متاحة حالياً</span>
                   ) : (
                     devicesWithGame.map((d) => (
                       <span

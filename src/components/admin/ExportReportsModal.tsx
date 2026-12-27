@@ -79,7 +79,7 @@ export const ExportReportsModal: React.FC<ExportReportsModalProps> = ({ onClose,
                   Closed Invoices ({sessions.filter((s) => s.status === 'completed').length})
                 </div>
                 <div className="text-[11px] text-[#8C8C8C] mt-0.5">
-                  All completed bills, orders breakdown, rates & totals
+                  كل الفواتير المقفولة وتفاصيل الطلبات والأسعار والإجماليات
                 </div>
               </div>
             </div>
@@ -106,7 +106,7 @@ export const ExportReportsModal: React.FC<ExportReportsModalProps> = ({ onClose,
                   ملخص الوردية الحالية
                 </div>
                 <div className="text-[11px] text-[#8C8C8C] mt-0.5">
-                  Cashier, gross revenues, expenses & drawer cash
+                  الكاشير والإيرادات والمصاريف وكاش الدرج
                 </div>
               </div>
             </div>
@@ -161,10 +161,10 @@ export const ExportReportsModal: React.FC<ExportReportsModalProps> = ({ onClose,
               </div>
               <div>
                 <div className="font-bold text-sm text-white group-hover:text-blue-400 transition-colors">
-                  Full Database Backup (.JSON)
+                  نسخة احتياطية كاملة (.JSON)
                 </div>
                 <div className="text-[11px] text-[#8C8C8C] mt-0.5">
-                  Complete offline snapshot of all screens, menu, sessions & settings
+                  نسخة كاملة من كل الشاشات والمنيو والجلسات والإعدادات
                 </div>
               </div>
             </div>

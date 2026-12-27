@@ -54,7 +54,7 @@ export const AuthLockScreen: React.FC = () => {
             <span dir="ltr" className="inline-block">Clash<span className="text-white">.</span></span>
           </h1>
           <p className="text-xs text-[#8C8C8C] uppercase tracking-wider font-bold">
-            Staff &amp; Operations Access
+            دخول الموظفين والإدارة
           </p>
           <p className="text-xs text-[#8C8C8C]/80 max-w-xs mx-auto">
             اكتب كلمة السر لفتح لوحة الإدارة والكاشير

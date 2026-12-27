@@ -217,7 +217,7 @@ export const TournamentsAdminView: React.FC = () => {
                 <input
                   type="text"
                   required
-                  placeholder="e.g. EA FC 25 Ramadan Cup"
+                  placeholder="مثلاً كأس رمضان EA FC 25"
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   className="w-full p-2.5 rounded-xl bg-[#1A1A1A] border border-[#333333] text-white text-xs focus:outline-none focus:border-white"

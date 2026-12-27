@@ -81,7 +81,7 @@ export const AddDeviceModal: React.FC<AddDeviceModalProps> = ({ onClose }) => {
             <input
               type="text"
               required
-              placeholder="e.g. Device 05 or VIP Room 2"
+              placeholder="مثلاً جهاز 5 أو غرفة VIP 2"
               value={name}
               onChange={(e) => setName(e.target.value)}
               className="w-full p-2.5 rounded-2xl bg-[#1A1A1A] border border-[#333333] text-white text-xs focus:outline-none focus:border-white"
@@ -175,7 +175,7 @@ export const AddDeviceModal: React.FC<AddDeviceModalProps> = ({ onClose }) => {
             <label className="block text-xs font-semibold text-[#DEDEDE] mb-1">مواصفات الشاشة / الغرفة:</label>
             <input
               type="text"
-              placeholder="e.g. 55 inch 4K HDR TV"
+              placeholder="مثلاً شاشة 55 بوصة 4K"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               className="w-full p-2.5 rounded-2xl bg-[#1A1A1A] border border-[#333333] text-white text-xs focus:outline-none focus:border-white"

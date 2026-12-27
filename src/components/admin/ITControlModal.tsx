@@ -315,7 +315,7 @@ export const ITControlModal: React.FC<ITControlModalProps> = ({ onClose }) => {
                 <span className="text-[#8C8C8C]">قاعدة البيانات المركزية:</span>
                 <span className="font-bold text-white flex items-center gap-1.5">
                   <span className="w-2 h-2 rounded-full bg-emerald-400 inline-block animate-pulse" />
-                  Synced (data/lounge-db.json)
+                  متزامن (data/lounge-db.json)
                 </span>
               </div>
 
