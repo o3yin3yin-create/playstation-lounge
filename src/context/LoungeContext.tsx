@@ -736,7 +736,7 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       startTime: new Date().toISOString(),
       orders: [],
       discount: 0,
-      customerName: sanitizeText(customerName || 'عميل كاش', 60),
+      customerName: sanitizeText(customerName || 'عميل بدون اسم', 60),
       customerPhone: sanitizePhone(customerPhone),
       status: 'active',
       hourlyRate: rate,

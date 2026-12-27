@@ -18,8 +18,8 @@ export const AdminHeaderBar: React.FC = () => {
             <button
               onClick={() => forceSync()}
               className="p-1.5 text-[#8C8C8C] hover:text-[#DEDEDE] rounded-lg transition-colors cursor-pointer"
-              title="أوفلاين - اضغط للمزامنة"
-              aria-label="أوفلاين - اضغط للمزامنة"
+              title="غير متصل — اضغط للمزامنة"
+              aria-label="غير متصل — اضغط للمزامنة"
             >
               <CloudOff className="w-4 h-4" />
             </button>

@@ -258,7 +258,7 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
               <div className="flex items-center justify-between p-3.5 rounded-2xl bg-[#1A1A1A] border border-[#333333] text-xs">
                 <div className="flex items-center gap-2">
                   <User className="w-4 h-4 text-white" />
-                  <span className="font-semibold text-white">{session.customerName || 'عميل مباشر'}</span>
+                  <span className="font-semibold text-white">{session.customerName || 'عميل بدون اسم'}</span>
                 </div>
                 <div className="flex items-center gap-1.5">
                   <span className="px-2.5 py-0.5 rounded-full bg-[#2E2E2E] text-[#DEDEDE] font-medium text-[11px] border border-[#333333]/60">

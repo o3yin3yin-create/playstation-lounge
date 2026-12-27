@@ -1,15 +1,7 @@
 import { GameSession, Shift, Expense } from '../types';
-import { formatArabicDate, formatArabicTime, formatPaymentMethod } from './calculations';
+import { formatArabicDate, formatArabicTime, formatPaymentMethod, EXPENSE_CATEGORY_LABELS } from './calculations';
 
-/** Arabic labels for the exported reports, matching the wording on screen. */
-const EXPENSE_CATEGORY_AR: Record<string, string> = {
-  rent: 'إيجار',
-  electricity: 'كهرباء',
-  maintenance: 'صيانة',
-  supplies: 'بضاعة ومستلزمات',
-  salaries: 'رواتب',
-  other: 'أخرى',
-};
+/** Report labels match the wording on screen. */
 
 /**
  * Escapes a cell value for standard CSV format
@@ -162,7 +154,7 @@ export function exportExpensesToCSV(expenses: Expense[]) {
     escapeCSV(exp.id),
     escapeCSV(formatArabicDate(exp.date)),
     escapeCSV(exp.title),
-    escapeCSV(EXPENSE_CATEGORY_AR[exp.category] || exp.category),
+    escapeCSV(EXPENSE_CATEGORY_LABELS[exp.category] || exp.category),
     escapeCSV(exp.amount),
     escapeCSV(exp.recordedBy || 'أدمن'),
     escapeCSV(exp.notes || '-')

@@ -12,7 +12,7 @@ import {
   FileSpreadsheet
 } from 'lucide-react';
 import { useLounge } from '../../context/LoungeContext';
-import { formatCurrency, formatMinutes, computeShiftTotals, formatPaymentMethod } from '../../lib/calculations';
+import { formatCurrency, formatMinutes, computeShiftTotals, formatPaymentMethod, EXPENSE_CATEGORY_LABELS } from '../../lib/calculations';
 import { NumericInput } from '../shared/NumericInput';
 import { Expense, GameSession } from '../../types';
 import { InvoiceDetailsModal } from './InvoiceDetailsModal';
@@ -303,7 +303,7 @@ export const FinancialDashboard: React.FC = () => {
                   <div>
                     <div className="font-bold text-white">{exp.title}</div>
                     <div className="text-[11px] text-[#8C8C8C] mt-0.5">
-                      {exp.notes || 'مصروف عام'}
+                      {exp.notes || EXPENSE_CATEGORY_LABELS[exp.category] || 'مصروف'}
                     </div>
                   </div>
                   <div className="font-black text-[#D4D4D4]">

@@ -59,6 +59,16 @@ export function formatItemCount(count: number): string {
   return `${count} عنصر`;
 }
 
+/** Arabic labels for expense categories, shared by the screen and the CSV export. */
+export const EXPENSE_CATEGORY_LABELS: Record<string, string> = {
+  rent: 'إيجار',
+  electricity: 'كهرباء',
+  maintenance: 'صيانة',
+  supplies: 'بضاعة ومستلزمات',
+  salaries: 'رواتب',
+  other: 'مصاريف عامة',
+};
+
 /** Arabic label for a stored payment method enum. */
 export function formatPaymentMethod(method?: string): string {
   if (method === 'card') return 'كارت';
