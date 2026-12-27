@@ -561,7 +561,7 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         const bc = new BroadcastChannel('clash_realtime_sync');
         bc.onmessage = (event) => {
           if (event.data) {
-            applyServerState(event.data);
+            applyServerState(event.data, undefined, { allowTheme: false });
           }
         };
         broadcastChannelRef.current = bc;
@@ -585,7 +585,11 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       eventSource.onmessage = (event) => {
         try {
           const parsed = JSON.parse(event.data);
-          applyServerState(parsed);
+          // Two serverless instances can broadcast their own copy of the state;
+          // letting them repaint the theme is what made the colours oscillate.
+          // The theme is adopted once at load, then only the device that changed
+          // it decides.
+          applyServerState(parsed, undefined, { allowTheme: false });
         } catch {}
       };
     } catch {}
