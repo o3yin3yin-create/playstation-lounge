@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { useLounge } from '../../context/LoungeContext';
 import { formatCurrency, formatMinutes, computeShiftTotals, formatPaymentMethod } from '../../lib/calculations';
+import { NumericInput } from '../shared/NumericInput';
 import { Expense, GameSession } from '../../types';
 import { InvoiceDetailsModal } from './InvoiceDetailsModal';
 import { LoungeSettingsModal } from './LoungeSettingsModal';
@@ -371,12 +372,11 @@ export const FinancialDashboard: React.FC = () => {
               <div className="grid grid-cols-2 gap-2">
                 <div>
                   <label className="block text-xs font-semibold text-[#DEDEDE] mb-1">المبلغ (ج.م):</label>
-                  <input
-                    type="number"
-                    min="1"
-                    required
-                    value={expenseAmount || ''}
-                    onChange={(e) => setExpenseAmount(Number(e.target.value))}
+                  <NumericInput
+                    min={0}
+                    value={expenseAmount}
+                    onNumberChange={setExpenseAmount}
+                    placeholder="0"
                     className="w-full p-2.5 rounded-xl bg-[#1A1A1A] border border-[#333333] text-white text-sm font-bold focus:outline-none focus:border-white"
                   />
                 </div>
@@ -473,12 +473,11 @@ export const FinancialDashboard: React.FC = () => {
                 <label className="block text-xs font-semibold text-[#DEDEDE] mb-1">
                   الكاش الفعلي في الدرج:
                 </label>
-                <input
-                  type="number"
-                  required
-                  value={actualClosingCash || ''}
-                  onChange={(e) => setActualClosingCash(Number(e.target.value))}
-                  placeholder="اكتب الكاش اللي عددته"
+                <NumericInput
+                  min={0}
+                  value={actualClosingCash}
+                  onNumberChange={setActualClosingCash}
+                  placeholder="اكتب الكاش اللي عددته (0 لو الدرج فاضي)"
                   className="w-full p-2.5 rounded-xl bg-[#1A1A1A] border border-[#333333] text-white text-sm font-bold focus:outline-none focus:border-white"
                 />
               </div>
@@ -532,12 +531,11 @@ export const FinancialDashboard: React.FC = () => {
 
               <div>
                 <label className="block text-xs font-semibold text-[#DEDEDE] mb-1">كاش البداية في الدرج:</label>
-                <input
-                  type="number"
-                  min="0"
-                  required
+                <NumericInput
+                  min={0}
                   value={newStartingCash}
-                  onChange={(e) => setNewStartingCash(Number(e.target.value))}
+                  onNumberChange={setNewStartingCash}
+                  placeholder="0"
                   className="w-full p-2.5 rounded-xl bg-[#1A1A1A] border border-[#333333] text-white text-sm font-bold focus:outline-none focus:border-white"
                 />
               </div>

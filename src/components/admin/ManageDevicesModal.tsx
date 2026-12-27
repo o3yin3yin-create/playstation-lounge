@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { X, Plus, Pencil, Trash2, Check, Tv, Sparkles, Gamepad2 } from 'lucide-react';
 import { useLounge } from '../../context/LoungeContext';
+import { NumericInput } from '../shared/NumericInput';
 import { Device, ConsoleType } from '../../types';
 
 interface ManageDevicesModalProps {
@@ -143,21 +144,19 @@ export const ManageDevicesModal: React.FC<ManageDevicesModalProps> = ({ onClose,
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-[#DEDEDE] mb-1">سعر الفردي (ج.م/س):</label>
-                  <input
-                    type="number"
-                    min="1"
+                  <NumericInput
+                    min={0}
                     value={editRateSingle}
-                    onChange={(e) => setEditRateSingle(Number(e.target.value))}
+                    onNumberChange={setEditRateSingle}
                     className="w-full p-2.5 rounded-xl bg-[#141414] border border-[#333333] text-white text-xs font-bold focus:outline-none focus:border-white"
                   />
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-[#DEDEDE] mb-1">سعر المالتي (ج.م/س):</label>
-                  <input
-                    type="number"
-                    min="1"
+                  <NumericInput
+                    min={0}
                     value={editRateMulti}
-                    onChange={(e) => setEditRateMulti(Number(e.target.value))}
+                    onNumberChange={setEditRateMulti}
                     className="w-full p-2.5 rounded-xl bg-[#141414] border border-[#333333] text-white text-xs font-bold focus:outline-none focus:border-white"
                   />
                 </div>

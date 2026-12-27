@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { GameSession } from '../../types';
 import { useLounge } from '../../context/LoungeContext';
+import { NumericInput } from '../shared/NumericInput';
 import { calculateSessionLiveStats, formatCurrency, formatMinutes } from '../../lib/calculations';
 
 interface CheckoutModalProps {
@@ -162,16 +163,11 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ session, onClose }
                   <span className="text-[10px] text-[#8C8C8C]">Max: {formatCurrency(stats.timeCost + stats.ordersCost)}</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <input
-                    type="number"
-                    min="0"
+                  <NumericInput
+                    min={0}
                     max={stats.timeCost + stats.ordersCost}
                     value={discount}
-                    onChange={(e) => {
-                      const subtotal = stats.timeCost + stats.ordersCost;
-                      const val = Math.max(0, Number(e.target.value) || 0);
-                      setDiscount(Math.min(subtotal, val));
-                    }}
+                    onNumberChange={setDiscount}
                     className="w-20 px-2.5 py-1 rounded-xl bg-[#141414] border border-[#333333] text-center text-xs font-bold text-white focus:outline-none focus:border-white"
                   />
                   <span className="text-xs text-[#8C8C8C]">ج.م</span>

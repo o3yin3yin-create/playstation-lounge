@@ -10,6 +10,7 @@ import {
   Trash2
 } from 'lucide-react';
 import { useLounge } from '../../context/LoungeContext';
+import { NumericInput } from '../shared/NumericInput';
 import { formatCurrency } from '../../lib/calculations';
 import { MenuItem } from '../../types';
 
@@ -106,7 +107,12 @@ export const CafePOS: React.FC = () => {
         </div>
 
         <button
-          onClick={() => setShowAddItemModal(true)}
+          onClick={() => {
+            // A fresh form every time: the previous draft must not come back.
+            setNewItemName('');
+            setNewItemPrice(0);
+            setShowAddItemModal(true);
+          }}
           className="px-4 py-2.5 rounded-full bg-white hover:bg-[#E5E5E5] text-black font-bold text-xs flex items-center justify-center gap-1.5 shadow-md shadow-black/30 transition-all active:scale-95 cursor-pointer"
         >
           <Plus className="w-4 h-4" />
@@ -381,13 +387,11 @@ export const CafePOS: React.FC = () => {
 
               <div>
                 <label className="block text-xs font-semibold text-[#DEDEDE] mb-1.5">سعر البيع (ج.م):</label>
-                <input
-                  type="number"
-                  min="1"
-                  required
+                <NumericInput
+                  min={0}
+                  value={newItemPrice}
+                  onNumberChange={setNewItemPrice}
                   placeholder="مثال: 15"
-                  value={newItemPrice || ''}
-                  onChange={(e) => setNewItemPrice(Number(e.target.value))}
                   className="w-full p-2.5 rounded-xl bg-[#1A1A1A] border border-[#333333] text-white text-sm font-bold focus:outline-none focus:border-white"
                 />
               </div>

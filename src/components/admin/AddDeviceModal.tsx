@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { X, Plus } from 'lucide-react';
 import { useLounge } from '../../context/LoungeContext';
+import { NumericInput } from '../shared/NumericInput';
 import { ConsoleType } from '../../types';
 
 interface AddDeviceModalProps {
@@ -131,13 +132,11 @@ export const AddDeviceModal: React.FC<AddDeviceModalProps> = ({ onClose }) => {
             ) : (
               <div>
                 <label className="block text-xs font-semibold text-[#DEDEDE] mb-1">عدد الديرات:</label>
-                <input
-                  type="number"
-                  min="1"
-                  max="8"
-                  required
+                <NumericInput
+                  min={1}
+                  max={8}
                   value={controllersCount}
-                  onChange={(e) => setControllersCount(Number(e.target.value))}
+                  onNumberChange={setControllersCount}
                   className="w-full p-2.5 rounded-2xl bg-[#1A1A1A] border border-[#333333] text-white text-xs font-semibold focus:outline-none focus:border-white"
                 />
               </div>
@@ -148,23 +147,19 @@ export const AddDeviceModal: React.FC<AddDeviceModalProps> = ({ onClose }) => {
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-semibold text-[#DEDEDE] mb-1">سعر الفردي (ج.م/س):</label>
-              <input
-                type="number"
-                min="1"
-                required
+              <NumericInput
+                min={0}
                 value={singleRate}
-                onChange={(e) => setSingleRate(Number(e.target.value))}
+                onNumberChange={setSingleRate}
                 className="w-full p-2.5 rounded-2xl bg-[#1A1A1A] border border-[#333333] text-white text-sm font-bold focus:outline-none focus:border-white"
               />
             </div>
             <div>
               <label className="block text-xs font-semibold text-[#DEDEDE] mb-1">سعر المالتي (ج.م/س):</label>
-              <input
-                type="number"
-                min="1"
-                required
+              <NumericInput
+                min={0}
                 value={multiRate}
-                onChange={(e) => setMultiRate(Number(e.target.value))}
+                onNumberChange={setMultiRate}
                 className="w-full p-2.5 rounded-2xl bg-[#1A1A1A] border border-[#333333] text-white text-sm font-bold focus:outline-none focus:border-white"
               />
             </div>

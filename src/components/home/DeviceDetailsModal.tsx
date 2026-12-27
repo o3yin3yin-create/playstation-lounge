@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { Device, GameSession, PlayMode, SessionType } from '../../types';
 import { useLounge } from '../../context/LoungeContext';
+import { NumericInput } from '../shared/NumericInput';
 import { calculateSessionLiveStats, formatTimer, formatCurrency, formatMinutes } from '../../lib/calculations';
 
 interface DeviceDetailsModalProps {
@@ -155,22 +156,20 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
               <div className="grid grid-cols-2 gap-3">
                 <div className="p-3 rounded-2xl bg-[#1A1A1A] border border-[#333333]">
                   <label className="block text-[11px] text-[#8C8C8C] mb-1">سعر الفردي (ج.م/س):</label>
-                  <input
-                    type="number"
-                    min="1"
+                  <NumericInput
+                    min={0}
                     value={singleRate}
-                    onChange={(e) => setSingleRate(Number(e.target.value))}
+                    onNumberChange={setSingleRate}
                     className="w-full bg-transparent text-sm font-bold text-white focus:outline-none"
                   />
                 </div>
 
                 <div className="p-3 rounded-2xl bg-[#1A1A1A] border border-[#333333]">
                   <label className="block text-[11px] text-[#8C8C8C] mb-1">سعر المالتي (ج.م/س):</label>
-                  <input
-                    type="number"
-                    min="1"
+                  <NumericInput
+                    min={0}
                     value={multiRate}
-                    onChange={(e) => setMultiRate(Number(e.target.value))}
+                    onNumberChange={setMultiRate}
                     className="w-full bg-transparent text-sm font-bold text-white focus:outline-none"
                   />
                 </div>

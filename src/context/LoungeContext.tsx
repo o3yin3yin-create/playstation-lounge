@@ -188,6 +188,9 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const completedSessionsRef = useRef<Set<string>>(new Set());
   const hasPendingChangesRef = useRef(false);
   const lastMutationTimeRef = useRef(0);
+  // Counts local mutations so a push only clears the pending flag when nothing
+  // newer was typed while that request was in flight.
+  const mutationSeqRef = useRef(0);
   const syncDebounceTimerRef = useRef<NodeJS.Timeout | null>(null);
 
   // Keep a live reference to current sessions for synchronous checks
@@ -360,6 +363,8 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       return;
     }
 
+    const seqAtStart = mutationSeqRef.current;
+
     try {
       setSyncStatus('syncing');
       const token = typeof window !== 'undefined' ? localStorage.getItem(AUTH_TOKEN_KEY) : null;
@@ -389,7 +394,9 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         }
         lastSyncedRef.current = payload;
         setSyncStatus('synced');
-        hasPendingChangesRef.current = false;
+        // Anything typed while this request was in flight still has to go out,
+        // so the pending flag only clears when the sequence has not moved.
+        if (mutationSeqRef.current === seqAtStart) hasPendingChangesRef.current = false;
       } else if (res.status === 409) {
         // The server recomputed a closed bill and did not accept the total that
         // was sent. The record is saved with the server's figures, so adopt them
@@ -435,7 +442,16 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const applyServerState = useCallback((incoming: any, authoritativeSessionIds?: string[]) => {
     if (!incoming || typeof incoming !== 'object') return;
 
-    // Protection: If local changes happened within 10 seconds and have not synced, do not overwrite sessions!
+    // Stale snapshot guard. The 12s poll, the SSE stream and cross-tab
+    // broadcasts can all deliver the same snapshot, and one can arrive after a
+    // newer one. Applying an older snapshot is what made the shift card flip
+    // between "open" and "closed" and made fresh menu items blink out.
+    if (typeof incoming.version === 'number' && incoming.version < serverVersionRef.current) {
+      return;
+    }
+
+    // Protection: local changes that have not reached the server yet are never
+    // overwritten by a snapshot that does not contain them.
     const isRecentlyMutated = hasPendingChangesRef.current && (Date.now() - lastMutationTimeRef.current < 10000);
 
     isIncomingUpdate.current = true;
@@ -529,7 +545,16 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       if (Array.isArray(incoming.customers)) setCustomers(incoming.customers);
       if (Array.isArray(incoming.maintenance)) setMaintenance(incoming.maintenance);
       if (Array.isArray(incoming.tournaments)) setTournaments(incoming.tournaments);
-      if (incoming.currentShift) setCurrentShift(incoming.currentShift);
+      if (incoming.currentShift) {
+        setCurrentShift((prev) => {
+          const next = incoming.currentShift;
+          // A shift that was closed locally never re-opens because an older
+          // snapshot says it is still open.
+          const sameShift = (prev.openedAt || '') >= (next.openedAt || '');
+          if (prev.status === 'closed' && next.status === 'open' && sameShift) return prev;
+          return next;
+        });
+      }
       if (incoming.settings) setSettings(incoming.settings);
     }
 
@@ -658,6 +683,7 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     // 3. Flag unsynced mutation
     hasPendingChangesRef.current = true;
     lastMutationTimeRef.current = Date.now();
+    mutationSeqRef.current += 1;
 
     // 4. Trigger debounced background sync
     debouncedPushToServer(payload);

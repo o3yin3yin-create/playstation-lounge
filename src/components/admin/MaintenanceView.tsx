@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { Wrench, Plus, Check } from 'lucide-react';
 import { useLounge } from '../../context/LoungeContext';
+import { NumericInput } from '../shared/NumericInput';
 import { formatCurrency, formatArabicDateTime, formatItemCount } from '../../lib/calculations';
 import { MaintenanceItem } from '../../types';
 
@@ -177,11 +178,11 @@ export const MaintenanceView: React.FC = () => {
 
                 <div>
                   <label className="block text-xs font-semibold text-[#DEDEDE] mb-1">التكلفة (ج.م):</label>
-                  <input
-                    type="number"
-                    min="0"
-                    value={cost || ''}
-                    onChange={(e) => setCost(Number(e.target.value))}
+                  <NumericInput
+                    min={0}
+                    value={cost}
+                    onNumberChange={setCost}
+                    placeholder="0"
                     className="w-full p-2.5 rounded-xl bg-[#1A1A1A] border border-[#333333] text-white text-sm font-bold focus:outline-none focus:border-white"
                   />
                 </div>

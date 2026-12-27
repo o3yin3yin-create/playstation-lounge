@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { formatArabicDateTime } from '@/lib/calculations';
 import { Trophy, Plus, Trash2, Users, Check, Play, Flag } from 'lucide-react';
 import { useLounge } from '../../context/LoungeContext';
+import { NumericInput } from '../shared/NumericInput';
 import { formatCurrency } from '../../lib/calculations';
 import { Tournament } from '../../types';
 
@@ -249,11 +250,11 @@ export const TournamentsAdminView: React.FC = () => {
 
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="block text-xs font-semibold text-[#DEDEDE] mb-1">الاشتراك (ج.م):</label>                  <input
-                    type="number"
-                    min="0"
-                    value={entryFee || ''}
-                    onChange={(e) => setEntryFee(Number(e.target.value))}
+                  <label className="block text-xs font-semibold text-[#DEDEDE] mb-1">الاشتراك (ج.م):</label>                  <NumericInput
+                    min={0}
+                    value={entryFee}
+                    onNumberChange={setEntryFee}
+                    placeholder="0"
                     className="w-full p-2.5 rounded-xl bg-[#1A1A1A] border border-[#333333] text-white text-sm font-bold focus:outline-none focus:border-white"
                   />
                 </div>
@@ -271,11 +272,11 @@ export const TournamentsAdminView: React.FC = () => {
 
               <div>
                 <label className="block text-xs font-semibold text-[#DEDEDE] mb-1">أقصى عدد لاعبين:</label>
-                <input
-                  type="number"
-                  min="2"
-                  value={maxPlayers || ''}
-                  onChange={(e) => setMaxPlayers(Number(e.target.value))}
+                <NumericInput
+                  min={2}
+                  value={maxPlayers}
+                  onNumberChange={setMaxPlayers}
+                  placeholder="16"
                   className="w-full p-2.5 rounded-xl bg-[#1A1A1A] border border-[#333333] text-white text-sm font-bold focus:outline-none focus:border-white"
                 />
               </div>

@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { X, Sliders, ShieldCheck, Clock, Banknote } from 'lucide-react';
 import { useLounge } from '../../context/LoungeContext';
+import { NumericInput } from '../shared/NumericInput';
 
 interface LoungeSettingsModalProps {
   onClose: () => void;
@@ -60,13 +61,11 @@ export const LoungeSettingsModal: React.FC<LoungeSettingsModalProps> = ({ onClos
                 <span>فترة السماح (دقايق)</span>
               </label>
               <div className="flex items-center gap-1">
-                <input
-                  type="number"
-                  min="0"
-                  max="60"
-                  required
+                <NumericInput
+                  min={0}
+                  max={60}
                   value={gracePeriod}
-                  onChange={(e) => setGracePeriod(Number(e.target.value))}
+                  onNumberChange={setGracePeriod}
                   className="w-16 p-1.5 rounded-lg bg-[#141414] border border-[#333333] text-white font-mono font-bold text-center text-sm focus:outline-none focus:border-white"
                 />
                 <span className="text-xs text-[#8C8C8C]">دقيقة</span>
@@ -85,13 +84,11 @@ export const LoungeSettingsModal: React.FC<LoungeSettingsModalProps> = ({ onClos
                 <span>أقل حساب جلسة (ج.م)</span>
               </label>
               <div className="flex items-center gap-1">
-                <input
-                  type="number"
-                  min="0"
-                  max="500"
-                  required
+                <NumericInput
+                  min={0}
+                  max={500}
                   value={minCharge}
-                  onChange={(e) => setMinCharge(Number(e.target.value))}
+                  onNumberChange={setMinCharge}
                   className="w-20 p-1.5 rounded-lg bg-[#141414] border border-[#333333] text-white font-mono font-bold text-center text-sm focus:outline-none focus:border-white"
                 />
                 <span className="text-xs text-[#8C8C8C]">ج.م</span>
