@@ -55,7 +55,7 @@ export const CustomerDeviceGrid: React.FC = () => {
               onClick={() => setSelectedDeviceModal(device)}
               className={`w-full rounded-2xl border p-4 cursor-pointer transition-all duration-200 active:scale-[0.985] group ${
                 isBusy
-                  ? 'bg-[#222222] border-white/80 shadow-md shadow-white/20/10 hover:border-white'
+                  ? 'bg-[#222222] border-white/80 shadow-md shadow-white/10 hover:border-white'
                   : device.status === 'maintenance'
                   ? 'bg-[#141414] border-[#2E2E2E]/60 opacity-65'
                   : 'bg-[#161616]/90 border-[#1F1F1F] hover:bg-[#1C1C1C] hover:border-[#3E3E3E]'

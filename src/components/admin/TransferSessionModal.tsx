@@ -65,7 +65,7 @@ export const TransferSessionModal: React.FC<TransferSessionModalProps> = ({ sess
                     key={dev.id}
                     className={`p-3 rounded-2xl border flex items-center justify-between cursor-pointer transition-colors ${
                       targetDeviceId === dev.id
-                        ? 'border-white bg-[#1A1A1A] text-white shadow-sm shadow-white/20/20'
+                        ? 'border-white bg-[#1A1A1A] text-white shadow-sm shadow-white/20'
                         : 'border-[#333333] hover:bg-[#1A1A1A] text-[#DEDEDE]'
                     }`}
                   >

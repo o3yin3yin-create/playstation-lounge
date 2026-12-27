@@ -347,7 +347,7 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
                   onClick={() => setMode('single')}
                   className={`p-3 rounded-2xl border text-center transition-all ${
                     mode === 'single'
-                      ? 'bg-white text-black border-white font-bold shadow-md shadow-white/20/20'
+                      ? 'bg-white text-black border-white font-bold shadow-md shadow-white/20'
                       : 'bg-[#1A1A1A] border-[#333333] text-[#8C8C8C] hover:text-white'
                   }`}
                 >
@@ -362,7 +362,7 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
                   onClick={() => setMode('multi')}
                   className={`p-3 rounded-2xl border text-center transition-all ${
                     mode === 'multi'
-                      ? 'bg-white text-black border-white font-bold shadow-md shadow-white/20/20'
+                      ? 'bg-white text-black border-white font-bold shadow-md shadow-white/20'
                       : 'bg-[#1A1A1A] border-[#333333] text-[#8C8C8C] hover:text-white'
                   }`}
                 >
