@@ -6,7 +6,7 @@ import { useLounge } from '../../context/LoungeContext';
 import { formatCurrency } from '../../lib/calculations';
 
 export const CustomersView: React.FC = () => {
-  const { customers, addCustomer, adjustCustomerPoints } = useLounge();
+  const { customers, sessions, addCustomer, adjustCustomerPoints } = useLounge();
   const [query, setQuery] = useState('');
   const [showAdd, setShowAdd] = useState(false);
   const [name, setName] = useState('');
@@ -34,6 +34,16 @@ export const CustomersView: React.FC = () => {
     adjustCustomerPoints(id, sign * raw);
     setPointsInput((prev) => ({ ...prev, [id]: '' }));
   };
+
+  // Visits are the closed sessions that carried this phone number.
+  const historyFor = (phone: string) =>
+    sessions
+      .filter((s) => s.status === 'completed' && s.customerPhone === phone)
+      .sort(
+        (a, b) =>
+          new Date(b.endTime || b.startTime).getTime() -
+          new Date(a.endTime || a.startTime).getTime()
+      );
 
   return (
     <div className="space-y-6 text-[#DEDEDE]">
@@ -101,6 +111,30 @@ export const CustomersView: React.FC = () => {
                   <span className="font-bold text-white">{formatCurrency(c.totalSpent)}</span>
                 </div>
               </div>
+
+              {(() => {
+                const history = historyFor(c.phone);
+                if (history.length === 0) return null;
+                return (
+                  <div className="space-y-1">
+                    <div className="text-[10px] font-semibold text-[#8C8C8C]">
+                      {history.length} closed visits · last one{' '}
+                      {new Date(history[0].endTime || history[0].startTime).toLocaleDateString()}
+                    </div>
+                    {history.slice(0, 3).map((visit) => (
+                      <div
+                        key={visit.id}
+                        className="flex items-center justify-between text-[10px] px-2.5 py-1 rounded-lg bg-[#242424]/70 border border-[#4D4D4D]/40"
+                      >
+                        <span className="text-[#8C8C8C]">
+                          {new Date(visit.endTime || visit.startTime).toLocaleDateString()} · {visit.deviceName}
+                        </span>
+                        <span className="text-white font-bold">{formatCurrency(visit.grandTotal || 0)}</span>
+                      </div>
+                    ))}
+                  </div>
+                );
+              })()}
 
               <div className="flex items-center gap-2 pt-1">
                 <input
