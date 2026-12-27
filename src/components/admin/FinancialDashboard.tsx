@@ -463,8 +463,8 @@ export const FinancialDashboard: React.FC = () => {
                 <span className="text-white text-sm">{formatCurrency(shiftTotals.expectedCash)}</span>
               </div>
               <div className="text-[10px] text-[#8C8C8C] pt-1">
-                Card {formatCurrency(shiftTotals.cardRevenue)} and Vodafone Cash{' '}
-                {formatCurrency(shiftTotals.vodafoneCashRevenue)} are not part of the drawer.
+                الكارت {formatCurrency(shiftTotals.cardRevenue)} وفودافون كاش{' '}
+                {formatCurrency(shiftTotals.vodafoneCashRevenue)} مش من ضمن الدرج.
               </div>
             </div>
 
