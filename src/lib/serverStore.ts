@@ -83,7 +83,7 @@ const KEYED_COLLECTIONS = [
   'tournaments',
 ] as const;
 
-function mergePatch(base: LoungeServerState, patch: StatePatch): LoungeServerState {
+export function mergePatch(base: LoungeServerState, patch: StatePatch): LoungeServerState {
   const merged: any = { ...base };
 
   for (const key of KEYED_COLLECTIONS) {
@@ -696,6 +696,22 @@ class CentralLoungeStore {
       const merged = mergePatch(base, patch);
       merged.version = (base.version || 0) + 1;
       merged.auth = base.auth;
+
+      // Retention runs on every write path, not only the legacy full-state one:
+      // records past the window move to lounge_archives first and are pruned
+      // only when that write succeeded.
+      if (isSupabaseConfigured()) {
+        const { activeSessions, activeExpenses, archiveSessions, archiveExpenses } = splitByRetention(merged);
+        if (archiveSessions.length > 0 || archiveExpenses.length > 0) {
+          const archived = await this.archiveToSupabase(archiveSessions, archiveExpenses);
+          if (archived) {
+            merged.sessions = activeSessions;
+            merged.expenses = activeExpenses;
+          } else {
+            console.error('[Archive] archive failed - keeping every record in the active state.');
+          }
+        }
+      }
 
       if (!isSupabaseConfigured()) {
         this.state = merged;
