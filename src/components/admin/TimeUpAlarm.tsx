@@ -237,7 +237,7 @@ export const TimeUpAlarm: React.FC<{
                     className="py-2.5 rounded-full border border-white/40 bg-white/5 text-white hover:bg-white/10 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors"
                   >
                     <TimerReset className="w-3.5 h-3.5" />
-                    مدّ ١٥ دقيقة
+                    مدّ 15 دقيقة
                   </button>
                 </div>
 
