@@ -124,7 +124,7 @@ export const TournamentsView: React.FC = () => {
 
       {/* REGISTRATION MODAL */}
       {selectedTournament && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-md animate-in fade-in duration-150">
+        <div data-modal-overlay className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-md animate-in fade-in duration-150">
           <div className="w-full max-w-md rounded-3xl bg-[#141414] border border-[#333333] p-6 space-y-4 text-[#DEDEDE] shadow-2xl">
             <div className="flex items-center justify-between pb-3 border-b border-[#333333]/60">
               <h3 className="text-base font-bold text-white flex items-center gap-2">
