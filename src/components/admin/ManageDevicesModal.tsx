@@ -229,7 +229,7 @@ export const ManageDevicesModal: React.FC<ManageDevicesModalProps> = ({ onClose,
                               {device.name}
                             </span>
                             {device.type === 'VIP_ROOM' ? (
-                              <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#F25623]/20 border border-[#F25623]/40 text-[#F25623] font-bold">
+                              <span className="text-[10px] px-2 py-0.5 rounded-full border border-white/15 text-[#A8A8A8] font-medium">
                                 VIP {device.vipConsoleType ? `(${device.vipConsoleType})` : ''}
                               </span>
                             ) : (

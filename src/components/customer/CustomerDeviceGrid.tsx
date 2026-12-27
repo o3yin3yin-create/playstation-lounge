@@ -67,24 +67,20 @@ export const CustomerDeviceGrid: React.FC = () => {
                   {/* Row 1: Pulsing Dot + Device Name + Glowing VIP Badge */}
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <span className="w-2.5 h-2.5 rounded-full bg-[#F25623] animate-pulse shrink-0 shadow-[0_0_8px_#F25623]" />
+                      <span className="w-2.5 h-2.5 rounded-full bg-[#F25623] shrink-0" />
                       <span className="font-bold text-sm sm:text-base text-white truncate">
                         {device.name}
                       </span>
                       {isVip && (
                         <span
-                          className="text-[10px] tracking-widest px-2.5 py-0.5 rounded-full text-black font-black border border-white/40 shrink-0 badge-vip"
-                          style={{
-                            backgroundColor: 'var(--clash-primary)',
-                            boxShadow: '0 0 14px var(--clash-primary-glow)',
-                          }}
+                          className="text-[10px] tracking-widest px-2.5 py-0.5 rounded-full border border-white/15 text-[#A8A8A8] font-medium shrink-0"
                         >
                           VIP
                         </span>
                       )}
                     </div>
 
-                    <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-[#F25623]/15 text-[#F25623] font-bold border border-[#F25623]/30 shrink-0">
+                    <span className="text-[11px] px-2.5 py-0.5 rounded-full border border-white/15 text-[#A8A8A8] font-medium shrink-0">
                       In Session
                     </span>
                   </div>
@@ -114,12 +110,12 @@ export const CustomerDeviceGrid: React.FC = () => {
                       {device.name}
                     </span>
                     {isVip && (
-                      <span className="text-[10px] tracking-widest px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-400 border border-amber-500/40 font-bold shrink-0">
+                      <span className="text-[10px] tracking-widest px-2.5 py-0.5 rounded-full border border-white/15 text-[#A8A8A8] font-medium shrink-0">
                         VIP
                       </span>
                     )}
                   </div>
-                  <span className="text-xs text-amber-500/80 font-medium px-2.5 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/20 shrink-0">
+                  <span className="text-xs text-[#8C8C8C] font-medium shrink-0">
                     Maintenance
                   </span>
                 </div>
@@ -133,11 +129,7 @@ export const CustomerDeviceGrid: React.FC = () => {
                     </span>
                     {isVip && (
                       <span
-                        className="text-[10px] tracking-widest px-2.5 py-0.5 rounded-full text-black font-black border border-white/40 shrink-0 badge-vip"
-                        style={{
-                          backgroundColor: 'var(--clash-primary)',
-                          boxShadow: '0 0 14px var(--clash-primary-glow)',
-                        }}
+                        className="text-[10px] tracking-widest px-2.5 py-0.5 rounded-full border border-white/15 text-[#A8A8A8] font-medium shrink-0"
                       >
                         VIP
                       </span>
@@ -171,7 +163,7 @@ export const CustomerDeviceGrid: React.FC = () => {
                 <h3 className="text-base font-bold text-white">{selectedDeviceModal.name}</h3>
                 {selectedDeviceModal.type === 'VIP_ROOM' && (
                   <span
-                    className="text-[10px] tracking-widest px-2 py-0.5 rounded-full text-black font-black border border-white/40 badge-vip"
+                    className="text-[10px] tracking-widest px-2 py-0.5 rounded-full border border-white/15 text-[#A8A8A8] font-medium"
                     style={{
                       backgroundColor: 'var(--clash-primary)',
                       boxShadow: '0 0 10px var(--clash-primary-glow)',

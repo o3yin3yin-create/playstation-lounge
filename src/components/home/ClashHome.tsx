@@ -84,17 +84,13 @@ export const ClashHome: React.FC = () => {
                     {/* Row 1: Indicator + Name + Radiant Glowing VIP Badge (no PS5/PS4, no Single/Multi) */}
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2.5 min-w-0">
-                        <span className="w-2.5 h-2.5 rounded-full bg-[#F25623] animate-pulse shrink-0 shadow-[0_0_8px_#F25623]" />
+                        <span className="w-2.5 h-2.5 rounded-full bg-[#F25623] shrink-0" />
                         <span className="font-bold text-sm sm:text-base text-white truncate">
                           {device.name}
                         </span>
                         {isVip && (
                           <span
-                            className="text-[10px] tracking-widest px-2.5 py-0.5 rounded-full text-black font-black border border-white/40 shrink-0 badge-vip"
-                            style={{
-                              backgroundColor: 'var(--clash-primary)',
-                              boxShadow: '0 0 14px var(--clash-primary-glow)',
-                            }}
+                            className="text-[10px] tracking-widest px-2.5 py-0.5 rounded-full border border-white/15 text-[#A8A8A8] font-medium shrink-0"
                           >
                             VIP
                           </span>
@@ -102,7 +98,7 @@ export const ClashHome: React.FC = () => {
                       </div>
 
                       {session.orders.length > 0 && (
-                        <span className="text-[11px] text-[#DEDEDE] flex items-center gap-1 shrink-0 bg-[#2A2A2A] px-2.5 py-0.5 rounded-full border border-[#4D4D4D]/50">
+                        <span className="text-[11px] text-[#8C8C8C] flex items-center gap-1 shrink-0">
                           <Coffee className="w-3 h-3 text-[#F25623]" />
                           +{session.orders.length}
                         </span>
@@ -134,12 +130,12 @@ export const ClashHome: React.FC = () => {
                         {device.name}
                       </span>
                       {isVip && (
-                        <span className="text-[10px] tracking-widest px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-400 border border-amber-500/40 font-bold shrink-0">
+                        <span className="text-[10px] tracking-widest px-2.5 py-0.5 rounded-full border border-white/15 text-[#A8A8A8] font-medium shrink-0">
                           VIP
                         </span>
                       )}
                     </div>
-                    <span className="text-xs text-amber-500/80 font-medium px-2.5 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/20 shrink-0">
+                    <span className="text-xs text-[#8C8C8C] font-medium shrink-0">
                       Maintenance
                     </span>
                   </div>
@@ -153,11 +149,7 @@ export const ClashHome: React.FC = () => {
                       </span>
                       {isVip && (
                         <span
-                          className="text-[10px] tracking-widest px-2.5 py-0.5 rounded-full text-black font-black border border-white/40 shrink-0 badge-vip"
-                          style={{
-                            backgroundColor: 'var(--clash-primary)',
-                            boxShadow: '0 0 14px var(--clash-primary-glow)',
-                          }}
+                          className="text-[10px] tracking-widest px-2.5 py-0.5 rounded-full border border-white/15 text-[#A8A8A8] font-medium shrink-0"
                         >
                           VIP
                         </span>

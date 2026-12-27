@@ -13,9 +13,9 @@ const STATUS_LABEL: Record<Tournament['status'], string> = {
 };
 
 const STATUS_CLASS: Record<Tournament['status'], string> = {
-  upcoming: 'bg-sky-500/10 border-sky-500/30 text-sky-300',
-  ongoing: 'bg-amber-500/10 border-amber-500/30 text-amber-300',
-  finished: 'bg-zinc-800/80 border-zinc-600/60 text-zinc-300',
+  upcoming: 'border-white/15 text-[#A8A8A8]',
+  ongoing: 'border-white/20 text-[#DEDEDE]',
+  finished: 'border-white/10 text-[#777777]',
 };
 
 const fmtTournamentDate = (value?: string) => {
@@ -124,7 +124,7 @@ export const TournamentsAdminView: React.FC = () => {
                 </div>
 
                 <div className="flex items-center gap-1.5 shrink-0">
-                  <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${STATUS_CLASS[t.status]}`}>
+                  <span className={`text-[10px] font-medium px-2 py-0.5 rounded-full border ${STATUS_CLASS[t.status]}`}>
                     {STATUS_LABEL[t.status]}
                   </span>
                   <button

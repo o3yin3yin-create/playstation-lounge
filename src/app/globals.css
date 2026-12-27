@@ -88,10 +88,10 @@
 /* Dynamic VIP & IT Master Badges & Glow */
 .badge-vip,
 .badge-it {
-  background: var(--clash-primary) !important;
-  color: #000000 !important;
-  border-color: rgba(255, 255, 255, 0.4) !important;
-  box-shadow: 0 0 14px var(--clash-primary-glow) !important;
+  background: transparent !important;
+  color: #A8A8A8 !important;
+  border-color: rgba(255, 255, 255, 0.15) !important;
+  box-shadow: none !important;
 }
 
 [class~="border-[#FFA07A]"] {
