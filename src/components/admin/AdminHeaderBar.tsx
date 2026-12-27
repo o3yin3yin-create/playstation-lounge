@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { ShieldCheck, Lock, Palette, Cloud, CloudOff, RefreshCw } from 'lucide-react';
+import { ShieldCheck, Lock, Palette, CloudOff } from 'lucide-react';
 import { useLounge } from '../../context/LoungeContext';
 import { ITControlModal } from './ITControlModal';
 import { ThemeCustomizerModal } from './ThemeCustomizerModal';
@@ -14,8 +14,19 @@ export const AdminHeaderBar: React.FC = () => {
   return (
     <>
       <div className="w-full flex items-center justify-between gap-2 mb-3">
-        {/* Left: intentionally empty - status lives in behaviour, not badges */}
-        <div />
+        {/* Left: offline indicator only - an icon, never a badge */}
+        <div className="flex items-center gap-2">
+          {syncStatus === 'offline' && (
+            <button
+              onClick={() => forceSync()}
+              className="p-1.5 text-[#8C8C8C] hover:text-[#DEDEDE] rounded-lg transition-colors cursor-pointer"
+              title="Offline - tap to sync"
+              aria-label="Offline - tap to sync"
+            >
+              <CloudOff className="w-4 h-4" />
+            </button>
+          )}
+        </div>
 
         {/* Right: Theme, Lock Controls */}
         <div className="flex items-center gap-2">
