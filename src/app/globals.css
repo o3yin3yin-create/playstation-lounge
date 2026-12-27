@@ -108,7 +108,19 @@ html {
 }
 
 .app-shell {
-  min-height: 100dvh;
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow: hidden;
   padding-top: calc(var(--safe-top) + 0.75rem);
-  padding-bottom: calc(var(--clash-nav-h) + env(safe-area-inset-bottom) + 1.5rem);
+  padding-bottom: calc(var(--clash-nav-h) + env(safe-area-inset-bottom) + 0.75rem);
+}
+
+/* The page scrolls inside the shell, so content can never slide under the
+   floating navigation pill: the scroll area ends above it. */
+.app-shell > main {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
 }
