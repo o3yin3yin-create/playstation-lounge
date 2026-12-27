@@ -29,14 +29,14 @@ export function buildNavItems(pathname: string): { items: NavItem[]; isAdminRout
     return {
       isAdminRoute,
       items: [
-        { href: '/admin', title: 'Consoles & Sessions', short: 'Consoles', icon: Tv, active: pathname === '/admin' },
-        { href: '/admin/cafe', title: 'Cafe POS & Orders', short: 'Cafe', icon: Coffee, active: pathname === '/admin/cafe' },
-        { href: '/admin/games', title: 'Games Library', short: 'Games', icon: Gamepad2, active: pathname === '/admin/games' },
-        { href: '/admin/finance', title: 'Finance & Shifts', short: 'Finance', icon: Wallet, active: pathname === '/admin/finance' },
-        { href: '/admin/maintenance', title: 'Maintenance Log', short: 'Repairs', icon: Wrench, active: pathname === '/admin/maintenance' },
-        { href: '/admin/tournaments', title: 'Tournaments', short: 'Cups', icon: Trophy, active: pathname === '/admin/tournaments' },
-        { href: '/admin/customers', title: 'Customers & Points', short: 'Customers', icon: Users, active: pathname === '/admin/customers' },
-        { href: '/', title: 'Switch to Customer Screen', short: 'Switch', icon: ArrowLeftRight, active: false, switchView: true },
+        { href: '/admin', title: 'الأجهزة والجلسات', short: 'الأجهزة', icon: Tv, active: pathname === '/admin' },
+        { href: '/admin/cafe', title: 'الكافيه والطلبات', short: 'الكافيه', icon: Coffee, active: pathname === '/admin/cafe' },
+        { href: '/admin/games', title: 'مكتبة الألعاب', short: 'الألعاب', icon: Gamepad2, active: pathname === '/admin/games' },
+        { href: '/admin/finance', title: 'الحسابات والورديات', short: 'الحسابات', icon: Wallet, active: pathname === '/admin/finance' },
+        { href: '/admin/maintenance', title: 'سجل الصيانة', short: 'الصيانة', icon: Wrench, active: pathname === '/admin/maintenance' },
+        { href: '/admin/tournaments', title: 'البطولات', short: 'البطولات', icon: Trophy, active: pathname === '/admin/tournaments' },
+        { href: '/admin/customers', title: 'العملاء والنقاط', short: 'العملاء', icon: Users, active: pathname === '/admin/customers' },
+        { href: '/', title: 'شاشة اللاعبين', short: 'اللاعبين', icon: ArrowLeftRight, active: false, switchView: true },
       ],
     };
   }
@@ -44,11 +44,11 @@ export function buildNavItems(pathname: string): { items: NavItem[]; isAdminRout
   return {
     isAdminRoute,
     items: [
-      { href: '/', title: 'Available Consoles', short: 'Consoles', icon: Tv, active: pathname === '/' || pathname === '/customer' },
-      { href: '/customer/games', title: 'Browse Games', short: 'Games', icon: Gamepad2, active: pathname === '/customer/games' },
-      { href: '/customer/menu', title: 'Cafe Menu', short: 'Menu', icon: Coffee, active: pathname === '/customer/menu' },
-      { href: '/customer/tournaments', title: 'Tournaments', short: 'Cups', icon: Trophy, active: pathname === '/customer/tournaments' },
-      { href: '/admin', title: 'Staff / Admin Access', short: 'Staff', icon: ArrowLeftRight, active: false, switchView: true },
+      { href: '/', title: 'الأجهزة المتاحة', short: 'الأجهزة', icon: Tv, active: pathname === '/' || pathname === '/customer' },
+      { href: '/customer/games', title: 'تصفح الألعاب', short: 'الألعاب', icon: Gamepad2, active: pathname === '/customer/games' },
+      { href: '/customer/menu', title: 'منيو الكافيه', short: 'المنيو', icon: Coffee, active: pathname === '/customer/menu' },
+      { href: '/customer/tournaments', title: 'البطولات', short: 'البطولات', icon: Trophy, active: pathname === '/customer/tournaments' },
+      { href: '/admin', title: 'دخول الموظفين', short: 'الموظفين', icon: ArrowLeftRight, active: false, switchView: true },
     ],
   };
 }

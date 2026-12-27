@@ -61,7 +61,7 @@ export const AddDeviceModal: React.FC<AddDeviceModalProps> = ({ onClose }) => {
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-[#333333]/70 bg-[#1A1A1A]/60">
           <div>
-            <h2 className="text-base font-bold text-white">Add New Device</h2>
+            <h2 className="text-base font-bold text-white">إضافة جهاز جديد</h2>
             <p className="text-xs text-[#8C8C8C] mt-0.5">Register a console in Clash</p>
           </div>
           <button
@@ -112,7 +112,7 @@ export const AddDeviceModal: React.FC<AddDeviceModalProps> = ({ onClose }) => {
               >
                 <option value="PS5">PlayStation 5</option>
                 <option value="PS4">PlayStation 4</option>
-                <option value="VIP_ROOM">VIP Room</option>
+                <option value="VIP_ROOM">غرفة VIP</option>
               </select>
             </div>
 
@@ -193,7 +193,7 @@ export const AddDeviceModal: React.FC<AddDeviceModalProps> = ({ onClose }) => {
                 onClick={selectAllGames}
                 className="text-xs text-[#8C8C8C] hover:text-white font-medium"
               >
-                {selectedGames.length === games.length ? 'Deselect All' : 'Select All'}
+                {selectedGames.length === games.length ? 'إلغاء تحديد الكل' : 'تحديد الكل'}
               </button>
             </div>
 
@@ -236,7 +236,7 @@ export const AddDeviceModal: React.FC<AddDeviceModalProps> = ({ onClose }) => {
               className="flex-1 py-3 rounded-full bg-white hover:bg-[#E5E5E5] text-black text-xs font-bold flex items-center justify-center gap-1.5 shadow-md shadow-black/30 transition-colors"
             >
               <Plus className="w-4 h-4" />
-              <span>Add Device</span>
+              <span>إضافة جهاز</span>
             </button>
           </div>
 

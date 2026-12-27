@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { Lock, KeyRound, ArrowRight, Eye, EyeOff, ShieldAlert, CheckCircle2, Tv } from 'lucide-react';
+import { Lock, KeyRound, ArrowLeft, Eye, EyeOff, ShieldAlert, CheckCircle2, Tv } from 'lucide-react';
 import { useLounge } from '../../context/LoungeContext';
 import { UserRole } from '../../types';
 
@@ -17,7 +17,7 @@ export const AuthLockScreen: React.FC = () => {
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!password) {
-      setErrorMsg('Please enter your password.');
+      setErrorMsg('اكتب كلمة السر.');
       return;
     }
 
@@ -30,11 +30,11 @@ export const AuthLockScreen: React.FC = () => {
         setLoginSuccessRole(res.role);
       } else {
         setIsSubmitting(false);
-        setErrorMsg(res.error || 'Invalid password.');
+        setErrorMsg(res.error || 'كلمة السر غلط.');
       }
     } catch {
       setIsSubmitting(false);
-      setErrorMsg('Connection error during authentication.');
+      setErrorMsg('مشكلة اتصال وقت الدخول.');
     }
   };
 
@@ -66,7 +66,7 @@ export const AuthLockScreen: React.FC = () => {
           <div className="p-4 rounded-2xl bg-[#1A1A1A] border border-white/60 flex items-center gap-3 text-center justify-center animate-in fade-in zoom-in-95">
             <CheckCircle2 className="w-5 h-5 text-white shrink-0" />
             <span className="text-sm font-bold text-white">
-              Authenticated as {loginSuccessRole === 'it' ? 'IT Master Tech' : 'Admin'}! Loading...
+              تم الدخول كـ {loginSuccessRole === 'it' ? 'IT' : 'أدمن'}! بنحمّل...
             </span>
           </div>
         ) : (
@@ -84,9 +84,9 @@ export const AuthLockScreen: React.FC = () => {
               <label className="text-xs font-semibold text-[#DEDEDE] flex items-center justify-between">
                 <span className="flex items-center gap-1.5">
                   <KeyRound className="w-3.5 h-3.5 text-white" />
-                  <span>Password</span>
+                  <span>كلمة السر</span>
                 </span>
-                <span className="text-[10px] text-[#8C8C8C]">Admin or IT</span>
+                <span className="text-[10px] text-[#8C8C8C]">أدمن أو IT</span>
               </label>
 
               <div className="relative">
@@ -94,7 +94,7 @@ export const AuthLockScreen: React.FC = () => {
                   type={showPassword ? 'text' : 'password'}
                   required
                   autoFocus
-                  placeholder="Enter passcode..."
+                  placeholder="اكتب كلمة السر..."
                   value={password}
                   onChange={(e) => {
                     setPassword(e.target.value);
@@ -117,8 +117,8 @@ export const AuthLockScreen: React.FC = () => {
               disabled={isSubmitting}
               className="w-full py-3.5 rounded-2xl bg-white hover:bg-[#E5E5E5] text-black font-bold text-sm shadow-lg shadow-black/30 flex items-center justify-center gap-2 transition-all active:scale-[0.98] disabled:opacity-50"
             >
-              <span>Unlock System</span>
-              <ArrowRight className="w-4 h-4" />
+              <span>فتح النظام</span>
+              <ArrowLeft className="w-4 h-4" />
             </button>
           </form>
         )}
@@ -139,7 +139,7 @@ export const AuthLockScreen: React.FC = () => {
             className="w-full py-3 px-4 rounded-2xl border border-[#333333] bg-[#1A1A1A] hover:bg-[#1F1F1F] text-[#DEDEDE] hover:text-white font-semibold text-xs flex items-center justify-center gap-2 transition-all active:scale-95"
           >
             <Tv className="w-4 h-4 text-white" />
-            <span>Continue as Customer (No Password Required)</span>
+            <span>دخول كلاعب (من غير كلمة سر)</span>
           </Link>
           <p className="text-[10px] text-[#8C8C8C] mt-2">
             Customers can freely browse available consoles, games library, and cafe menu

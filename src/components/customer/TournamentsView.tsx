@@ -31,7 +31,7 @@ export const TournamentsView: React.FC = () => {
         <div className="relative z-10">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-black border border-white/30 text-xs font-bold mb-3">
             <Trophy className="w-3.5 h-3.5" />
-            <span>Clash Tournaments &amp; Challenges</span>
+            <span>بطولات وتحديات Clash</span>
           </div>
           <h1 className="text-2xl md:text-3xl font-black text-white flex items-baseline gap-2">
             PlayStation Leagues &amp; Tournaments
@@ -45,7 +45,7 @@ export const TournamentsView: React.FC = () => {
       {successMsg && (
         <div className="p-4 rounded-2xl bg-white/15 border border-white/20 text-black text-xs font-bold flex items-center gap-2">
           <CheckCircle2 className="w-4 h-4" />
-          <span>Registration successful! We will contact you via WhatsApp with your match schedule.</span>
+          <span>التسجيل تم! هنكلمك على واتساب بمواعيد الماتشات.</span>
         </div>
       )}
 
@@ -116,7 +116,7 @@ export const TournamentsView: React.FC = () => {
               className="mt-4 w-full py-3 rounded-full bg-white hover:bg-[#E5E5E5] text-black font-bold text-xs flex items-center justify-center gap-2 shadow-md shadow-black/30 transition-all active:scale-95"
             >
               <PlusCircle className="w-4 h-4" />
-              <span>Register for Tournament Now</span>
+              <span>سجّل في البطولة</span>
             </button>
           </div>
         ))}
@@ -129,7 +129,7 @@ export const TournamentsView: React.FC = () => {
             <div className="flex items-center justify-between pb-3 border-b border-[#333333]/60">
               <h3 className="text-base font-bold text-white flex items-center gap-2">
                 <Trophy className="w-5 h-5 text-white" />
-                <span>Tournament Registration</span>
+                <span>تسجيل في البطولة</span>
               </h3>
               <button
                 onClick={() => setSelectedTournament(null)}

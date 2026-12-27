@@ -181,7 +181,7 @@ export const ExportReportsModal: React.FC<ExportReportsModalProps> = ({ onClose,
           <div className="p-3.5 rounded-2xl bg-[#1A1A1A]/80 border border-white/20 text-white text-xs flex items-center gap-2.5">
             <ShieldCheck className="w-4 h-4 shrink-0" />
             <span className="text-[11px] leading-relaxed">
-              <strong>Active Data Retention Policy:</strong> The server automatically retains 3 complete previous months plus the ongoing month, with daily auto-backups and monthly archiving.
+              <strong>سياسة الاحتفاظ بالبيانات:</strong> السيرفر بيحتفظ بآخر ٣ شهور كاملة والشهر الحالي، مع نسخة احتياطية يومية وأرشفة شهرية.
             </span>
           </div>
 

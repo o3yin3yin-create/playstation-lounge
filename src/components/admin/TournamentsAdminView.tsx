@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { formatArabicDateTime } from '@/lib/calculations';
 import { Trophy, Plus, Trash2, Users, Check, Play, Flag } from 'lucide-react';
 import { useLounge } from '../../context/LoungeContext';
 import { formatCurrency } from '../../lib/calculations';
@@ -19,10 +20,10 @@ const STATUS_CLASS: Record<Tournament['status'], string> = {
 };
 
 const fmtTournamentDate = (value?: string) => {
-  if (!value) return 'Date TBD';
+  if (!value) return 'التاريخ لسه';
   const d = new Date(value);
   if (isNaN(d.getTime())) return value;
-  return d.toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  return formatArabicDateTime(d);
 };
 
 export const TournamentsAdminView: React.FC = () => {
@@ -87,7 +88,7 @@ export const TournamentsAdminView: React.FC = () => {
             <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white flex items-baseline">
               Clash<span className="text-white">.</span>
             </h1>
-            <span className="text-xs font-bold text-[#8C8C8C] uppercase tracking-wider">Tournaments</span>
+            <span className="text-xs font-bold text-[#8C8C8C] uppercase tracking-wider">البطولات</span>
           </div>
           <p className="text-xs text-[#8C8C8C] mt-1">
             Create a tournament, register players, and move it from upcoming to finished
@@ -99,7 +100,7 @@ export const TournamentsAdminView: React.FC = () => {
           className="px-4 py-2.5 rounded-full bg-white hover:bg-[#E5E5E5] text-black font-bold text-xs flex items-center justify-center gap-1.5 shadow-md shadow-black/30 transition-all active:scale-95"
         >
           <Plus className="w-4 h-4" />
-          <span>New Tournament</span>
+          <span>بطولة جديدة</span>
         </button>
       </div>
 
@@ -118,7 +119,7 @@ export const TournamentsAdminView: React.FC = () => {
                     <h3 className="font-bold text-base text-white">{t.title}</h3>
                   </div>
                   <p className="text-[11px] text-[#8C8C8C] mt-1">
-                    {t.game || 'Any game'} · {fmtTournamentDate(t.date)} · entry {formatCurrency(t.entryFee)}
+                    {t.game || 'أي لعبة'} · {fmtTournamentDate(t.date)} · الاشتراك {formatCurrency(t.entryFee)}
                     {t.prizePool ? ` · prize ${t.prizePool}` : ''}
                   </p>
                 </div>
@@ -132,7 +133,7 @@ export const TournamentsAdminView: React.FC = () => {
                       if (confirm(`Delete "${t.title}"?`)) deleteTournament(t.id);
                     }}
                     className="text-[#8C8C8C] hover:text-[#F87171] p-1 transition-colors"
-                    title="Delete tournament"
+                    title="امسح البطولة"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
@@ -160,7 +161,7 @@ export const TournamentsAdminView: React.FC = () => {
                 </button>
                 <button
                   onClick={() => setRegisteringId(t.id)}
-                  className="px-3 py-1.5 rounded-full text-[11px] font-bold border border-white/40 bg-white/5 text-black hover:bg-white/10 transition-colors flex items-center gap-1 ml-auto"
+                  className="px-3 py-1.5 rounded-full text-[11px] font-bold border border-white/40 bg-white/5 text-black hover:bg-white/10 transition-colors flex items-center gap-1 ms-auto"
                 >
                   <Plus className="w-3 h-3" /> Register player
                 </button>
@@ -185,7 +186,7 @@ export const TournamentsAdminView: React.FC = () => {
                         <button
                           onClick={() => removeTournamentParticipant(t.id, p.id)}
                           className="text-[#8C8C8C] hover:text-[#F87171]"
-                          title="Remove player"
+                          title="شيل اللاعب"
                         >
                           <Trash2 className="w-3 h-3" />
                         </button>
@@ -204,7 +205,7 @@ export const TournamentsAdminView: React.FC = () => {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-md">
           <div className="w-full max-w-md bg-[#141414] rounded-3xl border border-[#333333] shadow-2xl p-6 space-y-4 text-[#DEDEDE]">
             <div className="flex items-center justify-between pb-3 border-b border-[#333333]/60">
-              <h3 className="text-base font-bold text-white">New Tournament</h3>
+              <h3 className="text-base font-bold text-white">بطولة جديدة</h3>
               <button onClick={() => setShowCreate(false)} className="text-[#8C8C8C] hover:text-white p-1">
                 ✕
               </button>

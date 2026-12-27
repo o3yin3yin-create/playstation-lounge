@@ -175,7 +175,7 @@ export const ClashHome: React.FC = () => {
 
           {devices.length === 0 && (
             <div className="text-center py-20 text-xs text-[#8C8C8C] flex flex-col items-center justify-center space-y-3">
-              <p>No consoles added yet.</p>
+              <p>مفيش أجهزة مضافة لسه.</p>
               <button
                 onClick={() => setShowAddDeviceModal(true)}
                 className="px-4 py-2 rounded-full bg-white hover:bg-[#E5E5E5] text-black text-xs font-semibold"

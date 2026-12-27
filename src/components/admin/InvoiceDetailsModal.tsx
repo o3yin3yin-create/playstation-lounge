@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { formatArabicDate, formatArabicTime } from '@/lib/calculations';
 import { 
   X, 
   Printer, 
@@ -28,13 +29,8 @@ export const InvoiceDetailsModal: React.FC<InvoiceDetailsModalProps> = ({ sessio
     window.print();
   };
 
-  const formattedDate = session.endTime 
-    ? new Date(session.endTime).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })
-    : new Date(session.startTime).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
-
-  const formattedTime = session.endTime 
-    ? new Date(session.endTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-    : new Date(session.startTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  const formattedDate = formatArabicDate(session.endTime || session.startTime);
+  const formattedTime = formatArabicTime(session.endTime || session.startTime);
 
   const invoiceNumber = session.id.replace('sess-', '').replace('takeaway-', '').slice(-6).toUpperCase();
 
@@ -109,7 +105,7 @@ export const InvoiceDetailsModal: React.FC<InvoiceDetailsModalProps> = ({ sessio
                 <>
                   <div className="flex justify-between">
                     <span className="text-zinc-600">Play Mode:</span>
-                    <span className="font-medium">{session.mode === 'multi' ? 'Multiplayer' : 'Single Player'}</span>
+                    <span className="font-medium">{session.mode === 'multi' ? 'مالتي' : 'لاعب واحد'}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-zinc-600">Duration Played:</span>
@@ -120,7 +116,7 @@ export const InvoiceDetailsModal: React.FC<InvoiceDetailsModalProps> = ({ sessio
                     <span className="text-zinc-700">{session.hourlyRate} EGP/h</span>
                   </div>
                   <div className="flex justify-between pt-1 font-bold text-black">
-                    <span>Gaming Charge:</span>
+                    <span>حساب اللعب:</span>
                     <span>{formatCurrency(session.totalTimeCost || 0)}</span>
                   </div>
                 </>
@@ -141,7 +137,7 @@ export const InvoiceDetailsModal: React.FC<InvoiceDetailsModalProps> = ({ sessio
                   </div>
                 ))}
                 <div className="flex justify-between font-bold text-black pt-1">
-                  <span>Cafe Total:</span>
+                  <span>إجمالي الكافيه:</span>
                   <span>{formatCurrency(session.totalOrdersCost || 0)}</span>
                 </div>
               </div>
@@ -150,23 +146,23 @@ export const InvoiceDetailsModal: React.FC<InvoiceDetailsModalProps> = ({ sessio
             {/* Calculations & Totals */}
             <div className="space-y-1 text-xs pt-1">
               <div className="flex justify-between text-zinc-600">
-                <span>Subtotal:</span>
+                <span>المجموع:</span>
                 <span>{formatCurrency((session.totalTimeCost || 0) + (session.totalOrdersCost || 0))}</span>
               </div>
               {session.discount !== undefined && session.discount > 0 && (
                 <div className="flex justify-between text-[#A3A3A3] font-semibold">
-                  <span>Discount:</span>
+                  <span>الخصم:</span>
                   <span>- {formatCurrency(session.discount)}</span>
                 </div>
               )}
               <div className="flex justify-between text-sm font-black text-black border-t-2 border-dashed border-black pt-2">
-                <span>Grand Total:</span>
+                <span>الإجمالي النهائي:</span>
                 <span>{formatCurrency(session.grandTotal || 0)}</span>
               </div>
               <div className="flex justify-between text-[11px] text-zinc-600 pt-1">
-                <span>Payment Method:</span>
+                <span>طريقة الدفع:</span>
                 <span className="font-bold uppercase text-zinc-800">
-                  {session.paymentMethod ? session.paymentMethod.replace('_', ' ') : 'Cash'}
+                  {session.paymentMethod ? session.paymentMethod.replace('_', ' ') : 'كاش'}
                 </span>
               </div>
             </div>
@@ -186,7 +182,7 @@ export const InvoiceDetailsModal: React.FC<InvoiceDetailsModalProps> = ({ sessio
             className="flex-1 py-2.5 rounded-full border border-[#333333] bg-[#1A1A1A] hover:bg-[#2F2F2F] text-white text-xs font-bold flex items-center justify-center gap-2 transition-all active:scale-95"
           >
             <Printer className="w-4 h-4 text-white" />
-            <span>Print Receipt</span>
+            <span>طباعة الفاتورة</span>
           </button>
           <button
             onClick={onClose}

@@ -786,7 +786,7 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
                   points: c.points + earnedPoints,
                   totalHours: c.totalHours + hoursPlayed,
                   totalSpent: c.totalSpent + totals.grandTotal,
-                  lastVisit: 'Today',
+                  lastVisit: 'النهاردة',
                 }
               : c
           );
@@ -800,7 +800,7 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
               points: earnedPoints,
               totalHours: hoursPlayed,
               totalSpent: totals.grandTotal,
-              lastVisit: 'Today',
+              lastVisit: 'النهاردة',
             },
           ];
         }
@@ -934,7 +934,7 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     const takeawaySession: GameSession = {
       id: `takeaway-${Date.now()}`,
       deviceId: 'takeaway',
-      deviceName: 'Takeaway Cafe Order',
+      deviceName: 'طلب كافيه تيك أوي',
       mode: 'single',
       sessionType: 'open',
       startTime: new Date().toISOString(),
@@ -1226,7 +1226,7 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
           points: 0,
           totalHours: 0,
           totalSpent: 0,
-          lastVisit: 'Today',
+          lastVisit: 'النهاردة',
         },
       ];
     });
@@ -1250,7 +1250,7 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   // Auth Operations
   const login = async (password: string) => {
     if (!password) {
-      return { success: false, error: 'Please enter your password.' };
+      return { success: false, error: 'اكتب كلمة السر.' };
     }
     try {
       const res = await fetch('/api/auth/login', {
@@ -1273,10 +1273,10 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         debouncedPushToServer();
         return { success: true, role: data.role as UserRole };
       } else {
-        return { success: false, error: data.error || 'Authentication failed.' };
+        return { success: false, error: data.error || 'الدخول فشل.' };
       }
     } catch {
-      return { success: false, error: 'Network error connecting to authentication server.' };
+      return { success: false, error: 'مشكلة في الاتصال بسيرفر الدخول.' };
     }
   };
 

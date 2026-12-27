@@ -4,8 +4,8 @@ import { LoungeProvider } from '../context/LoungeContext';
 import { Navbar } from '../components/shared/Navbar';
 
 export const metadata: Metadata = {
-  title: 'Clash - PlayStation Lounge & Cafe',
-  description: 'Minimal PlayStation Lounge and Cafe Management System',
+  title: 'كلاش - صالة بلايستيشن وكافيه',
+  description: 'نظام إدارة صالة بلايستيشن وكافيه',
   applicationName: 'Clash',
   // Installed web app: the manifest gives the home-screen icon a start URL of
   // "/" and a scope of the whole site, so every route (admin and customer)
@@ -37,11 +37,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" dir="ltr">
+    <html lang="ar" dir="rtl">
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link href="https://fonts.googleapis.com/css2?family=Rubik+Burned&display=swap" rel="stylesheet" />
+        <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet" />
       </head>
       <body className="min-h-dvh bg-[#0B0B0B] text-[#DEDEDE] antialiased selection:bg-white selection:text-black">
         <LoungeProvider>

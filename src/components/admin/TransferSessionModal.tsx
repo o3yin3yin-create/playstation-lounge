@@ -103,7 +103,7 @@ export const TransferSessionModal: React.FC<TransferSessionModalProps> = ({ sess
               }`}
             >
               <Check className="w-4 h-4" />
-              <span>Confirm Transfer</span>
+              <span>تأكيد النقل</span>
             </button>
           </div>
         </form>

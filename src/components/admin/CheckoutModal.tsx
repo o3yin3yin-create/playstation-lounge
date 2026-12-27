@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { formatArabicDate, formatArabicTime } from '@/lib/calculations';
 import { 
   X, 
   Printer, 
@@ -50,7 +51,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ session, onClose }
         <div className="flex items-center justify-between px-6 py-4 border-b border-[#333333]/70 bg-[#1A1A1A]/60">
           <div>
             <h2 className="text-base font-bold text-white">
-              {isCompleted ? 'Session Completed' : 'Session Checkout'}
+              {isCompleted ? 'الجلسة خلصت' : 'حساب الجلسة'}
             </h2>
             <p className="text-xs text-[#8C8C8C] mt-0.5">
               {session.deviceName} • {session.customerName || 'Customer'}
@@ -76,7 +77,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ session, onClose }
               <h3 className="font-bold text-base text-black tracking-wider">CLASH</h3>
               <p className="text-[11px] text-zinc-600">PlayStation Lounge & Cafe</p>
               <div className="text-[10px] text-zinc-500 mt-0.5">
-                {new Date().toLocaleDateString()} - {new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                {formatArabicDate(new Date())} - {formatArabicTime(new Date())}
               </div>
             </div>
 
@@ -87,14 +88,14 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ session, onClose }
               </div>
               <div className="flex justify-between">
                 <span className="text-zinc-600">Mode:</span>
-                <span className="font-medium">{session.mode === 'multi' ? 'Multiplayer' : 'Single'}</span>
+                <span className="font-medium">{session.mode === 'multi' ? 'مالتي' : 'فردي'}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-zinc-600">Duration:</span>
                 <span className="font-bold">{formatMinutes(stats.exactMinutes)}</span>
               </div>
               <div className="flex justify-between pt-1 font-bold text-black items-center">
-                <span>Gaming Charge:</span>
+                <span>حساب اللعب:</span>
                 <span className="flex items-center gap-1.5">
                   {stats.appliedRule === 'grace_period' && (
                     <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">
@@ -123,7 +124,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ session, onClose }
                   </div>
                 ))}
                 <div className="flex justify-between font-bold text-black pt-1">
-                  <span>Cafe Total:</span>
+                  <span>إجمالي الكافيه:</span>
                   <span>{formatCurrency(stats.ordersCost)}</span>
                 </div>
               </div>
@@ -131,17 +132,17 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ session, onClose }
 
             <div className="space-y-1 text-xs pt-1">
               <div className="flex justify-between text-zinc-600">
-                <span>Subtotal:</span>
+                <span>المجموع:</span>
                 <span>{formatCurrency(stats.timeCost + stats.ordersCost)}</span>
               </div>
               {discount > 0 && (
                 <div className="flex justify-between text-[#A3A3A3] font-semibold">
-                  <span>Discount:</span>
+                  <span>الخصم:</span>
                   <span>- {formatCurrency(discount)}</span>
                 </div>
               )}
               <div className="flex justify-between text-sm font-black text-black border-t-2 border-dashed border-black pt-2">
-                <span>Grand Total:</span>
+                <span>الإجمالي النهائي:</span>
                 <span>{formatCurrency(stats.grandTotal)}</span>
               </div>
             </div>
@@ -179,7 +180,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ session, onClose }
 
               {/* Payment Method */}
               <div>
-                <label className="block text-xs font-semibold text-[#8C8C8C] mb-2">Payment Method:</label>
+                <label className="block text-xs font-semibold text-[#8C8C8C] mb-2">طريقة الدفع:</label>
                 <div className="grid grid-cols-3 gap-2">
                   <button
                     type="button"
@@ -190,7 +191,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ session, onClose }
                         : 'border-[#333333] bg-[#1A1A1A] text-[#8C8C8C] hover:text-white'
                     }`}
                   >
-                    Cash
+                    كاش
                   </button>
 
                   <button
@@ -214,7 +215,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ session, onClose }
                         : 'border-[#333333] bg-[#1A1A1A] text-[#8C8C8C] hover:text-white'
                     }`}
                   >
-                    Card
+                    كارت
                   </button>
                 </div>
               </div>
@@ -230,7 +231,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ session, onClose }
             className="py-2.5 px-4 rounded-full border border-[#333333] bg-[#1A1A1A] hover:bg-[#2E2E2E] text-[#DEDEDE] text-xs font-medium flex items-center gap-1.5 transition-colors"
           >
             <Printer className="w-4 h-4" />
-            <span>Print</span>
+            <span>طباعة</span>
           </button>
 
           {!isCompleted ? (

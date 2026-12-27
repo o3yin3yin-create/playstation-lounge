@@ -28,7 +28,7 @@ export async function POST(req: Request) {
 
     if (!newPassword || typeof newPassword !== 'string' || newPassword.trim().length < 3) {
       return NextResponse.json(
-        { success: false, error: 'Password must be at least 3 characters long.' },
+        { success: false, error: 'كلمة السر لازم 3 حروف على الأقل.' },
         { status: 400 }
       );
     }

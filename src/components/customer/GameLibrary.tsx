@@ -38,7 +38,7 @@ export const GameLibrary: React.FC = () => {
         <Search className="w-4 h-4 text-[#8C8C8C] absolute left-3.5 top-3" />
         <input
           type="text"
-          placeholder="Search games (e.g. FC 25, GTA, Tekken...)"
+          placeholder="دور على لعبة (مثلاً FC 25، GTA، Tekken...)"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           className="w-full pr-3 pl-10 py-2.5 rounded-xl bg-[#141414] border border-[#333333] text-white text-xs placeholder-[#8C8C8C] focus:outline-none focus:border-white transition-colors"

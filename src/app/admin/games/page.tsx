@@ -57,7 +57,7 @@ export default function AdminGamesPage() {
           className="px-4 py-2.5 rounded-full bg-white hover:bg-[#E5E5E5] text-black font-bold text-xs flex items-center justify-center gap-1.5 shadow-md shadow-black/30 transition-all active:scale-95"
         >
           <Plus className="w-4 h-4" />
-          <span>Add New Game</span>
+          <span>إضافة لعبة جديدة</span>
         </button>
       </div>
 
@@ -66,7 +66,7 @@ export default function AdminGamesPage() {
         <Search className="w-4 h-4 text-[#8C8C8C] absolute left-3.5 top-3" />
         <input
           type="text"
-          placeholder="Search games..."
+          placeholder="دور على لعبة..."
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           className="w-full pr-3 pl-10 py-2.5 rounded-xl bg-[#141414] border border-[#333333] text-white text-xs placeholder-[#8C8C8C] focus:outline-none focus:border-white transition-colors"
@@ -141,7 +141,7 @@ export default function AdminGamesPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-md animate-in fade-in duration-150">
           <div className="w-full max-w-md bg-[#141414] rounded-3xl border border-[#333333] shadow-2xl p-6 space-y-4 text-[#DEDEDE]">
             <div className="flex items-center justify-between pb-3 border-b border-[#333333]/60">
-              <h3 className="text-base font-bold text-white">Add New Game</h3>
+              <h3 className="text-base font-bold text-white">إضافة لعبة جديدة</h3>
               <button
                 onClick={() => setShowAddModal(false)}
                 className="text-[#8C8C8C] hover:text-white p-1"
@@ -171,9 +171,9 @@ export default function AdminGamesPage() {
                     onChange={(e) => setPsVersion(e.target.value as Game['psVersion'])}
                     className="w-full p-2.5 rounded-xl bg-[#1A1A1A] border border-[#333333] text-white text-xs focus:outline-none focus:border-white"
                   >
-                    <option value="Both">Both (PS4 & PS5)</option>
-                    <option value="PS5">PlayStation 5 Only</option>
-                    <option value="PS4">PlayStation 4 Only</option>
+                    <option value="Both">الاتنين (PS4 و PS5)</option>
+                    <option value="PS5">PlayStation 5 بس</option>
+                    <option value="PS4">PlayStation 4 بس</option>
                   </select>
                 </div>
 

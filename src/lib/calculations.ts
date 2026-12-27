@@ -17,7 +17,34 @@ export const defaultAuthSettings: AuthSettings = {
  * Format currency in Egyptian Pounds (EGP)
  */
 export function formatCurrency(amount: number): string {
-  return `${Math.round(amount * 100) / 100} EGP`;
+  // Western digits everywhere: they read cleanest in Cairo and match the keypad.
+  return `${Math.round(amount * 100) / 100} ج.م`;
+}
+
+const AR_LOCALE = 'ar-EG-u-nu-latn';
+
+/** Short Arabic date + time, e.g. "27 ديسمبر، 8:30 م". */
+export function formatArabicDateTime(value?: string | Date): string {
+  if (!value) return '';
+  const d = value instanceof Date ? value : new Date(value);
+  if (isNaN(d.getTime())) return '';
+  return new Intl.DateTimeFormat(AR_LOCALE, { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }).format(d);
+}
+
+/** Arabic date only, e.g. "27 ديسمبر 2026". */
+export function formatArabicDate(value?: string | Date): string {
+  if (!value) return '';
+  const d = value instanceof Date ? value : new Date(value);
+  if (isNaN(d.getTime())) return '';
+  return new Intl.DateTimeFormat(AR_LOCALE, { day: 'numeric', month: 'long', year: 'numeric' }).format(d);
+}
+
+/** Arabic clock time, e.g. "8:30 م". */
+export function formatArabicTime(value?: string | Date): string {
+  if (!value) return '';
+  const d = value instanceof Date ? value : new Date(value);
+  if (isNaN(d.getTime())) return '';
+  return new Intl.DateTimeFormat(AR_LOCALE, { hour: '2-digit', minute: '2-digit' }).format(d);
 }
 
 /**
@@ -29,12 +56,12 @@ export function formatMinutesArabic(totalMinutes: number): string {
   const mins = Math.floor(totalMinutes % 60);
 
   if (hours === 0) {
-    return `${mins}m`;
+    return `${mins} د`;
   }
   if (mins === 0) {
-    return `${hours}h`;
+    return `${hours} س`;
   }
-  return `${hours}h ${mins}m`;
+  return `${hours} س ${mins} د`;
 }
 
 export const formatMinutes = formatMinutesArabic;

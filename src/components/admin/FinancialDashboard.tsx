@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { formatArabicDateTime } from '@/lib/calculations';
 import {
   Wallet,
   Plus,
@@ -114,7 +115,7 @@ export const FinancialDashboard: React.FC = () => {
             <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white flex items-baseline">
               Clash<span className="text-white">.</span>
             </h1>
-            <span className="text-xs font-bold text-[#8C8C8C] uppercase tracking-wider">Finance & Shifts</span>
+            <span className="text-xs font-bold text-[#8C8C8C] uppercase tracking-wider">الحسابات والورديات</span>
           </div>
           <p className="text-xs text-[#8C8C8C] mt-1">
             Track lounge revenues, cafe sales, and daily expenses
@@ -126,19 +127,19 @@ export const FinancialDashboard: React.FC = () => {
             <button
               onClick={() => setShowShiftModal(true)}
               className="justify-center px-4 py-2.5 rounded-full border border-white/20 bg-white/5 hover:bg-white/20 text-[#D4D4D4] font-bold text-xs flex items-center gap-1.5 transition-all active:scale-95"
-              title="Close the cashier shift and count the drawer"
+              title="اقفل الوردية وعدّ الدرج"
             >
               <Wallet className="w-4 h-4" />
-              <span>Close Shift</span>
+              <span>إغلاق الوردية</span>
             </button>
           ) : (
             <button
               onClick={() => setShowNewShiftModal(true)}
               className="justify-center px-4 py-2.5 rounded-full border border-emerald-500/40 bg-white/5 hover:bg-white/20 text-black font-bold text-xs flex items-center gap-1.5 transition-all active:scale-95"
-              title="Open a new cashier shift"
+              title="افتح وردية جديدة"
             >
               <Wallet className="w-4 h-4" />
-              <span>Open Shift</span>
+              <span>فتح وردية</span>
             </button>
           )}
 
@@ -148,7 +149,7 @@ export const FinancialDashboard: React.FC = () => {
             title="Export Excel & CSV Reports"
           >
             <FileSpreadsheet className="w-4 h-4 text-white" />
-            <span>Export Reports</span>
+            <span>تصدير تقرير</span>
           </button>
 
           <button
@@ -157,7 +158,7 @@ export const FinancialDashboard: React.FC = () => {
             title="Configure Grace Period and Minimum Fee"
           >
             <Sliders className="w-4 h-4 text-white" />
-            <span>Billing Rules</span>
+            <span>قواعد الحساب</span>
           </button>
 
           <button
@@ -165,7 +166,7 @@ export const FinancialDashboard: React.FC = () => {
             className="col-span-2 justify-center px-4 py-2.5 rounded-full border border-[#333333] bg-[#1A1A1A] hover:bg-[#1F1F1F] text-[#DEDEDE] hover:text-white font-bold text-xs flex items-center gap-1.5 transition-all active:scale-95"
           >
             <Plus className="w-4 h-4 text-white" />
-            <span>Record Expense</span>
+            <span>تسجيل مصروف</span>
           </button>
         </div>
       </div>
@@ -181,26 +182,26 @@ export const FinancialDashboard: React.FC = () => {
           <div className={`text-2xl font-black ${netProfit < 0 ? 'text-[#D4D4D4]' : 'text-white'}`}>
             {formatCurrency(netProfit)}
           </div>
-          <p className="text-[11px] text-[#8C8C8C] mt-2">Revenue - Expenses</p>
+          <p className="text-[11px] text-[#8C8C8C] mt-2">الإيرادات - المصاريف</p>
         </div>
 
         {/* Total Revenues */}
         <div className="p-4 rounded-3xl bg-[#141414] border border-[#333333] shadow-xl">
-          <div className="text-xs font-bold text-white mb-1">Total Revenue</div>
+          <div className="text-xs font-bold text-white mb-1">إجمالي الإيرادات</div>
           <div className="text-2xl font-black text-white">{formatCurrency(totalGrossRevenue)}</div>
           <p className="text-[11px] text-[#8C8C8C] mt-2">Gaming: {formatCurrency(totalTimeRevenue)} • Cafe: {formatCurrency(totalCafeRevenue)}</p>
         </div>
 
         {/* Cafe Sales */}
         <div className="p-4 rounded-3xl bg-[#141414] border border-[#333333] shadow-xl">
-          <div className="text-xs font-bold text-[#DEDEDE] mb-1">Cafe Sales</div>
+          <div className="text-xs font-bold text-[#DEDEDE] mb-1">مبيعات الكافيه</div>
           <div className="text-2xl font-black text-white">{formatCurrency(totalCafeRevenue)}</div>
           <p className="text-[11px] text-[#8C8C8C] mt-2">Drinks &amp; Snacks</p>
         </div>
 
         {/* Expenses */}
         <div className="p-4 rounded-3xl bg-[#141414] border border-[#333333] shadow-xl">
-          <div className="text-xs font-bold text-[#D4D4D4] mb-1">Total Expenses</div>
+          <div className="text-xs font-bold text-[#D4D4D4] mb-1">إجمالي المصاريف</div>
           <div className="text-2xl font-black text-white">{formatCurrency(totalExpenses)}</div>
           <p className="text-[11px] text-[#8C8C8C] mt-2">Inventory, maintenance &amp; utilities</p>
         </div>
@@ -209,7 +210,7 @@ export const FinancialDashboard: React.FC = () => {
       {/* Cashier shift */}
       <div className="p-5 rounded-3xl bg-[#141414] border border-[#333333] shadow-xl space-y-3">
         <div className="flex items-center justify-between">
-          <h3 className="text-sm font-bold text-white">Cashier Shift</h3>
+          <h3 className="text-sm font-bold text-white">وردية الكاشير</h3>
           <span
             className={`text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full border ${
               currentShift.status === 'open'
@@ -217,32 +218,32 @@ export const FinancialDashboard: React.FC = () => {
                 : 'bg-zinc-800/80 border-zinc-600/60 text-zinc-300'
             }`}
           >
-            {currentShift.status === 'open' ? 'Open' : 'Closed'}
+            {currentShift.status === 'open' ? 'مفتوحة' : 'مقفولة'}
           </span>
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
           <div className="p-3 rounded-2xl bg-[#1A1A1A] border border-[#333333]/60">
-            <span className="block text-[10px] text-[#8C8C8C] mb-0.5">Cash sales</span>
+            <span className="block text-[10px] text-[#8C8C8C] mb-0.5">مبيعات كاش</span>
             <span className="font-bold text-white">{formatCurrency(shiftTotals.cashRevenue)}</span>
           </div>
           <div className="p-3 rounded-2xl bg-[#1A1A1A] border border-[#333333]/60">
-            <span className="block text-[10px] text-[#8C8C8C] mb-0.5">Card sales</span>
+            <span className="block text-[10px] text-[#8C8C8C] mb-0.5">مبيعات كارت</span>
             <span className="font-bold text-white">{formatCurrency(shiftTotals.cardRevenue)}</span>
           </div>
           <div className="p-3 rounded-2xl bg-[#1A1A1A] border border-[#333333]/60">
-            <span className="block text-[10px] text-[#8C8C8C] mb-0.5">Vodafone Cash</span>
+            <span className="block text-[10px] text-[#8C8C8C] mb-0.5">فودافون كاش</span>
             <span className="font-bold text-white">{formatCurrency(shiftTotals.vodafoneCashRevenue)}</span>
           </div>
           <div className="p-3 rounded-2xl bg-[#1A1A1A] border border-[#333333]/60">
-            <span className="block text-[10px] text-[#8C8C8C] mb-0.5">Expected in drawer</span>
+            <span className="block text-[10px] text-[#8C8C8C] mb-0.5">المتوقع في الدرج</span>
             <span className="font-bold text-white">{formatCurrency(shiftTotals.expectedCash)}</span>
           </div>
         </div>
 
         <p className="text-[11px] text-[#8C8C8C]">
-          {currentShift.cashierName || 'Cashier'} · opened {new Date(currentShift.openedAt).toLocaleString()} ·{' '}
-          {shiftTotals.invoicesCount} closed invoices
+          {currentShift.cashierName || 'كاشير'} · فتحت {formatArabicDateTime(currentShift.openedAt)} ·{' '}
+          {shiftTotals.invoicesCount} فاتورة مقفولة
           {currentShift.status === 'closed' && currentShift.cashDifference !== undefined && (
             <span className={currentShift.cashDifference === 0 ? 'text-white' : 'text-[#D4D4D4]'}>
               {' '}
@@ -258,7 +259,7 @@ export const FinancialDashboard: React.FC = () => {
         {/* Expenses Table */}
         <div className="p-6 rounded-3xl bg-[#141414] border border-[#333333] shadow-xl space-y-4">
           <div className="flex items-center justify-between pb-3 border-b border-[#333333]/60">
-            <h3 className="text-sm font-bold text-white">Expense Log</h3>
+            <h3 className="text-sm font-bold text-white">سجل المصاريف</h3>
             <span className="text-xs font-bold text-[#D4D4D4] bg-white/5 px-2.5 py-0.5 rounded-full border border-white/15">
               {formatCurrency(totalExpenses)}
             </span>
@@ -278,7 +279,7 @@ export const FinancialDashboard: React.FC = () => {
                   <div>
                     <div className="font-bold text-white">{exp.title}</div>
                     <div className="text-[11px] text-[#8C8C8C] mt-0.5">
-                      {exp.notes || 'General expense'}
+                      {exp.notes || 'مصروف عام'}
                     </div>
                   </div>
                   <div className="font-black text-[#D4D4D4]">
@@ -293,7 +294,7 @@ export const FinancialDashboard: React.FC = () => {
         {/* Completed Invoices */}
         <div className="p-6 rounded-3xl bg-[#141414] border border-[#333333] shadow-xl space-y-4">
           <div className="flex items-center justify-between pb-3 border-b border-[#333333]/60">
-            <h3 className="text-sm font-bold text-white">Recent Closed Invoices</h3>
+            <h3 className="text-sm font-bold text-white">آخر الفواتير المقفولة</h3>
             <span className="text-xs font-bold text-black bg-white/5 px-2.5 py-0.5 rounded-full border border-white/20">
               {formatCurrency(totalGrossRevenue)}
             </span>
@@ -324,12 +325,12 @@ export const FinancialDashboard: React.FC = () => {
                       </div>
                     </div>
                   </div>
-                  <div className="text-right">
+                  <div className="text-start">
                     <div className="font-black text-white">
                       {formatCurrency(sess.grandTotal || 0)}
                     </div>
                     <div className="text-[10px] text-[#8C8C8C] group-hover:text-[#DEDEDE] mt-0.5 capitalize">
-                      {sess.paymentMethod ? sess.paymentMethod.replace('_', ' ') : 'Cash'} • View
+                      {sess.paymentMethod ? sess.paymentMethod.replace('_', ' ') : 'كاش'} • View
                     </div>
                   </div>
                 </div>
@@ -387,12 +388,12 @@ export const FinancialDashboard: React.FC = () => {
                     onChange={(e) => setExpenseCategory(e.target.value as Expense['category'])}
                     className="w-full p-2.5 rounded-xl bg-[#1A1A1A] border border-[#333333] text-white text-xs focus:outline-none focus:border-white"
                   >
-                    <option value="supplies">Supplies &amp; Goods</option>
-                    <option value="maintenance">Maintenance</option>
-                    <option value="electricity">Electricity &amp; Utilities</option>
-                    <option value="salaries">Salaries</option>
-                    <option value="rent">Rent</option>
-                    <option value="other">Other</option>
+                    <option value="supplies">بضاعة ومستلزمات</option>
+                    <option value="maintenance">صيانة</option>
+                    <option value="electricity">كهربا وفواتير</option>
+                    <option value="salaries">مرتبات</option>
+                    <option value="rent">إيجار</option>
+                    <option value="other">أخرى</option>
                   </select>
                 </div>
               </div>
@@ -404,9 +405,9 @@ export const FinancialDashboard: React.FC = () => {
                   onChange={(e) => setExpensePayment(e.target.value as 'cash' | 'card' | 'vodafone_cash')}
                   className="w-full p-2.5 rounded-xl bg-[#1A1A1A] border border-[#333333] text-white text-xs focus:outline-none focus:border-white"
                 >
-                  <option value="cash">Cash (from drawer)</option>
-                  <option value="card">Card</option>
-                  <option value="vodafone_cash">Vodafone Cash</option>
+                  <option value="cash">كاش (من الدرج)</option>
+                  <option value="card">كارت</option>
+                  <option value="vodafone_cash">فودافون كاش</option>
                 </select>
               </div>
 
@@ -446,19 +447,19 @@ export const FinancialDashboard: React.FC = () => {
 
             <div className="p-4 rounded-2xl bg-[#1A1A1A] border border-[#333333] text-xs space-y-2">
               <div className="flex justify-between text-[#8C8C8C]">
-                <span>Starting Cash:</span>
+                <span>كاش البداية:</span>
                 <span className="font-bold text-white">{formatCurrency(currentShift.startingCash)}</span>
               </div>
               <div className="flex justify-between text-[#8C8C8C]">
-                <span>Cash sales:</span>
+                <span>مبيعات كاش:</span>
                 <span className="font-bold text-white">+{formatCurrency(shiftTotals.cashRevenue)}</span>
               </div>
               <div className="flex justify-between text-[#8C8C8C]">
-                <span>Cash expenses:</span>
+                <span>مصاريف كاش:</span>
                 <span className="font-bold text-[#D4D4D4]">-{formatCurrency(shiftTotals.cashExpenses)}</span>
               </div>
               <div className="flex justify-between font-black text-white pt-2 border-t border-[#333333]">
-                <span>Expected in Drawer:</span>
+                <span>المتوقع في الدرج:</span>
                 <span className="text-white text-sm">{formatCurrency(shiftTotals.expectedCash)}</span>
               </div>
               <div className="text-[10px] text-[#8C8C8C] pt-1">
@@ -477,7 +478,7 @@ export const FinancialDashboard: React.FC = () => {
                   required
                   value={actualClosingCash || ''}
                   onChange={(e) => setActualClosingCash(Number(e.target.value))}
-                  placeholder="Enter counted cash amount"
+                  placeholder="اكتب الكاش اللي عددته"
                   className="w-full p-2.5 rounded-xl bg-[#1A1A1A] border border-[#333333] text-white text-sm font-bold focus:outline-none focus:border-white"
                 />
               </div>
@@ -522,7 +523,7 @@ export const FinancialDashboard: React.FC = () => {
                 <input
                   type="text"
                   required
-                  placeholder="Cashier name"
+                  placeholder="اسم الكاشير"
                   value={newCashierName}
                   onChange={(e) => setNewCashierName(e.target.value)}
                   className="w-full p-2.5 rounded-xl bg-[#1A1A1A] border border-[#333333] text-white text-xs placeholder-[#8C8C8C] focus:outline-none focus:border-white"
@@ -553,7 +554,7 @@ export const FinancialDashboard: React.FC = () => {
                   type="submit"
                   className="flex-1 py-2.5 rounded-full bg-white hover:bg-[#E5E5E5] text-black text-xs font-bold shadow-md shadow-black/30"
                 >
-                  Open Shift
+                  فتح وردية
                 </button>
               </div>
             </form>

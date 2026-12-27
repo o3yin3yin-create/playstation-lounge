@@ -67,7 +67,7 @@ export function exportInvoicesToCSV(sessions: GameSession[]) {
       escapeCSV(sess.deviceName),
       escapeCSV(sess.customerName || 'Walk-in'),
       escapeCSV(sess.customerPhone || '-'),
-      escapeCSV(sess.mode === 'multi' ? 'Multiplayer' : 'Single'),
+      escapeCSV(sess.mode === 'multi' ? 'مالتي' : 'فردي'),
       escapeCSV(sess.totalTimeMinutes || 0),
       escapeCSV(sess.hourlyRate || 0),
       escapeCSV(sess.totalTimeCost || 0),

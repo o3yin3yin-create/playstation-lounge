@@ -57,7 +57,7 @@ export const LoungeSettingsModal: React.FC<LoungeSettingsModalProps> = ({ onClos
             <div className="flex items-center justify-between">
               <label className="text-xs font-bold text-white flex items-center gap-2">
                 <Clock className="w-4 h-4 text-white" />
-                <span>Grace Period (Minutes)</span>
+                <span>فترة السماح (دقايق)</span>
               </label>
               <div className="flex items-center gap-1">
                 <input
@@ -82,7 +82,7 @@ export const LoungeSettingsModal: React.FC<LoungeSettingsModalProps> = ({ onClos
             <div className="flex items-center justify-between">
               <label className="text-xs font-bold text-white flex items-center gap-2">
                 <Banknote className="w-4 h-4 text-white" />
-                <span>Minimum Session Fee (EGP)</span>
+                <span>أقل حساب جلسة (ج.م)</span>
               </label>
               <div className="flex items-center gap-1">
                 <input
@@ -115,7 +115,7 @@ export const LoungeSettingsModal: React.FC<LoungeSettingsModalProps> = ({ onClos
               type="submit"
               className="flex-1 py-2.5 rounded-full bg-white hover:bg-[#E5E5E5] text-black text-xs font-bold shadow-md shadow-black/30 transition-all active:scale-95"
             >
-              {savedSuccess ? 'Saved!' : 'Save Rules'}
+              {savedSuccess ? 'اتسجل!' : 'احفظ القواعد'}
             </button>
           </div>
         </form>

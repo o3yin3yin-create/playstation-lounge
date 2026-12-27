@@ -12,9 +12,9 @@ export const DigitalMenu: React.FC = () => {
     { id: 'all', label: 'All' },
     { id: 'hot', label: 'Hot' },
     { id: 'cold', label: 'Cold' },
-    { id: 'fresh', label: 'Juices' },
-    { id: 'energy', label: 'Energy' },
-    { id: 'snack', label: 'Snacks' },
+    { id: 'fresh', label: 'عصاير' },
+    { id: 'energy', label: 'طاقة' },
+    { id: 'snack', label: 'سناكس' },
   ];
 
   const filteredItems = menuItems.filter((i) => {
@@ -31,7 +31,7 @@ export const DigitalMenu: React.FC = () => {
             <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white flex items-baseline">
               Clash<span className="text-white">.</span>
             </h1>
-            <span className="text-xs font-bold text-[#8C8C8C] uppercase tracking-wider">Cafe Menu</span>
+            <span className="text-xs font-bold text-[#8C8C8C] uppercase tracking-wider">منيو الكافيه</span>
           </div>
           <p className="text-xs text-[#8C8C8C] mt-1">
             Hot and cold beverages, fresh juices, and snacks
@@ -71,10 +71,10 @@ export const DigitalMenu: React.FC = () => {
                   : item.category === 'cold'
                   ? 'Cold'
                   : item.category === 'fresh'
-                  ? 'Juice'
+                  ? 'عصير'
                   : item.category === 'energy'
-                  ? 'Energy'
-                  : 'Snack'}
+                  ? 'طاقة'
+                  : 'سناك'}
               </p>
             </div>
 

@@ -46,7 +46,7 @@ export const MaintenanceView: React.FC = () => {
             <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white flex items-baseline">
               Clash<span className="text-white">.</span>
             </h1>
-            <span className="text-xs font-bold text-[#8C8C8C] uppercase tracking-wider">Maintenance</span>
+            <span className="text-xs font-bold text-[#8C8C8C] uppercase tracking-wider">صيانة</span>
           </div>
           <p className="text-xs text-[#8C8C8C] mt-1">
             Log issues and track repair costs for controllers, consoles, and displays
@@ -58,7 +58,7 @@ export const MaintenanceView: React.FC = () => {
           className="px-4 py-2.5 rounded-full bg-white hover:bg-[#E5E5E5] text-black font-bold text-xs flex items-center justify-center gap-1.5 shadow-md shadow-black/30 transition-all active:scale-95"
         >
           <Plus className="w-4 h-4" />
-          <span>Log Maintenance Issue</span>
+          <span>سجّل عطل</span>
         </button>
       </div>
 
@@ -102,7 +102,7 @@ export const MaintenanceView: React.FC = () => {
                   <div>
                     <h4 className="font-bold text-sm text-white">{item.deviceName}</h4>
                     <span className="text-xs text-white font-semibold mt-0.5 inline-block">
-                      {item.itemType === 'controller' ? 'Controller' : item.itemType === 'console' ? 'Console' : 'Display & Cables'}
+                      {item.itemType === 'controller' ? 'دراع' : item.itemType === 'console' ? 'جهاز' : 'شاشة وكابلات'}
                     </span>
                   </div>
                   <span className="text-xs font-bold text-white bg-[#1A1A1A] px-3 py-1 rounded-full border border-[#333333]">
@@ -121,7 +121,7 @@ export const MaintenanceView: React.FC = () => {
                     className="px-4 py-2 rounded-full border border-[#333333] bg-[#1A1A1A] hover:bg-emerald-600 hover:text-white hover:border-emerald-600 text-[#DEDEDE] text-xs font-bold flex items-center gap-1.5 transition-all shadow-sm"
                   >
                     <Check className="w-3.5 h-3.5" />
-                    <span>Mark Repaired</span>
+                    <span>اتصلحت</span>
                   </button>
                 </div>
               </div>
@@ -135,7 +135,7 @@ export const MaintenanceView: React.FC = () => {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-md animate-in fade-in duration-150">
           <div className="w-full max-w-md bg-[#141414] rounded-3xl border border-[#333333] shadow-2xl p-6 space-y-4 text-[#DEDEDE]">
             <div className="flex items-center justify-between pb-3 border-b border-[#333333]/60">
-              <h3 className="text-base font-bold text-white">Log Maintenance Issue</h3>
+              <h3 className="text-base font-bold text-white">سجّل عطل</h3>
               <button
                 onClick={() => setShowModal(false)}
                 className="text-[#8C8C8C] hover:text-white p-1"
@@ -168,10 +168,10 @@ export const MaintenanceView: React.FC = () => {
                     onChange={(e) => setItemType(e.target.value as MaintenanceItem['itemType'])}
                     className="w-full p-2.5 rounded-xl bg-[#1A1A1A] border border-[#333333] text-white text-xs focus:outline-none focus:border-white"
                   >
-                    <option value="controller">Controller</option>
-                    <option value="console">Console</option>
-                    <option value="screen">Display Screen</option>
-                    <option value="hdmi">Cable &amp; Connectors</option>
+                    <option value="controller">دراع</option>
+                    <option value="console">جهاز</option>
+                    <option value="screen">شاشة</option>
+                    <option value="hdmi">كابلات ووصلات</option>
                   </select>
                 </div>
 
@@ -192,7 +192,7 @@ export const MaintenanceView: React.FC = () => {
                 <textarea
                   required
                   rows={3}
-                  placeholder="Describe the issue..."
+                  placeholder="اكتب العطل..."
                   value={issue}
                   onChange={(e) => setIssue(e.target.value)}
                   className="w-full p-2.5 rounded-xl bg-[#1A1A1A] border border-[#333333] text-white text-xs placeholder-[#8C8C8C] focus:outline-none focus:border-white"

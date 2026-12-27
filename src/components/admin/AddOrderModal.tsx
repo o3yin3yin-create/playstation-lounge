@@ -24,9 +24,9 @@ export const AddOrderModal: React.FC<AddOrderModalProps> = ({ session, onClose }
     { id: 'all', label: 'All' },
     { id: 'hot', label: 'Hot' },
     { id: 'cold', label: 'Cold' },
-    { id: 'fresh', label: 'Juices' },
-    { id: 'energy', label: 'Energy' },
-    { id: 'snack', label: 'Snacks' },
+    { id: 'fresh', label: 'عصاير' },
+    { id: 'energy', label: 'طاقة' },
+    { id: 'snack', label: 'سناكس' },
   ];
 
   const filteredItems = menuItems.filter((item) => {
@@ -133,7 +133,7 @@ export const AddOrderModal: React.FC<AddOrderModalProps> = ({ session, onClose }
             <Search className="w-4 h-4 text-[#8C8C8C] absolute left-3 top-2.5" />
             <input
               type="text"
-              placeholder="Search items..."
+              placeholder="دور على صنف..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full pl-9 pr-3 py-2 rounded-2xl bg-[#1A1A1A] border border-[#333333] text-white text-xs placeholder:text-[#8C8C8C] focus:outline-none focus:border-white"
@@ -162,7 +162,7 @@ export const AddOrderModal: React.FC<AddOrderModalProps> = ({ session, onClose }
           {filteredItems.length === 0 ? (
             <div className="text-center py-10 text-xs text-[#8C8C8C] space-y-1">
               <Coffee className="w-8 h-8 mx-auto opacity-40 mb-2" />
-              <p>No menu items available.</p>
+              <p>مفيش أصناف متاحة.</p>
               <p className="text-[11px] text-[#8C8C8C]/70">Add drinks in Cafe & POS to display them here.</p>
             </div>
           ) : (
@@ -183,7 +183,7 @@ export const AddOrderModal: React.FC<AddOrderModalProps> = ({ session, onClose }
                       {isJustAdded && (
                         <span className="text-[10px] text-white font-bold flex items-center gap-0.5 animate-in fade-in">
                           <CheckCircle2 className="w-3 h-3 text-white" />
-                          <span>Added!</span>
+                          <span>اتضاف!</span>
                         </span>
                       )}
                     </div>
@@ -195,10 +195,10 @@ export const AddOrderModal: React.FC<AddOrderModalProps> = ({ session, onClose }
                           : item.category === 'cold'
                           ? 'Cold'
                           : item.category === 'fresh'
-                          ? 'Juice'
+                          ? 'عصير'
                           : item.category === 'energy'
-                          ? 'Energy'
-                          : 'Snack'}
+                          ? 'طاقة'
+                          : 'سناك'}
                       </span>
                     </div>
                   </div>
@@ -210,7 +210,7 @@ export const AddOrderModal: React.FC<AddOrderModalProps> = ({ session, onClose }
                         type="button"
                         onClick={() => handleDecrementItem(item.id)}
                         className="w-7 h-7 rounded-xl bg-[#141414] hover:bg-[#1F1F1F] border border-[#333333]/60 flex items-center justify-center text-[#DEDEDE] hover:text-[#F87171] transition-colors cursor-pointer"
-                        title="Decrease quantity"
+                        title="قلل الكمية"
                       >
                         <Minus className="w-3.5 h-3.5" />
                       </button>
@@ -241,12 +241,12 @@ export const AddOrderModal: React.FC<AddOrderModalProps> = ({ session, onClose }
                       {isJustAdded ? (
                         <>
                           <Check className="w-3.5 h-3.5" />
-                          <span>Added</span>
+                          <span>اتضاف</span>
                         </>
                       ) : (
                         <>
                           <Plus className="w-3.5 h-3.5" />
-                          <span>Add</span>
+                          <span>إضافة</span>
                         </>
                       )}
                     </button>
@@ -275,7 +275,7 @@ export const AddOrderModal: React.FC<AddOrderModalProps> = ({ session, onClose }
             className="px-6 py-2.5 rounded-full bg-white hover:bg-[#E5E5E5] text-black font-bold text-xs flex items-center gap-1.5 shadow-md shadow-black/30 transition-transform active:scale-95 cursor-pointer"
           >
             <Check className="w-4 h-4" />
-            <span>Done</span>
+            <span>تم</span>
           </button>
         </div>
       </div>

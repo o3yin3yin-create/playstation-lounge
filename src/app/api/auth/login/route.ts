@@ -30,7 +30,7 @@ export async function POST(req: Request) {
 
     if (!password || typeof password !== 'string') {
       return NextResponse.json(
-        { success: false, error: 'Please enter your password.' },
+        { success: false, error: 'اكتب كلمة السر.' },
         { status: 400 }
       );
     }

@@ -92,7 +92,7 @@ export const CustomerDeviceGrid: React.FC = () => {
                       <span>{formatMinutes(stats.exactMinutes)}</span>
                       {session.sessionType === 'fixed' && (
                         <span className="text-[11px] text-[#8C8C8C] font-normal font-sans ml-1">
-                          • {stats.isOvertime ? 'Ending soon' : `${stats.remainingMinutes}m left`}
+                          • {stats.isOvertime ? 'Ending soon' : `باقي ${stats.remainingMinutes} د`}
                         </span>
                       )}
                     </div>
@@ -184,13 +184,13 @@ export const CustomerDeviceGrid: React.FC = () => {
             {/* Rates Banner */}
             <div className="grid grid-cols-2 gap-2 text-xs">
               <div className="p-3 rounded-2xl bg-[#1A1A1A] border border-[#333333]/60 text-center">
-                <span className="block text-[#8C8C8C] text-[11px] mb-0.5">Single</span>
+                <span className="block text-[#8C8C8C] text-[11px] mb-0.5">فردي</span>
                 <span className="font-bold text-white text-sm">
                   {selectedDeviceModal.hourlyRateSingle} <span className="text-[10px] font-normal text-[#8C8C8C]">EGP/h</span>
                 </span>
               </div>
               <div className="p-3 rounded-2xl bg-[#1A1A1A] border border-[#333333]/60 text-center">
-                <span className="block text-[#8C8C8C] text-[11px] mb-0.5">Multiplayer</span>
+                <span className="block text-[#8C8C8C] text-[11px] mb-0.5">مالتي</span>
                 <span className="font-bold text-white text-sm">
                   {selectedDeviceModal.hourlyRateMulti} <span className="text-[10px] font-normal text-[#8C8C8C]">EGP/h</span>
                 </span>

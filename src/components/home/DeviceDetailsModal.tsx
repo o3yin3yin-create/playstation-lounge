@@ -263,10 +263,10 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
                 </div>
                 <div className="flex items-center gap-1.5">
                   <span className="px-2.5 py-0.5 rounded-full bg-[#2E2E2E] text-[#DEDEDE] font-medium text-[11px] border border-[#333333]/60">
-                    {session.mode === 'multi' ? 'Multiplayer' : 'Single Player'}
+                    {session.mode === 'multi' ? 'مالتي' : 'لاعب واحد'}
                   </span>
                   <span className="px-2.5 py-0.5 rounded-full bg-[#2E2E2E] text-[#DEDEDE] font-medium text-[11px] border border-[#333333]/60">
-                    {session.sessionType === 'fixed' ? `${session.plannedMinutes}m` : 'Open'}
+                    {session.sessionType === 'fixed' ? `${session.plannedMinutes}m` : 'مفتوحة'}
                   </span>
                 </div>
               </div>
@@ -275,7 +275,7 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
               <div className="p-5 rounded-3xl bg-[#1A1A1A] border border-[#333333]/80 text-center space-y-1 relative overflow-hidden">
                 <div className="flex items-center justify-center gap-1.5 text-xs text-[#8C8C8C] font-medium">
                   <span className="w-2 h-2 rounded-full bg-white animate-pulse" />
-                  <span>{session.sessionType === 'fixed' ? 'Remaining Time' : 'Elapsed Time'}</span>
+                  <span>{session.sessionType === 'fixed' ? 'الوقت المتبقي' : 'الوقت اللي عدّى'}</span>
                 </div>
                 <div className="text-3xl font-mono font-black text-white tracking-wider">
                   {session.sessionType === 'fixed'
@@ -294,7 +294,7 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
               {/* Cost & Orders Breakdown */}
               <div className="p-4 rounded-2xl bg-[#1A1A1A] border border-[#333333] space-y-2.5 text-xs">
                 <div className="flex justify-between text-[#8C8C8C]">
-                  <span>Gaming Time Cost:</span>
+                  <span>حساب وقت اللعب:</span>
                   <span className="font-semibold text-white">{formatCurrency(stats.timeCost)}</span>
                 </div>
                 <div className="flex justify-between text-[#8C8C8C]">
@@ -302,7 +302,7 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
                   <span className="font-semibold text-white">{formatCurrency(stats.ordersCost)}</span>
                 </div>
                 <div className="flex justify-between text-sm font-bold text-white pt-2 border-t border-[#333333]/60">
-                  <span>Current Total:</span>
+                  <span>الإجمالي الحالي:</span>
                   <span className="text-white text-base">{formatCurrency(stats.grandTotal)}</span>
                 </div>
               </div>
@@ -314,7 +314,7 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
                   className="py-3 px-4 rounded-2xl bg-[#1F1F1F] hover:bg-[#333333] border border-[#333333]/60 text-white text-xs font-semibold flex items-center justify-center gap-2 transition-colors"
                 >
                   <Plus className="w-4 h-4 text-white" />
-                  <span>Add Cafe Order</span>
+                  <span>أضف طلب كافيه</span>
                 </button>
 
                 <button
@@ -322,7 +322,7 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
                   className="py-3 px-4 rounded-2xl bg-[#1F1F1F] hover:bg-[#333333] border border-[#333333]/60 text-white text-xs font-semibold flex items-center justify-center gap-2 transition-colors"
                 >
                   <ArrowLeftRight className="w-4 h-4 text-[#8C8C8C]" />
-                  <span>Transfer Device</span>
+                  <span>نقل الجهاز</span>
                 </button>
               </div>
 
@@ -351,7 +351,7 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
                       : 'bg-[#1A1A1A] border-[#333333] text-[#8C8C8C] hover:text-white'
                   }`}
                 >
-                  <div className="text-xs font-bold">Single</div>
+                  <div className="text-xs font-bold">فردي</div>
                   <div className={`text-[11px] mt-0.5 ${mode === 'single' ? 'text-white/80' : 'text-[#8C8C8C]'}`}>
                     {device.hourlyRateSingle} EGP/h
                   </div>
@@ -366,7 +366,7 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
                       : 'bg-[#1A1A1A] border-[#333333] text-[#8C8C8C] hover:text-white'
                   }`}
                 >
-                  <div className="text-xs font-bold">Multiplayer</div>
+                  <div className="text-xs font-bold">مالتي</div>
                   <div className={`text-[11px] mt-0.5 ${mode === 'multi' ? 'text-white/80' : 'text-[#8C8C8C]'}`}>
                     {device.hourlyRateMulti} EGP/h
                   </div>
@@ -426,7 +426,7 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
                 <label className="block text-xs text-[#8C8C8C] mb-1">Customer Name (Optional):</label>
                 <input
                   type="text"
-                  placeholder="Customer name"
+                  placeholder="اسم العميل"
                   value={customerName}
                   onChange={(e) => setCustomerName(e.target.value)}
                   className="w-full px-3.5 py-2.5 rounded-2xl bg-[#1A1A1A] border border-[#333333] text-white text-xs focus:outline-none focus:border-white"
@@ -455,7 +455,7 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
                 className="w-full py-3.5 rounded-full bg-white hover:bg-[#E5E5E5] text-black text-xs font-bold flex items-center justify-center gap-2 shadow-lg shadow-black/30 transition-colors mt-2"
               >
                 <Play className="w-4 h-4 fill-white" />
-                <span>Start Session</span>
+                <span>ابدأ الجلسة</span>
               </button>
             </form>
           )}

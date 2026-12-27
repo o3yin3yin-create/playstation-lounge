@@ -109,7 +109,7 @@ export const ManageDevicesModal: React.FC<ManageDevicesModalProps> = ({ onClose,
                   >
                     <option value="PS5">PlayStation 5</option>
                     <option value="PS4">PlayStation 4</option>
-                    <option value="VIP_ROOM">VIP Room</option>
+                    <option value="VIP_ROOM">غرفة VIP</option>
                   </select>
                 </div>
 
@@ -200,7 +200,7 @@ export const ManageDevicesModal: React.FC<ManageDevicesModalProps> = ({ onClose,
                 className="w-full py-3 rounded-2xl bg-white hover:bg-[#E5E5E5] text-black text-xs font-bold flex items-center justify-center gap-2 shadow-lg shadow-black/30 transition-all active:scale-[0.99]"
               >
                 <Plus className="w-4 h-4" />
-                <span>Add New Device</span>
+                <span>إضافة جهاز جديد</span>
               </button>
 
               {/* Devices List */}
@@ -239,7 +239,7 @@ export const ManageDevicesModal: React.FC<ManageDevicesModalProps> = ({ onClose,
                             )}
                           </div>
                           <div className="text-[11px] text-[#8C8C8C] mt-0.5">
-                            Single: {device.hourlyRateSingle} EGP • Multi: {device.hourlyRateMulti} EGP/h • {device.notes || 'Console'}
+                            Single: {device.hourlyRateSingle} EGP • Multi: {device.hourlyRateMulti} EGP/h • {device.notes || 'جهاز'}
                           </div>
                         </div>
                       </div>

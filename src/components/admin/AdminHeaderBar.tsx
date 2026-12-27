@@ -18,8 +18,8 @@ export const AdminHeaderBar: React.FC = () => {
             <button
               onClick={() => forceSync()}
               className="p-1.5 text-[#8C8C8C] hover:text-[#DEDEDE] rounded-lg transition-colors cursor-pointer"
-              title="Offline - tap to sync"
-              aria-label="Offline - tap to sync"
+              title="أوفلاين - اضغط للمزامنة"
+              aria-label="أوفلاين - اضغط للمزامنة"
             >
               <CloudOff className="w-4 h-4" />
             </button>
@@ -32,8 +32,8 @@ export const AdminHeaderBar: React.FC = () => {
             <button
               onClick={() => setShowITModal(true)}
               className="p-1.5 text-[#8C8C8C] hover:text-[#DEDEDE] hover:bg-[#1A1A1A] rounded-lg transition-colors cursor-pointer"
-              title="IT Master control panel"
-              aria-label="IT Master control panel"
+              title="لوحة تحكم IT"
+              aria-label="لوحة تحكم IT"
             >
               <ShieldCheck className="w-4 h-4" />
             </button>
@@ -44,7 +44,7 @@ export const AdminHeaderBar: React.FC = () => {
           <button
             onClick={logout}
             className="p-1.5 text-[#8C8C8C] hover:text-[#F87171] hover:bg-[#1A1A1A] rounded-lg transition-colors cursor-pointer"
-            title="Lock System / Logout"
+            title="قفل النظام / خروج"
           >
             <Lock className="w-4 h-4" />
           </button>

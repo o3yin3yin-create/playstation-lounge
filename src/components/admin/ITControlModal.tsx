@@ -46,22 +46,22 @@ export const ITControlModal: React.FC<ITControlModalProps> = ({ onClose }) => {
     setAdminPassMsg(null);
 
     if (newAdminPass.length < 3) {
-      setAdminPassMsg({ type: 'error', text: 'Password must be at least 3 characters long.' });
+      setAdminPassMsg({ type: 'error', text: 'كلمة السر لازم 3 حروف على الأقل.' });
       return;
     }
 
     if (newAdminPass !== confirmAdminPass) {
-      setAdminPassMsg({ type: 'error', text: 'Passwords do not match.' });
+      setAdminPassMsg({ type: 'error', text: 'كلمتين السر مش زي بعض.' });
       return;
     }
 
     const ok = await updateAdminPassword(newAdminPass);
     if (ok) {
-      setAdminPassMsg({ type: 'success', text: 'Admin password updated and synced across all devices!' });
+      setAdminPassMsg({ type: 'success', text: 'كلمة سر الأدمن اتحدثت ووصلت لكل الأجهزة!' });
       setNewAdminPass('');
       setConfirmAdminPass('');
     } else {
-      setAdminPassMsg({ type: 'error', text: 'Failed to update Admin password on server.' });
+      setAdminPassMsg({ type: 'error', text: 'فشل تحديث كلمة سر الأدمن على السيرفر.' });
     }
   };
 
@@ -70,22 +70,22 @@ export const ITControlModal: React.FC<ITControlModalProps> = ({ onClose }) => {
     setITPassMsg(null);
 
     if (newITPass.length < 3) {
-      setITPassMsg({ type: 'error', text: 'IT password must be at least 3 characters long.' });
+      setITPassMsg({ type: 'error', text: 'كلمة سر IT لازم 3 حروف على الأقل.' });
       return;
     }
 
     if (newITPass !== confirmITPass) {
-      setITPassMsg({ type: 'error', text: 'Passwords do not match.' });
+      setITPassMsg({ type: 'error', text: 'كلمتين السر مش زي بعض.' });
       return;
     }
 
     const ok = await updateITPassword(newITPass);
     if (ok) {
-      setITPassMsg({ type: 'success', text: 'IT Master password updated successfully!' });
+      setITPassMsg({ type: 'success', text: 'كلمة سر IT اتحدثت.' });
       setNewITPass('');
       setConfirmITPass('');
     } else {
-      setITPassMsg({ type: 'error', text: 'Failed to update IT password on server.' });
+      setITPassMsg({ type: 'error', text: 'فشل تحديث كلمة سر IT على السيرفر.' });
     }
   };
 
@@ -138,7 +138,7 @@ export const ITControlModal: React.FC<ITControlModalProps> = ({ onClose }) => {
             }`}
           >
             <Key className="w-3.5 h-3.5 text-white" />
-            <span>Admin Password</span>
+            <span>كلمة سر الأدمن</span>
           </button>
 
           <button
@@ -150,7 +150,7 @@ export const ITControlModal: React.FC<ITControlModalProps> = ({ onClose }) => {
             }`}
           >
             <Lock className="w-3.5 h-3.5 text-white" />
-            <span>IT Password</span>
+            <span>كلمة سر IT</span>
           </button>
 
           <button
@@ -162,7 +162,7 @@ export const ITControlModal: React.FC<ITControlModalProps> = ({ onClose }) => {
             }`}
           >
             <Server className="w-3.5 h-3.5 text-white" />
-            <span>System Status</span>
+            <span>حالة النظام</span>
           </button>
         </div>
 
@@ -205,7 +205,7 @@ export const ITControlModal: React.FC<ITControlModalProps> = ({ onClose }) => {
                 <input
                   type="text"
                   required
-                  placeholder="Enter new admin passcode"
+                  placeholder="كلمة سر الأدمن الجديدة"
                   value={newAdminPass}
                   onChange={(e) => setNewAdminPass(e.target.value)}
                   className="w-full p-2.5 rounded-xl bg-[#1A1A1A] border border-[#333333] text-white text-xs placeholder-[#8C8C8C] focus:outline-none focus:border-white"
@@ -217,7 +217,7 @@ export const ITControlModal: React.FC<ITControlModalProps> = ({ onClose }) => {
                 <input
                   type="text"
                   required
-                  placeholder="Confirm new admin passcode"
+                  placeholder="أكد كلمة سر الأدمن"
                   value={confirmAdminPass}
                   onChange={(e) => setConfirmAdminPass(e.target.value)}
                   className="w-full p-2.5 rounded-xl bg-[#1A1A1A] border border-[#333333] text-white text-xs placeholder-[#8C8C8C] focus:outline-none focus:border-white"
@@ -273,7 +273,7 @@ export const ITControlModal: React.FC<ITControlModalProps> = ({ onClose }) => {
                 <input
                   type="text"
                   required
-                  placeholder="Enter new IT passcode"
+                  placeholder="كلمة سر IT الجديدة"
                   value={newITPass}
                   onChange={(e) => setNewITPass(e.target.value)}
                   className="w-full p-2.5 rounded-xl bg-[#1A1A1A] border border-[#333333] text-white text-xs placeholder-[#8C8C8C] focus:outline-none focus:border-white"
@@ -285,7 +285,7 @@ export const ITControlModal: React.FC<ITControlModalProps> = ({ onClose }) => {
                 <input
                   type="text"
                   required
-                  placeholder="Confirm new IT passcode"
+                  placeholder="أكد كلمة سر IT"
                   value={confirmITPass}
                   onChange={(e) => setConfirmITPass(e.target.value)}
                   className="w-full p-2.5 rounded-xl bg-[#1A1A1A] border border-[#333333] text-white text-xs placeholder-[#8C8C8C] focus:outline-none focus:border-white"
