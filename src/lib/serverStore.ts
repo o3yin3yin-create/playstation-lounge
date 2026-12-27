@@ -296,6 +296,9 @@ class CentralLoungeStore {
   private state: LoungeServerState;
   private subscribers: Set<(state: LoungeServerState) => void> = new Set();
   private saveTimeout: NodeJS.Timeout | null = null;
+  // Last write failure, surfaced to the API so a failed save is never silent.
+  private lastWriteError: string | null = null;
+  private pendingWrite: Promise<void> | null = null;
   private initPromise: Promise<void> | null = null;
 
   constructor() {
@@ -403,35 +406,82 @@ class CentralLoungeStore {
       clearTimeout(this.saveTimeout);
     }
 
-    this.saveTimeout = setTimeout(() => {
-      try {
-        ensureStorageDirs();
-
-        // 1. Automatic daily backup
-        performDailyBackup(stateToSave);
-
-        // 2. Archive sessions/expenses older than 3 full previous months to disk
-        const { activeSessions, activeExpenses } = archiveAndPruneOldData(stateToSave);
-        stateToSave.sessions = activeSessions;
-        stateToSave.expenses = activeExpenses;
-
-        // 3. Atomic write using temporary file to prevent corruption
+    // The promise is created synchronously so a caller can await this exact
+    // write with flush() right after a mutation, instead of racing the debounce.
+    this.pendingWrite = new Promise<void>((resolve) => {
+      this.saveTimeout = setTimeout(async () => {
         try {
-          const tempFile = `${DB_FILE}.tmp.${Date.now()}`;
-          fs.writeFileSync(tempFile, JSON.stringify(stateToSave, null, 2), 'utf-8');
-          fs.renameSync(tempFile, DB_FILE);
-        } catch (fsWriteErr) {
-          // File system write skipped on serverless/read-only
+          ensureStorageDirs();
+
+          // 1. Automatic daily backup
+          performDailyBackup(stateToSave);
+
+          // 2. Archive sessions/expenses older than 3 full previous months to disk
+          const { activeSessions, activeExpenses } = archiveAndPruneOldData(stateToSave);
+          stateToSave.sessions = activeSessions;
+          stateToSave.expenses = activeExpenses;
+
+          // 3. Local mirror (best effort: the filesystem is ephemeral on
+          //    Vercel, Supabase is the only durable copy).
+          try {
+            const tempFile = `${DB_FILE}.tmp.${Date.now()}`;
+            fs.writeFileSync(tempFile, JSON.stringify(stateToSave, null, 2), 'utf-8');
+            fs.renameSync(tempFile, DB_FILE);
+          } catch (fsWriteErr) {
+            // Read-only filesystem on serverless: expected, not an error.
+          }
+        } catch (e) {
+          console.error('[Persist] Local persist failed:', e);
         }
 
-        // 4. Cloud sync to Supabase (if configured)
+        // 4. Cloud write: awaited here so flush() can report its outcome.
         if (isSupabaseConfigured()) {
-          this.syncToSupabase(stateToSave);
+          try {
+            await this.syncToSupabase(stateToSave);
+            this.lastWriteError = null;
+          } catch (err: any) {
+            this.lastWriteError = err?.message || String(err);
+            console.error('[Supabase Sync] WRITE FAILED:', this.lastWriteError);
+          }
         }
-      } catch (e) {
-        console.error('Error persisting lounge state to file:', e);
+        resolve();
+      }, 100);
+    });
+  }
+
+  /**
+   * Wait for the pending cloud write and surface its failure to the caller.
+   * Returns the error message, or null when the state is safely stored.
+   */
+  public async flush(): Promise<string | null> {
+    if (this.pendingWrite) {
+      await this.pendingWrite;
+    }
+    return this.lastWriteError;
+  }
+
+  /** Force an immediate cloud snapshot (admin "backup now"). */
+  public async backupNow(): Promise<{ ok: boolean; error?: string }> {
+    const supabase = getSupabase();
+    if (!supabase) return { ok: false, error: 'Supabase is not configured' };
+    const stamp = new Date().toISOString();
+    const day = `${stamp.split('T')[0]}T${stamp.split('T')[1].slice(0, 8)}Z`;
+    try {
+      const { error } = await supabase.from('lounge_backups').upsert({
+        day,
+        data: this.state,
+        created_at: stamp,
+      });
+      if (error) {
+        console.error('[Backup] Manual backup failed:', error.message);
+        return { ok: false, error: error.message };
       }
-    }, 100);
+      return { ok: true };
+    } catch (err: any) {
+      const message = err?.message || String(err);
+      console.error('[Backup] Manual backup failed:', message);
+      return { ok: false, error: message };
+    }
   }
 
   private async initSupabaseSync() {
@@ -441,18 +491,22 @@ class CentralLoungeStore {
     try {
       const { data, error } = await supabase
         .from('lounge_store')
-        .select('data')
+        .select('data, version, updated_at')
         .eq('key', 'main_state')
         .maybeSingle();
 
       if (error) {
-        console.warn('[Supabase Sync] Table notice:', error.message);
+        console.error('[Supabase Sync] READ FAILED:', error.message);
         return;
       }
 
-      if (data && data.data && Array.isArray(data.data.devices) && data.data.devices.length > 0) {
-        console.log('[Supabase Sync] Loaded cloud database state from Supabase!');
+      if (data && data.data) {
+        // Supabase is the source of truth. The row is adopted as-is; an empty
+        // collection is a real state (someone cleared it), never a reason to
+        // overwrite the cloud copy with seeds.
+        console.log('[Supabase Sync] Loaded cloud state, version', data.version);
         const cloudState = this.hydrateState(data.data);
+        cloudState.version = typeof data.version === 'number' ? data.version : (data.data.version || 1);
         this.state = cloudState;
         try {
           ensureStorageDirs();
@@ -461,40 +515,90 @@ class CentralLoungeStore {
           fs.renameSync(tempFile, DB_FILE);
         } catch {}
         this.notify();
-      } else {
-        console.log('[Supabase Sync] Supabase table empty, uploading current local state...');
-        await supabase.from('lounge_store').upsert({
-          key: 'main_state',
-          data: this.state,
-          updated_at: new Date().toISOString(),
-        });
+        return;
+      }
+
+      // No row at all: first run, seed it once.
+      console.log('[Supabase Sync] No stored row - seeding the cloud with the initial state.');
+      const seed = { ...this.state, version: 1 };
+      this.state = seed;
+      const { error: seedError } = await supabase.from('lounge_store').upsert({
+        key: 'main_state',
+        data: seed,
+        version: 1,
+        updated_at: new Date().toISOString(),
+      });
+      if (seedError) {
+        console.error('[Supabase Sync] SEED FAILED:', seedError.message);
       }
     } catch (err: any) {
       console.error('[Supabase Sync] Init failed:', err?.message || err);
     }
   }
 
-  private async syncToSupabase(stateToSave: LoungeServerState) {
+  private async syncToSupabase(stateToSave: LoungeServerState): Promise<void> {
     const supabase = getSupabase();
     if (!supabase) return;
 
-    try {
-      // 1. Save active main state
-      await supabase.from('lounge_store').upsert({
-        key: 'main_state',
-        data: stateToSave,
-        updated_at: new Date().toISOString(),
-      });
+    const attempt = async (state: LoungeServerState): Promise<boolean> => {
+      const version = state.version || 1;
+      const { data, error } = await supabase
+        .from('lounge_store')
+        .update({ data: state, version, updated_at: new Date().toISOString() })
+        .eq('key', 'main_state')
+        .lt('version', version)
+        .select('key, version');
 
-      // 2. Daily cloud backup
-      const today = new Date().toISOString().split('T')[0];
-      await supabase.from('lounge_backups').upsert({
-        day: today,
-        data: stateToSave,
-        created_at: new Date().toISOString(),
-      });
-    } catch (err: any) {
-      console.error('[Supabase Sync] Background sync error:', err?.message || err);
+      if (error) {
+        throw new Error(error.message);
+      }
+      return Array.isArray(data) && data.length > 0;
+    };
+
+    let written = await attempt(stateToSave);
+
+    if (!written) {
+      const { data: fresh, error: readError } = await supabase
+        .from('lounge_store')
+        .select('data, version')
+        .eq('key', 'main_state')
+        .maybeSingle();
+
+      if (readError) {
+        throw new Error(`conflict re-read failed: ${readError.message}`);
+      }
+
+      const cloudVersion = typeof fresh?.version === 'number' ? fresh.version : 0;
+      const localVersion = stateToSave.version || 1;
+
+      if (fresh?.data && cloudVersion > localVersion) {
+        const cloudState = this.hydrateState(fresh.data);
+        cloudState.version = cloudVersion;
+        this.state = cloudState;
+        this.notify();
+        console.warn(`[Supabase Sync] Local v${localVersion} rejected, cloud v${cloudVersion} adopted.`);
+        return;
+      }
+
+      const retryState: LoungeServerState = { ...stateToSave, version: Math.max(localVersion, cloudVersion) + 1 };
+      this.state = retryState;
+      written = await attempt(retryState);
+      if (!written) {
+        throw new Error('compare-and-set rejected twice');
+      }
+      console.warn('[Supabase Sync] Conflict resolved, retried once with a higher version.');
+    }
+
+    this.lastWriteError = null;
+
+    const today = new Date().toISOString().split('T')[0];
+    const { error: backupError } = await supabase.from('lounge_backups').upsert({
+      day: today,
+      data: this.state,
+      created_at: new Date().toISOString(),
+    });
+    if (backupError) {
+      console.error('[Supabase Sync] Daily backup failed:', backupError.message);
     }
   }
 

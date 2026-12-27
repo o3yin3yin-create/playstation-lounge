@@ -44,6 +44,19 @@ export async function POST(req: Request) {
     //    bill itself, so the totals that arrive from the browser are never
     //    taken on trust.
     const { correctedSessionIds } = centralStore.updateState(body);
+
+    // A save that never reached Supabase must fail loudly instead of looking
+    // successful: the browser would otherwise show data that no longer exists
+    // after the next cold start.
+    const writeError = await centralStore.flush();
+    if (writeError) {
+      console.error('[API /api/lounge] state was not persisted:', writeError);
+      return NextResponse.json(
+        { success: false, error: `State was not saved to the database: ${writeError}` },
+        { status: 503, headers: NO_STORE_HEADERS }
+      );
+    }
+
     const state = centralStore.getState(auth.role);
 
     if (correctedSessionIds.length > 0) {
