@@ -185,6 +185,10 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
   // Refs for race-condition prevention and stomping defense
   const isIncomingUpdate = useRef(false);
+  // Highest state version we have seen, and the version the current theme came from.
+  // A stale serverless instance must never repaint an older theme over a newer one.
+  const serverVersionRef = useRef(0);
+  const themeVersionRef = useRef(0);
   const broadcastChannelRef = useRef<BroadcastChannel | null>(null);
   const completedSessionsRef = useRef<Set<string>>(new Set());
   const hasPendingChangesRef = useRef(false);
@@ -505,7 +509,15 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       if (Array.isArray(incoming.tournaments)) setTournaments(incoming.tournaments);
       if (incoming.currentShift) setCurrentShift(incoming.currentShift);
       if (incoming.settings) setSettings(incoming.settings);
-      if (incoming.theme) {
+      const incomingVersion = typeof incoming.version === 'number' ? incoming.version : 0;
+      if (typeof incoming.version === 'number') {
+        serverVersionRef.current = Math.max(serverVersionRef.current, incomingVersion);
+      }
+      // Single source of truth: the highest version wins. Without this, a poll
+      // answered by another serverless instance that still holds the previous
+      // theme repaints the app and the colours oscillate.
+      if (incoming.theme && incomingVersion >= themeVersionRef.current) {
+        themeVersionRef.current = incomingVersion;
         setTheme(incoming.theme);
         applyThemeToDocument(incoming.theme);
       }
@@ -1218,6 +1230,20 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       applyThemeToDocument(updated);
       return updated;
     });
+    // A local choice outranks every state version we already know about; only a
+    // strictly newer server state (our own write landing) may replace it.
+    themeVersionRef.current = Math.max(themeVersionRef.current, serverVersionRef.current);
+    hasPendingChangesRef.current = true;
+    lastMutationTimeRef.current = Date.now();
+    // Persist the choice straight away: the pre-hydration script in the layout
+    // reads this copy, so the next load paints the chosen colours immediately.
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      const stored = raw ? JSON.parse(raw) : {};
+      stored.theme = { ...(stored.theme || {}), ...newTheme };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(stored));
+    } catch {}
+    debouncedPushToServer();
   };
 
   // Auth Operations
