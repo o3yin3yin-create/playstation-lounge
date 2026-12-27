@@ -177,6 +177,11 @@ export const CafePOS: React.FC = () => {
                     <div className="flex items-start justify-between">
                       <div>
                         <h3 className="font-bold text-sm text-white">{item.name}</h3>
+                        {item.nameEn && (
+                          <div className="text-[10px] text-[#8C8C8C] font-medium" dir="ltr">
+                            {item.nameEn}
+                          </div>
+                        )}
                         <span className="text-[10px] text-[#8C8C8C] uppercase font-semibold">
                           {item.category === 'hot'
                             ? 'مشروب سخن'

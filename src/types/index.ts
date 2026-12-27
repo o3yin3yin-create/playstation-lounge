@@ -29,6 +29,8 @@ export interface Device {
 export interface MenuItem {
   id: string;
   name: string;
+  /** English name shown small under the Arabic one; the Arabic name stays primary. */
+  nameEn?: string;
   category: 'hot' | 'cold' | 'fresh' | 'energy' | 'snack';
   price: number;
   cost?: number;

@@ -65,6 +65,11 @@ export const DigitalMenu: React.FC = () => {
           >
             <div>
               <h3 className="font-bold text-sm text-white">{item.name}</h3>
+              {item.nameEn && (
+                <div className="text-[10px] text-[#8C8C8C] font-medium" dir="ltr">
+                  {item.nameEn}
+                </div>
+              )}
               <p className="text-xs text-[#8C8C8C] mt-0.5">
                 {item.category === 'hot'
                   ? 'سخن'
