@@ -17,7 +17,7 @@ import {
   Smartphone
 } from 'lucide-react';
 import { GameSession } from '../../types';
-import { formatCurrency, formatMinutes } from '../../lib/calculations';
+import { formatCurrency, formatMinutes, formatPaymentMethod } from '../../lib/calculations';
 
 interface InvoiceDetailsModalProps {
   session: GameSession;
@@ -162,7 +162,7 @@ export const InvoiceDetailsModal: React.FC<InvoiceDetailsModalProps> = ({ sessio
               <div className="flex justify-between text-[11px] text-zinc-600 pt-1">
                 <span>طريقة الدفع:</span>
                 <span className="font-bold uppercase text-zinc-800">
-                  {session.paymentMethod ? session.paymentMethod.replace('_', ' ') : 'كاش'}
+                  {formatPaymentMethod(session.paymentMethod)}
                 </span>
               </div>
             </div>

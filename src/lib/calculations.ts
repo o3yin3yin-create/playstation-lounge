@@ -59,6 +59,13 @@ export function formatItemCount(count: number): string {
   return `${count} عنصر`;
 }
 
+/** Arabic label for a stored payment method enum. */
+export function formatPaymentMethod(method?: string): string {
+  if (method === 'card') return 'كارت';
+  if (method === 'vodafone_cash') return 'فودافون كاش';
+  return 'كاش';
+}
+
 /** Arabic count phrasing for the games library (لعبة واحدة، لعبتين، ٥ ألعاب …). */
 export function formatGameCount(count: number): string {
   if (count === 0) return 'مفيش ألعاب';

@@ -239,7 +239,7 @@ export const ManageDevicesModal: React.FC<ManageDevicesModalProps> = ({ onClose,
                             )}
                           </div>
                           <div className="text-[11px] text-[#8C8C8C] mt-0.5">
-                            Single: {device.hourlyRateSingle} ج.م • Multi: {device.hourlyRateMulti} ج.م/h • {device.notes || 'جهاز'}
+                            فردي: {device.hourlyRateSingle} ج.م • مالتي: {device.hourlyRateMulti} ج.م/س • {device.notes || 'جهاز'}
                           </div>
                         </div>
                       </div>

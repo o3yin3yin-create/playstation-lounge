@@ -13,7 +13,7 @@ export default function AdminGamesPage() {
   const [showAddModal, setShowAddModal] = useState(false);
   const [title, setTitle] = useState('');
   const [psVersion, setPsVersion] = useState<Game['psVersion']>('Both');
-  const [playersCount, setPlayersCount] = useState('1 - 4 Players');
+  const [playersCount, setPlayersCount] = useState('1 - 4 لاعبين');
 
   const filteredGames = games.filter((game) =>
     game.title.toLowerCase().includes(searchQuery.toLowerCase())

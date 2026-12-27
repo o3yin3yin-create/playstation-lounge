@@ -12,7 +12,7 @@ import {
   FileSpreadsheet
 } from 'lucide-react';
 import { useLounge } from '../../context/LoungeContext';
-import { formatCurrency, formatMinutes, computeShiftTotals } from '../../lib/calculations';
+import { formatCurrency, formatMinutes, computeShiftTotals, formatPaymentMethod } from '../../lib/calculations';
 import { Expense, GameSession } from '../../types';
 import { InvoiceDetailsModal } from './InvoiceDetailsModal';
 import { LoungeSettingsModal } from './LoungeSettingsModal';
@@ -330,7 +330,7 @@ export const FinancialDashboard: React.FC = () => {
                       {formatCurrency(sess.grandTotal || 0)}
                     </div>
                     <div className="text-[10px] text-[#8C8C8C] group-hover:text-[#DEDEDE] mt-0.5 capitalize">
-                      {sess.paymentMethod ? sess.paymentMethod.replace('_', ' ') : 'كاش'} • View
+                      {formatPaymentMethod(sess.paymentMethod)} • عرض
                     </div>
                   </div>
                 </div>

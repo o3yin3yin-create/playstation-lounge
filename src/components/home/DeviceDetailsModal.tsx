@@ -436,7 +436,7 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
               {/* Installed Games preview */}
               <div className="pt-2 border-t border-[#333333]/60">
                 <div className="text-[11px] text-[#8C8C8C] font-medium mb-1.5">
-                  Available Games ({devGames.length}):
+                  الألعاب المتاحة ({devGames.length}):
                 </div>
                 <div className="flex flex-wrap gap-1 max-h-24 overflow-y-auto">
                   {devGames.map((g) => (
