@@ -31,6 +31,17 @@ export const ThemeCustomizerModal: React.FC<ThemeCustomizerModalProps> = ({ onCl
   const [activePreset, setActivePreset] = useState<string>(theme.presetName || 'Clash Orange');
   const [savedAlert, setSavedAlert] = useState(false);
 
+  // Pick a text colour that stays readable on light and dark accents alike.
+  const readableOn = (hex: string) => {
+    const h = hex.replace('#', '');
+    if (h.length !== 6) return '#FFFFFF';
+    const r = parseInt(h.slice(0, 2), 16);
+    const g = parseInt(h.slice(2, 4), 16);
+    const b = parseInt(h.slice(4, 6), 16);
+    const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+    return luminance > 0.6 ? '#101010' : '#FFFFFF';
+  };
+
   // Apply preset
   const handleSelectPreset = (preset: ThemePreset) => {
     setActivePreset(preset.name);
@@ -90,8 +101,14 @@ export const ThemeCustomizerModal: React.FC<ThemeCustomizerModalProps> = ({ onCl
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-md animate-in fade-in duration-150">
-      <div className="w-full max-w-lg bg-[#1E1E1E] rounded-3xl border border-[#4D4D4D] shadow-2xl overflow-hidden text-[#DEDEDE] max-h-[90vh] flex flex-col">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center px-4 bg-black/90 backdrop-blur-md animate-in fade-in duration-150"
+      style={{
+        paddingTop: 'calc(var(--safe-top) + 1rem)',
+        paddingBottom: 'calc(env(safe-area-inset-bottom) + 1rem)',
+      }}
+    >
+      <div className="w-full max-w-lg bg-[#1E1E1E] rounded-3xl border border-[#4D4D4D] shadow-2xl overflow-hidden text-[#DEDEDE] max-h-[calc(100dvh-var(--safe-top)-env(safe-area-inset-bottom)-2rem)] flex flex-col">
         
         {/* Modal Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-[#4D4D4D]/70 bg-[#242424]/60 shrink-0">
@@ -106,9 +123,10 @@ export const ThemeCustomizerModal: React.FC<ThemeCustomizerModalProps> = ({ onCl
           </div>
           <button
             onClick={onClose}
-            className="text-[#DEDEDE] hover:text-white p-1.5 rounded-xl hover:bg-[#2A2A2A] transition-colors"
+            className="text-[#DEDEDE] hover:text-white p-2.5 rounded-xl hover:bg-[#2A2A2A] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+            aria-label="Close theme settings"
           >
-            <X className="w-4 h-4" />
+            <X className="w-5 h-5" />
           </button>
         </div>
 
@@ -136,7 +154,7 @@ export const ThemeCustomizerModal: React.FC<ThemeCustomizerModalProps> = ({ onCl
                     key={p.id}
                     type="button"
                     onClick={() => handleSelectPreset(p)}
-                    className={`p-2.5 rounded-2xl border text-left transition-all relative overflow-hidden group ${
+                    className={`p-2.5 rounded-2xl border text-left transition-all relative overflow-hidden group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 ${
                       isSelected
                         ? 'border-white bg-[#2A2A2A] shadow-lg ring-1 ring-white/50'
                         : 'border-[#4D4D4D]/60 bg-[#242424] hover:bg-[#2A2A2A] hover:border-[#8C8C8C]'
@@ -148,7 +166,7 @@ export const ThemeCustomizerModal: React.FC<ThemeCustomizerModalProps> = ({ onCl
                         style={{ backgroundColor: p.primaryColor }}
                       />
                       <span 
-                        className="w-3 h-3 rounded-full border border-white/20 shrink-0"
+                        className="w-3 h-3 rounded-full border border-white/30 ring-1 ring-black/50 shrink-0"
                         style={{ backgroundColor: p.backgroundColor }}
                       />
                     </div>
@@ -253,8 +271,8 @@ export const ThemeCustomizerModal: React.FC<ThemeCustomizerModalProps> = ({ onCl
                 </div>
                 <button
                   type="button"
-                  className="px-3 py-1 rounded-full text-white text-[11px] font-bold shadow-md transition-transform"
-                  style={{ backgroundColor: primaryColor }}
+                  className="px-3 py-1 rounded-full text-[11px] font-bold shadow-md transition-transform"
+                  style={{ backgroundColor: primaryColor, color: readableOn(primaryColor) }}
                 >
                   Start Session
                 </button>
@@ -281,8 +299,8 @@ export const ThemeCustomizerModal: React.FC<ThemeCustomizerModalProps> = ({ onCl
               triggerSavedFeedback();
               setTimeout(onClose, 300);
             }}
-            className="py-2.5 px-6 rounded-full text-white text-xs font-bold shadow-lg transition-all active:scale-95"
-            style={{ backgroundColor: primaryColor }}
+            className="py-2.5 px-6 rounded-full text-xs font-bold shadow-lg transition-all active:scale-95"
+            style={{ backgroundColor: primaryColor, color: readableOn(primaryColor) }}
           >
             Save &amp; Close
           </button>
