@@ -99,7 +99,12 @@ export function exportShiftSummaryToCSV(
   }
 ) {
   const dateTag = new Date().toISOString().split('T')[0];
-  const expectedCash = shift.startingCash + stats.totalGrossRevenue - stats.totalExpenses;
+  const expectedCash =
+    shift.expectedCash !== undefined
+      ? shift.expectedCash
+      : shift.startingCash +
+        (shift.cashRevenue !== undefined ? shift.cashRevenue : stats.totalGrossRevenue) -
+        (shift.cashExpenses !== undefined ? shift.cashExpenses : stats.totalExpenses);
 
   const rows = [
     ['METRIC', 'VALUE'],
@@ -112,6 +117,10 @@ export function exportShiftSummaryToCSV(
     ['Total Closed Invoices', stats.completedInvoicesCount.toString()],
     ['Gaming Revenues', `${stats.totalTimeRevenue} EGP`],
     ['Cafe Revenues', `${stats.totalCafeRevenue} EGP`],
+    ['Cash Sales (drawer)', `${shift.cashRevenue ?? 0} EGP`],
+    ['Card Sales', `${shift.cardRevenue ?? 0} EGP`],
+    ['Vodafone Cash Sales', `${shift.vodafoneCashRevenue ?? 0} EGP`],
+    ['Cash Expenses', `${shift.cashExpenses ?? stats.totalExpenses} EGP`],
     ['Total Gross Revenue', `${stats.totalGrossRevenue} EGP`],
     ['Total Recorded Expenses', `${stats.totalExpenses} EGP`],
     ['Net Profit / Loss', `${stats.netProfit} EGP`],

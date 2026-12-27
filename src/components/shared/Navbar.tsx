@@ -9,6 +9,8 @@ import {
   Coffee, 
   Wallet, 
   Wrench, 
+  Trophy,
+  Users,
   ArrowLeftRight
 } from 'lucide-react';
 
@@ -88,6 +90,32 @@ export const Navbar: React.FC = () => {
               <Wrench className="w-5 h-5" />
             </Link>
 
+            {/* 6. Tournaments */}
+            <Link
+              href="/admin/tournaments"
+              title="Tournaments"
+              className={`p-3 rounded-xl transition-all duration-200 ${
+                pathname === '/admin/tournaments'
+                  ? 'bg-[#F25623] text-white shadow-md shadow-[#F25623]/30'
+                  : 'text-[#DEDEDE]/70 hover:text-white hover:bg-[#2A2A2A]'
+              }`}
+            >
+              <Trophy className="w-5 h-5" />
+            </Link>
+
+            {/* 7. Customers & loyalty points */}
+            <Link
+              href="/admin/customers"
+              title="Customers & Points"
+              className={`p-3 rounded-xl transition-all duration-200 ${
+                pathname === '/admin/customers'
+                  ? 'bg-[#F25623] text-white shadow-md shadow-[#F25623]/30'
+                  : 'text-[#DEDEDE]/70 hover:text-white hover:bg-[#2A2A2A]'
+              }`}
+            >
+              <Users className="w-5 h-5" />
+            </Link>
+
             {/* Divider */}
             <div className="w-[1px] h-6 bg-[#4D4D4D]/70 mx-1" />
 
@@ -140,6 +168,19 @@ export const Navbar: React.FC = () => {
               }`}
             >
               <Coffee className="w-5 h-5" />
+            </Link>
+
+            {/* 4. Tournaments */}
+            <Link
+              href="/customer/tournaments"
+              title="Tournaments"
+              className={`p-3 rounded-xl transition-all duration-200 ${
+                pathname === '/customer/tournaments'
+                  ? 'bg-[#F25623] text-white shadow-md shadow-[#F25623]/30'
+                  : 'text-[#DEDEDE]/70 hover:text-white hover:bg-[#2A2A2A]'
+              }`}
+            >
+              <Trophy className="w-5 h-5" />
             </Link>
 
             {/* Divider */}

@@ -12,7 +12,7 @@ import {
   Palette
 } from 'lucide-react';
 import { useLounge } from '../../context/LoungeContext';
-import { formatCurrency, formatMinutes } from '../../lib/calculations';
+import { formatCurrency, formatMinutes, computeShiftTotals } from '../../lib/calculations';
 import { Expense, GameSession } from '../../types';
 import { InvoiceDetailsModal } from './InvoiceDetailsModal';
 import { LoungeSettingsModal } from './LoungeSettingsModal';
@@ -34,6 +34,7 @@ export const FinancialDashboard: React.FC = () => {
   const [expenseCategory, setExpenseCategory] = useState<Expense['category']>('supplies');
   const [expenseAmount, setExpenseAmount] = useState<number>(0);
   const [expenseNotes, setExpenseNotes] = useState('');
+  const [expensePayment, setExpensePayment] = useState<'cash' | 'card' | 'vodafone_cash'>('cash');
 
   const [showShiftModal, setShowShiftModal] = useState(false);
   const [actualClosingCash, setActualClosingCash] = useState<number>(0);
@@ -68,6 +69,9 @@ export const FinancialDashboard: React.FC = () => {
   const totalExpenses = expenses.reduce((acc, e) => acc + (Math.max(0, e.amount) || 0), 0);
   const netProfit = totalGrossRevenue - totalExpenses;
 
+  // Drawer math counts cash only; card and Vodafone Cash never sit in the till.
+  const shiftTotals = computeShiftTotals(sessions, expenses, currentShift);
+
   const handleAddExpenseSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const safeAmount = Math.max(0, Number(expenseAmount) || 0);
@@ -79,11 +83,13 @@ export const FinancialDashboard: React.FC = () => {
       amount: safeAmount,
       notes: expenseNotes.trim(),
       recordedBy: currentShift.cashierName,
+      paymentMethod: expensePayment,
     });
 
     setExpenseTitle('');
     setExpenseAmount(0);
     setExpenseNotes('');
+    setExpensePayment('cash');
     setShowExpenseModal(false);
   };
 
@@ -119,6 +125,26 @@ export const FinancialDashboard: React.FC = () => {
         </div>
 
         <div className="flex items-center flex-wrap gap-2">
+          {currentShift.status === 'open' ? (
+            <button
+              onClick={() => setShowShiftModal(true)}
+              className="px-4 py-2.5 rounded-full border border-amber-500/40 bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 font-bold text-xs flex items-center gap-1.5 transition-all active:scale-95"
+              title="Close the cashier shift and count the drawer"
+            >
+              <Wallet className="w-4 h-4" />
+              <span>Close Shift</span>
+            </button>
+          ) : (
+            <button
+              onClick={() => setShowNewShiftModal(true)}
+              className="px-4 py-2.5 rounded-full border border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 font-bold text-xs flex items-center gap-1.5 transition-all active:scale-95"
+              title="Open a new cashier shift"
+            >
+              <Wallet className="w-4 h-4" />
+              <span>Open Shift</span>
+            </button>
+          )}
+
           <button
             onClick={() => setShowExportModal(true)}
             className="px-4 py-2.5 rounded-full border border-[#4D4D4D] bg-[#242424] hover:bg-[#2A2A2A] text-[#DEDEDE] hover:text-white font-bold text-xs flex items-center gap-1.5 transition-all active:scale-95"
@@ -190,6 +216,52 @@ export const FinancialDashboard: React.FC = () => {
           <div className="text-2xl font-black text-white">{formatCurrency(totalExpenses)}</div>
           <p className="text-[11px] text-[#8C8C8C] mt-2">Inventory, maintenance &amp; utilities</p>
         </div>
+      </div>
+
+      {/* Cashier shift */}
+      <div className="p-5 rounded-3xl bg-[#1E1E1E] border border-[#4D4D4D] shadow-xl space-y-3">
+        <div className="flex items-center justify-between">
+          <h3 className="text-sm font-bold text-white">Cashier Shift</h3>
+          <span
+            className={`text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full border ${
+              currentShift.status === 'open'
+                ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
+                : 'bg-zinc-800/80 border-zinc-600/60 text-zinc-300'
+            }`}
+          >
+            {currentShift.status === 'open' ? 'Open' : 'Closed'}
+          </span>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+          <div className="p-3 rounded-2xl bg-[#242424] border border-[#4D4D4D]/60">
+            <span className="block text-[10px] text-[#8C8C8C] mb-0.5">Cash sales</span>
+            <span className="font-bold text-white">{formatCurrency(shiftTotals.cashRevenue)}</span>
+          </div>
+          <div className="p-3 rounded-2xl bg-[#242424] border border-[#4D4D4D]/60">
+            <span className="block text-[10px] text-[#8C8C8C] mb-0.5">Card sales</span>
+            <span className="font-bold text-white">{formatCurrency(shiftTotals.cardRevenue)}</span>
+          </div>
+          <div className="p-3 rounded-2xl bg-[#242424] border border-[#4D4D4D]/60">
+            <span className="block text-[10px] text-[#8C8C8C] mb-0.5">Vodafone Cash</span>
+            <span className="font-bold text-white">{formatCurrency(shiftTotals.vodafoneCashRevenue)}</span>
+          </div>
+          <div className="p-3 rounded-2xl bg-[#242424] border border-[#4D4D4D]/60">
+            <span className="block text-[10px] text-[#8C8C8C] mb-0.5">Expected in drawer</span>
+            <span className="font-bold text-[#F25623]">{formatCurrency(shiftTotals.expectedCash)}</span>
+          </div>
+        </div>
+
+        <p className="text-[11px] text-[#8C8C8C]">
+          {currentShift.cashierName || 'Cashier'} · opened {new Date(currentShift.openedAt).toLocaleString()} ·{' '}
+          {shiftTotals.invoicesCount} closed invoices
+          {currentShift.status === 'closed' && currentShift.cashDifference !== undefined && (
+            <span className={currentShift.cashDifference === 0 ? 'text-emerald-400' : 'text-rose-400'}>
+              {' '}
+              · last count difference {formatCurrency(currentShift.cashDifference)}
+            </span>
+          )}
+        </p>
       </div>
 
       {/* Tables Row: Expenses & Completed Invoices */}
@@ -337,6 +409,19 @@ export const FinancialDashboard: React.FC = () => {
                 </div>
               </div>
 
+              <div>
+                <label className="block text-xs font-semibold text-[#DEDEDE] mb-1">Paid with:</label>
+                <select
+                  value={expensePayment}
+                  onChange={(e) => setExpensePayment(e.target.value as 'cash' | 'card' | 'vodafone_cash')}
+                  className="w-full p-2.5 rounded-xl bg-[#242424] border border-[#4D4D4D] text-white text-xs focus:outline-none focus:border-[#F25623]"
+                >
+                  <option value="cash">Cash (from drawer)</option>
+                  <option value="card">Card</option>
+                  <option value="vodafone_cash">Vodafone Cash</option>
+                </select>
+              </div>
+
               <div className="flex gap-2 pt-3">
                 <button
                   type="button"
@@ -377,16 +462,20 @@ export const FinancialDashboard: React.FC = () => {
                 <span className="font-bold text-white">{formatCurrency(currentShift.startingCash)}</span>
               </div>
               <div className="flex justify-between text-[#8C8C8C]">
-                <span>Revenues:</span>
-                <span className="font-bold text-emerald-400">+{formatCurrency(totalGrossRevenue)}</span>
+                <span>Cash sales:</span>
+                <span className="font-bold text-emerald-400">+{formatCurrency(shiftTotals.cashRevenue)}</span>
               </div>
               <div className="flex justify-between text-[#8C8C8C]">
-                <span>Expenses:</span>
-                <span className="font-bold text-rose-400">-{formatCurrency(totalExpenses)}</span>
+                <span>Cash expenses:</span>
+                <span className="font-bold text-rose-400">-{formatCurrency(shiftTotals.cashExpenses)}</span>
               </div>
               <div className="flex justify-between font-black text-white pt-2 border-t border-[#4D4D4D]">
                 <span>Expected in Drawer:</span>
-                <span className="text-[#F25623] text-sm">{formatCurrency(currentShift.startingCash + totalGrossRevenue - totalExpenses)}</span>
+                <span className="text-[#F25623] text-sm">{formatCurrency(shiftTotals.expectedCash)}</span>
+              </div>
+              <div className="text-[10px] text-[#8C8C8C] pt-1">
+                Card {formatCurrency(shiftTotals.cardRevenue)} and Vodafone Cash{' '}
+                {formatCurrency(shiftTotals.vodafoneCashRevenue)} are not part of the drawer.
               </div>
             </div>
 

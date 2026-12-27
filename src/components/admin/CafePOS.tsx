@@ -20,6 +20,7 @@ export const CafePOS: React.FC = () => {
 
   const [cart, setCart] = useState<{ menuItemId: string; quantity: number }[]>([]);
   const [customerName, setCustomerName] = useState('');
+  const [paymentMethod, setPaymentMethod] = useState<'cash' | 'card' | 'vodafone_cash'>('cash');
 
   const [showAddItemModal, setShowAddItemModal] = useState(false);
   const [newItemName, setNewItemName] = useState('');
@@ -66,9 +67,10 @@ export const CafePOS: React.FC = () => {
 
   const handleCheckoutTakeaway = () => {
     if (cart.length === 0) return;
-    quickCafeSale(cart, customerName || 'Takeaway Customer');
+    quickCafeSale(cart, customerName || 'Takeaway Customer', paymentMethod);
     setCart([]);
     setCustomerName('');
+    setPaymentMethod('cash');
   };
 
   const handleAddNewItemSubmit = (e: React.FormEvent) => {
@@ -293,6 +295,26 @@ export const CafePOS: React.FC = () => {
           </div>
 
           <div className="pt-3 border-t border-[#4D4D4D]/60 space-y-3">
+            <div>
+              <label className="block text-xs font-semibold text-[#DEDEDE] mb-1.5">Payment Method:</label>
+              <div className="grid grid-cols-3 gap-2">
+                {(['cash', 'vodafone_cash', 'card'] as const).map((method) => (
+                  <button
+                    key={method}
+                    type="button"
+                    onClick={() => setPaymentMethod(method)}
+                    className={`py-2 rounded-xl border text-[11px] font-medium transition-colors cursor-pointer ${
+                      paymentMethod === method
+                        ? 'border-[#F25623] bg-[#F25623] text-white font-bold'
+                        : 'border-[#4D4D4D] bg-[#242424] text-[#8C8C8C] hover:text-white'
+                    }`}
+                  >
+                    {method === 'cash' ? 'Cash' : method === 'card' ? 'Card' : 'Vodafone'}
+                  </button>
+                ))}
+              </div>
+            </div>
+
             <div className="flex justify-between items-center text-sm font-black text-white">
               <span>Total:</span>
               <span className="text-[#F25623] text-lg">{formatCurrency(cartTotal)}</span>

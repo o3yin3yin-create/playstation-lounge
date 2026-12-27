@@ -76,6 +76,7 @@ export interface Expense {
   date: string;
   notes?: string;
   recordedBy?: string;
+  paymentMethod?: 'cash' | 'card' | 'vodafone_cash';
 }
 
 export interface Shift {
@@ -87,6 +88,11 @@ export interface Shift {
   actualClosingCash?: number;
   expectedCash?: number;
   cashDifference?: number;
+  cashRevenue?: number;
+  cardRevenue?: number;
+  vodafoneCashRevenue?: number;
+  cashExpenses?: number;
+  otherExpenses?: number;
   status: 'open' | 'closed';
 }
 

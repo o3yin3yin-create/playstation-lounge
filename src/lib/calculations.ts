@@ -1,4 +1,4 @@
-import { GameSession, Device, LoungeSettings, AuthSettings, ThemeSettings } from '../types';
+import { GameSession, Device, LoungeSettings, AuthSettings, ThemeSettings, Expense, Shift } from '../types';
 
 export const defaultLoungeSettings: LoungeSettings = {
   gracePeriodMinutes: 5,
@@ -292,6 +292,67 @@ export function finalizeSessionTotals(
     totalOrdersCost,
     discount: safeDiscount,
     grandTotal: Math.max(0, subtotal - safeDiscount),
+  };
+}
+
+/**
+ * Cashier shift totals.
+ *
+ * Only cash moves through the drawer: card and Vodafone Cash sales are counted
+ * separately, and only cash expenses are subtracted from what should be there.
+ */
+export interface ShiftTotals {
+  cashRevenue: number;
+  cardRevenue: number;
+  vodafoneCashRevenue: number;
+  totalRevenue: number;
+  cashExpenses: number;
+  otherExpenses: number;
+  totalExpenses: number;
+  expectedCash: number;
+  invoicesCount: number;
+}
+
+export function computeShiftTotals(
+  sessions: GameSession[],
+  expenses: Expense[],
+  shift: Shift
+): ShiftTotals {
+  const shiftStart = new Date(shift.openedAt).getTime();
+
+  const closedInShift = (sessions || []).filter((s) => {
+    if (s.status !== 'completed') return false;
+    const at = new Date(s.endTime || s.startTime).getTime();
+    return Number.isFinite(at) && at >= shiftStart;
+  });
+
+  const sumByMethod = (method: 'cash' | 'card' | 'vodafone_cash') =>
+    closedInShift
+      .filter((s) => (s.paymentMethod || 'cash') === method)
+      .reduce((sum, s) => sum + Math.max(0, s.grandTotal || 0), 0);
+
+  const cashRevenue = sumByMethod('cash');
+  const cardRevenue = sumByMethod('card');
+  const vodafoneCashRevenue = sumByMethod('vodafone_cash');
+
+  const shiftExpenses = (expenses || []).filter(
+    (e) => new Date(e.date).getTime() >= shiftStart
+  );
+  const cashExpenses = shiftExpenses
+    .filter((e) => (e.paymentMethod || 'cash') === 'cash')
+    .reduce((sum, e) => sum + Math.max(0, e.amount || 0), 0);
+  const totalExpenses = shiftExpenses.reduce((sum, e) => sum + Math.max(0, e.amount || 0), 0);
+
+  return {
+    cashRevenue,
+    cardRevenue,
+    vodafoneCashRevenue,
+    totalRevenue: cashRevenue + cardRevenue + vodafoneCashRevenue,
+    cashExpenses,
+    otherExpenses: totalExpenses - cashExpenses,
+    totalExpenses,
+    expectedCash: Math.max(0, (shift.startingCash || 0) + cashRevenue - cashExpenses),
+    invoicesCount: closedInShift.length,
   };
 }
 

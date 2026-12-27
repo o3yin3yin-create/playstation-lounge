@@ -37,7 +37,8 @@ import {
   defaultAuthSettings,
   defaultThemeSettings,
   applyThemeToDocument,
-  finalizeSessionTotals
+  finalizeSessionTotals,
+  computeShiftTotals
 } from '../lib/calculations';
 import {
   sanitizeMoney,
@@ -104,7 +105,11 @@ interface LoungeContextType {
   transferSession: (sessionId: string, targetDeviceId: string) => void;
   
   // Quick Cafe Sale (Takeaway)
-  quickCafeSale: (items: { menuItemId: string; quantity: number }[], customerName?: string) => void;
+  quickCafeSale: (
+    items: { menuItemId: string; quantity: number }[],
+    customerName?: string,
+    paymentMethod?: 'cash' | 'card' | 'vodafone_cash'
+  ) => void;
 
   // Management
   addExpense: (expense: Omit<Expense, 'id' | 'date'>) => void;
@@ -129,6 +134,21 @@ interface LoungeContextType {
 
   // Tournaments
   addTournamentParticipant: (tournamentId: string, name: string, phone: string) => void;
+  removeTournamentParticipant: (tournamentId: string, participantId: string) => void;
+  addTournament: (tournament: {
+    title: string;
+    game: string;
+    date: string;
+    entryFee: number;
+    prizePool: string;
+    status?: Tournament['status'];
+  }) => void;
+  updateTournamentStatus: (tournamentId: string, status: Tournament['status']) => void;
+  deleteTournament: (tournamentId: string) => void;
+
+  // Customers & loyalty points
+  addCustomer: (name: string, phone: string) => void;
+  adjustCustomerPoints: (customerId: string, delta: number) => void;
 
   // Helpers
   getActiveSessionForDevice: (deviceId: string) => GameSession | undefined;
@@ -847,7 +867,11 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     );
   };
 
-  const quickCafeSale = (items: { menuItemId: string; quantity: number }[], customerName?: string) => {
+  const quickCafeSale = (
+    items: { menuItemId: string; quantity: number }[],
+    customerName?: string,
+    paymentMethod: 'cash' | 'card' | 'vodafone_cash' = 'cash'
+  ) => {
     const orders: SessionOrderItem[] = [];
     let total = 0;
 
@@ -887,7 +911,7 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       totalTimeCost: 0,
       totalOrdersCost: safeTotal,
       grandTotal: safeTotal,
-      paymentMethod: 'cash',
+      paymentMethod,
     };
 
     setSessions((prev) => [takeawaySession, ...prev]);
@@ -993,27 +1017,20 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
   const closeShift = (actualClosingCash: number) => {
     const safeActualCash = sanitizeShiftCash(actualClosingCash);
-    const shiftStartTime = new Date(currentShift.openedAt).getTime();
-    
-    const shiftSessions = sessions.filter(
-      (s) => s.status === 'completed' && new Date(s.endTime || s.startTime).getTime() >= shiftStartTime
-    );
-    const revenue = shiftSessions.reduce((sum, s) => sum + Math.max(0, s.grandTotal || 0), 0);
-
-    const shiftExpenses = expenses.filter(
-      (e) => new Date(e.date).getTime() >= shiftStartTime
-    );
-    const totalExp = shiftExpenses.reduce((sum, e) => sum + Math.max(0, e.amount), 0);
-
-    const expected = Math.max(0, currentShift.startingCash + revenue - totalExp);
-    const diff = safeActualCash - expected;
+    const totals = computeShiftTotals(sessions, expenses, currentShift);
+    const diff = safeActualCash - totals.expectedCash;
 
     setCurrentShift((prev) => ({
       ...prev,
       closedAt: new Date().toISOString(),
       actualClosingCash: safeActualCash,
-      expectedCash: expected,
+      expectedCash: totals.expectedCash,
       cashDifference: diff,
+      cashRevenue: totals.cashRevenue,
+      cardRevenue: totals.cardRevenue,
+      vodafoneCashRevenue: totals.vodafoneCashRevenue,
+      cashExpenses: totals.cashExpenses,
+      otherExpenses: totals.otherExpenses,
       status: 'closed',
     }));
   };
@@ -1030,21 +1047,72 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   };
 
   const addMaintenanceLog = (item: Omit<MaintenanceItem, 'id' | 'createdAt'>) => {
+    const device = devices.find((d) => d.id === item.deviceId);
+    const safeCost = sanitizeMoney(item.cost, 0, 1_000_000);
+
     const newLog: MaintenanceItem = {
       ...item,
+      deviceName: device ? device.name : item.deviceName,
+      issue: sanitizeText(item.issue, 200),
+      cost: safeCost,
       id: `maint-${Date.now()}`,
       createdAt: new Date().toISOString().split('T')[0],
     };
+
     setMaintenance((prev) => [newLog, ...prev]);
+
+    // The console leaves the floor while it is being repaired.
+    if (device) {
+      setDevices((prev) =>
+        prev.map((d) => (d.id === device.id ? { ...d, status: 'maintenance' } : d))
+      );
+    }
+
+    // Repair money is a real expense, recorded once when the issue is logged.
+    if (safeCost > 0) {
+      setExpenses((prev) => [
+        {
+          id: `exp-${Date.now()}`,
+          title: `Maintenance - ${newLog.deviceName}`,
+          category: 'maintenance',
+          amount: safeCost,
+          date: new Date().toISOString(),
+          notes: newLog.issue,
+          recordedBy: 'Maintenance',
+          paymentMethod: 'cash',
+        },
+        ...prev,
+      ]);
+    }
   };
 
   const resolveMaintenanceLog = (id: string) => {
+    const log = maintenance.find((m) => m.id === id);
+
     setMaintenance((prev) =>
       prev.map((m) => (m.id === id ? { ...m, status: 'repaired' } : m))
     );
+
+    // Back on the floor, unless a session is already running on that console.
+    if (log) {
+      const stillBusy = sessions.some((s) => s.deviceId === log.deviceId && s.status === 'active');
+      if (!stillBusy) {
+        setDevices((prev) =>
+          prev.map((d) =>
+            d.id === log.deviceId && d.status === 'maintenance'
+              ? { ...d, status: 'available' }
+              : d
+          )
+        );
+      }
+    }
   };
 
   const addTournamentParticipant = (tournamentId: string, name: string, phone: string) => {
+    const safeName = sanitizeText(name, 60);
+    const safePhone = sanitizePhone(phone);
+    if (!safeName) return;
+
     setTournaments((prev) =>
       prev.map((t) =>
         t.id === tournamentId
@@ -1052,10 +1120,88 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
               ...t,
               participants: [
                 ...t.participants,
-                { id: `p-${Date.now()}`, name, phone },
+                { id: `p-${Date.now()}`, name: safeName, phone: safePhone },
               ],
             }
           : t
+      )
+    );
+  };
+
+  const removeTournamentParticipant = (tournamentId: string, participantId: string) => {
+    setTournaments((prev) =>
+      prev.map((t) =>
+        t.id === tournamentId
+          ? { ...t, participants: t.participants.filter((p) => p.id !== participantId) }
+          : t
+      )
+    );
+  };
+
+  const addTournament = (tournament: {
+    title: string;
+    game: string;
+    date: string;
+    entryFee: number;
+    prizePool: string;
+    status?: Tournament['status'];
+  }) => {
+    const title = sanitizeText(tournament.title, 80);
+    if (!title) return;
+
+    const newTournament: Tournament = {
+      id: `tour-${Date.now()}`,
+      title,
+      game: sanitizeText(tournament.game, 60),
+      date: sanitizeText(tournament.date, 40),
+      entryFee: sanitizeMoney(tournament.entryFee, 0, 100_000),
+      prizePool: sanitizeText(tournament.prizePool, 60),
+      status: tournament.status || 'upcoming',
+      participants: [],
+    };
+
+    setTournaments((prev) => [newTournament, ...prev]);
+  };
+
+  const updateTournamentStatus = (tournamentId: string, status: Tournament['status']) => {
+    setTournaments((prev) =>
+      prev.map((t) => (t.id === tournamentId ? { ...t, status } : t))
+    );
+  };
+
+  const deleteTournament = (tournamentId: string) => {
+    setTournaments((prev) => prev.filter((t) => t.id !== tournamentId));
+  };
+
+  const addCustomer = (name: string, phone: string) => {
+    const safeName = sanitizeText(name, 60);
+    const safePhone = sanitizePhone(phone);
+    if (!safeName || !safePhone) return;
+
+    setCustomers((prev) => {
+      if (prev.some((c) => c.phone === safePhone)) return prev;
+      return [
+        ...prev,
+        {
+          id: `cust-${Date.now()}`,
+          name: safeName,
+          phone: safePhone,
+          points: 0,
+          totalHours: 0,
+          totalSpent: 0,
+          lastVisit: 'Today',
+        },
+      ];
+    });
+  };
+
+  const adjustCustomerPoints = (customerId: string, delta: number) => {
+    const safeDelta = Math.trunc(Number(delta) || 0);
+    if (!safeDelta) return;
+
+    setCustomers((prev) =>
+      prev.map((c) =>
+        c.id === customerId ? { ...c, points: Math.max(0, c.points + safeDelta) } : c
       )
     );
   };
@@ -1229,6 +1375,12 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         addMaintenanceLog,
         resolveMaintenanceLog,
         addTournamentParticipant,
+        removeTournamentParticipant,
+        addTournament,
+        updateTournamentStatus,
+        deleteTournament,
+        addCustomer,
+        adjustCustomerPoints,
         getActiveSessionForDevice,
         downloadBackupJSON,
       }}
