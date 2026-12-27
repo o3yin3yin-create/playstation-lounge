@@ -124,6 +124,7 @@ export interface Tournament {
   date: string;
   entryFee: number;
   prizePool: string;
+  maxParticipants?: number;
   status: 'upcoming' | 'ongoing' | 'finished';
   participants: { id: string; name: string; phone: string; score?: number }[];
   winner?: string;

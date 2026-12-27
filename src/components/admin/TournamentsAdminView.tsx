@@ -34,6 +34,7 @@ export const TournamentsAdminView: React.FC = () => {
   const [date, setDate] = useState('');
   const [entryFee, setEntryFee] = useState<number>(0);
   const [prizePool, setPrizePool] = useState('');
+  const [maxPlayers, setMaxPlayers] = useState<number>(16);
 
   const [registeringId, setRegisteringId] = useState<string | null>(null);
   const [playerName, setPlayerName] = useState('');
@@ -49,6 +50,7 @@ export const TournamentsAdminView: React.FC = () => {
       date: date.trim(),
       entryFee,
       prizePool: prizePool.trim(),
+      maxParticipants: maxPlayers,
     });
 
     setTitle('');
@@ -56,6 +58,7 @@ export const TournamentsAdminView: React.FC = () => {
     setDate('');
     setEntryFee(0);
     setPrizePool('');
+    setMaxPlayers(16);
     setShowCreate(false);
   };
 
@@ -159,7 +162,7 @@ export const TournamentsAdminView: React.FC = () => {
               <div className="pt-3 border-t border-[#4D4D4D]/50 space-y-1.5">
                 <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#8C8C8C]">
                   <Users className="w-3.5 h-3.5" />
-                  <span>{t.participants.length} players</span>
+                  <span>{t.participants.length}{t.maxParticipants ? ` / ${t.maxParticipants}` : ''} players</span>
                 </div>
                 {t.participants.length > 0 && (
                   <div className="space-y-1">
@@ -238,8 +241,7 @@ export const TournamentsAdminView: React.FC = () => {
 
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="block text-xs font-semibold text-[#DEDEDE] mb-1">Entry fee (EGP):</label>
-                  <input
+                  <label className="block text-xs font-semibold text-[#DEDEDE] mb-1">Entry fee (EGP):</label>                  <input
                     type="number"
                     min="0"
                     value={entryFee || ''}
@@ -257,6 +259,17 @@ export const TournamentsAdminView: React.FC = () => {
                     className="w-full p-2.5 rounded-xl bg-[#242424] border border-[#4D4D4D] text-white text-xs focus:outline-none focus:border-[#F25623]"
                   />
                 </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-[#DEDEDE] mb-1">Max participants:</label>
+                <input
+                  type="number"
+                  min="2"
+                  value={maxPlayers || ''}
+                  onChange={(e) => setMaxPlayers(Number(e.target.value))}
+                  className="w-full p-2.5 rounded-xl bg-[#242424] border border-[#4D4D4D] text-white text-sm font-bold focus:outline-none focus:border-[#F25623]"
+                />
               </div>
 
               <div className="flex gap-2 pt-3">

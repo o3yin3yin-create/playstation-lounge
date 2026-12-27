@@ -122,7 +122,6 @@ interface LoungeContextType {
   deleteGame: (gameId: string) => void;
   addMenuItem: (item: Omit<MenuItem, 'id'>) => void;
   deleteMenuItem: (itemId: string) => void;
-  updateMenuItemStock?: (menuItemId: string, newStock: number) => void;
   
   // Shift
   closeShift: (actualClosingCash: number) => void;
@@ -141,6 +140,7 @@ interface LoungeContextType {
     date: string;
     entryFee: number;
     prizePool: string;
+    maxParticipants?: number;
     status?: Tournament['status'];
   }) => void;
   updateTournamentStatus: (tournamentId: string, status: Tournament['status']) => void;
@@ -653,6 +653,8 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   }) => {
     const targetDevice = devices.find((d) => d.id === deviceId);
     if (!targetDevice) return;
+    // A console under repair cannot take a session.
+    if (targetDevice.status === 'maintenance') return;
 
     const rawRate = mode === 'single' ? targetDevice.hourlyRateSingle : targetDevice.hourlyRateMulti;
     const rate = sanitizeMoney(rawRate, 0, 50_000);
@@ -1011,10 +1013,6 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     setMenuItems((prev) => prev.filter((m) => m.id !== itemId));
   };
 
-  const updateMenuItemStock = () => {
-    // No-op: stock management is disabled
-  };
-
   const closeShift = (actualClosingCash: number) => {
     const safeActualCash = sanitizeShiftCash(actualClosingCash);
     const totals = computeShiftTotals(sessions, expenses, currentShift);
@@ -1144,6 +1142,7 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     date: string;
     entryFee: number;
     prizePool: string;
+    maxParticipants?: number;
     status?: Tournament['status'];
   }) => {
     const title = sanitizeText(tournament.title, 80);
@@ -1156,6 +1155,9 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       date: sanitizeText(tournament.date, 40),
       entryFee: sanitizeMoney(tournament.entryFee, 0, 100_000),
       prizePool: sanitizeText(tournament.prizePool, 60),
+      maxParticipants: tournament.maxParticipants
+        ? Math.max(2, Math.min(512, Math.floor(tournament.maxParticipants)))
+        : undefined,
       status: tournament.status || 'upcoming',
       participants: [],
     };
@@ -1369,7 +1371,6 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         deleteGame,
         addMenuItem,
         deleteMenuItem,
-        updateMenuItemStock,
         closeShift,
         openNewShift,
         addMaintenanceLog,
