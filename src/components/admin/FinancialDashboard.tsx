@@ -113,12 +113,12 @@ export const FinancialDashboard: React.FC = () => {
         <div>
           <div className="flex items-baseline gap-2">
             <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white flex items-baseline">
-              Clash<span className="text-white">.</span>
+              <span dir="ltr" className="inline-block">Clash<span className="text-white">.</span></span>
             </h1>
             <span className="text-xs font-bold text-[#8C8C8C] uppercase tracking-wider">الحسابات والورديات</span>
           </div>
           <p className="text-xs text-[#8C8C8C] mt-1">
-            Track lounge revenues, cafe sales, and daily expenses
+            متابعة إيرادات الصالة والكافيه والمصاريف اليومية
           </p>
         </div>
 
@@ -146,7 +146,7 @@ export const FinancialDashboard: React.FC = () => {
           <button
             onClick={() => setShowExportModal(true)}
             className="justify-center px-4 py-2.5 rounded-full border border-[#333333] bg-[#1A1A1A] hover:bg-[#1F1F1F] text-[#DEDEDE] hover:text-white font-bold text-xs flex items-center gap-1.5 transition-all active:scale-95"
-            title="Export Excel & CSV Reports"
+            title="تصدير Excel و CSV"
           >
             <FileSpreadsheet className="w-4 h-4 text-white" />
             <span>تصدير تقرير</span>
@@ -155,7 +155,7 @@ export const FinancialDashboard: React.FC = () => {
           <button
             onClick={() => setShowSettingsModal(true)}
             className="justify-center px-4 py-2.5 rounded-full border border-[#333333] bg-[#1A1A1A] hover:bg-[#1F1F1F] text-[#DEDEDE] hover:text-white font-bold text-xs flex items-center gap-1.5 transition-all active:scale-95"
-            title="Configure Grace Period and Minimum Fee"
+            title="ظبط فترة السماح وأقل حساب"
           >
             <Sliders className="w-4 h-4 text-white" />
             <span>قواعد الحساب</span>
@@ -177,7 +177,7 @@ export const FinancialDashboard: React.FC = () => {
         {/* Net Profit */}
         <div className="p-4 rounded-3xl bg-[#141414] border border-[#333333] shadow-xl">
           <div className={`text-xs font-bold mb-1 ${netProfit < 0 ? 'text-[#D4D4D4]' : 'text-white'}`}>
-            {netProfit < 0 ? 'Net Loss' : 'Net Profit'}
+            {netProfit < 0 ? 'خسارة صافية' : 'ربح صافي'}
           </div>
           <div className={`text-2xl font-black ${netProfit < 0 ? 'text-[#D4D4D4]' : 'text-white'}`}>
             {formatCurrency(netProfit)}
@@ -189,21 +189,21 @@ export const FinancialDashboard: React.FC = () => {
         <div className="p-4 rounded-3xl bg-[#141414] border border-[#333333] shadow-xl">
           <div className="text-xs font-bold text-white mb-1">إجمالي الإيرادات</div>
           <div className="text-2xl font-black text-white">{formatCurrency(totalGrossRevenue)}</div>
-          <p className="text-[11px] text-[#8C8C8C] mt-2">Gaming: {formatCurrency(totalTimeRevenue)} • Cafe: {formatCurrency(totalCafeRevenue)}</p>
+          <p className="text-[11px] text-[#8C8C8C] mt-2">لعب: {formatCurrency(totalTimeRevenue)} • كافيه: {formatCurrency(totalCafeRevenue)}</p>
         </div>
 
         {/* Cafe Sales */}
         <div className="p-4 rounded-3xl bg-[#141414] border border-[#333333] shadow-xl">
           <div className="text-xs font-bold text-[#DEDEDE] mb-1">مبيعات الكافيه</div>
           <div className="text-2xl font-black text-white">{formatCurrency(totalCafeRevenue)}</div>
-          <p className="text-[11px] text-[#8C8C8C] mt-2">Drinks &amp; Snacks</p>
+          <p className="text-[11px] text-[#8C8C8C] mt-2">مشروبات وسناكس</p>
         </div>
 
         {/* Expenses */}
         <div className="p-4 rounded-3xl bg-[#141414] border border-[#333333] shadow-xl">
           <div className="text-xs font-bold text-[#D4D4D4] mb-1">إجمالي المصاريف</div>
           <div className="text-2xl font-black text-white">{formatCurrency(totalExpenses)}</div>
-          <p className="text-[11px] text-[#8C8C8C] mt-2">Inventory, maintenance &amp; utilities</p>
+          <p className="text-[11px] text-[#8C8C8C] mt-2">بضاعة وصيانة وفواتير</p>
         </div>
       </div>
 
@@ -318,10 +318,10 @@ export const FinancialDashboard: React.FC = () => {
                     </div>
                     <div>
                       <div className="font-bold text-white group-hover:text-white transition-colors">
-                        {sess.deviceName} • {sess.customerName || 'Customer'}
+                        {sess.deviceName} • {sess.customerName || 'عميل'}
                       </div>
                       <div className="text-[11px] text-[#8C8C8C] mt-0.5">
-                        Gaming: {formatMinutes(sess.totalTimeMinutes || 0)} • Cafe: {formatCurrency(sess.totalOrdersCost || 0)}
+                        لعب: {formatMinutes(sess.totalTimeMinutes || 0)} • كافيه: {formatCurrency(sess.totalOrdersCost || 0)}
                       </div>
                     </div>
                   </div>
@@ -346,7 +346,7 @@ export const FinancialDashboard: React.FC = () => {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-md animate-in fade-in duration-150">
           <div className="w-full max-w-md bg-[#141414] rounded-3xl border border-[#333333] shadow-2xl p-6 space-y-4 text-[#DEDEDE]">
             <div className="flex items-center justify-between pb-3 border-b border-[#333333]/60">
-              <h3 className="text-base font-bold text-white">Record New Expense</h3>
+              <h3 className="text-base font-bold text-white">تسجيل مصروف جديد</h3>
               <button
                 onClick={() => setShowExpenseModal(false)}
                 className="text-[#8C8C8C] hover:text-white p-1"
@@ -357,7 +357,7 @@ export const FinancialDashboard: React.FC = () => {
 
             <form onSubmit={handleAddExpenseSubmit} className="space-y-3">
               <div>
-                <label className="block text-xs font-semibold text-[#DEDEDE] mb-1">Description:</label>
+                <label className="block text-xs font-semibold text-[#DEDEDE] mb-1">البيان:</label>
                 <input
                   type="text"
                   required
@@ -370,7 +370,7 @@ export const FinancialDashboard: React.FC = () => {
 
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="block text-xs font-semibold text-[#DEDEDE] mb-1">Amount (EGP):</label>
+                  <label className="block text-xs font-semibold text-[#DEDEDE] mb-1">المبلغ (ج.م):</label>
                   <input
                     type="number"
                     min="1"
@@ -382,7 +382,7 @@ export const FinancialDashboard: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[#DEDEDE] mb-1">Category:</label>
+                  <label className="block text-xs font-semibold text-[#DEDEDE] mb-1">القسم:</label>
                   <select
                     value={expenseCategory}
                     onChange={(e) => setExpenseCategory(e.target.value as Expense['category'])}
@@ -399,7 +399,7 @@ export const FinancialDashboard: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#DEDEDE] mb-1">Paid with:</label>
+                <label className="block text-xs font-semibold text-[#DEDEDE] mb-1">اتدفع إزاي:</label>
                 <select
                   value={expensePayment}
                   onChange={(e) => setExpensePayment(e.target.value as 'cash' | 'card' | 'vodafone_cash')}
@@ -436,7 +436,7 @@ export const FinancialDashboard: React.FC = () => {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-md animate-in fade-in duration-150">
           <div className="w-full max-w-md bg-[#141414] rounded-3xl border border-[#333333] shadow-2xl p-6 space-y-4 text-[#DEDEDE]">
             <div className="flex items-center justify-between pb-3 border-b border-[#333333]/60">
-              <h3 className="text-base font-bold text-white">Close Cashier Shift</h3>
+              <h3 className="text-base font-bold text-white">إغلاق وردية الكاشير</h3>
               <button
                 onClick={() => setShowShiftModal(false)}
                 className="text-[#8C8C8C] hover:text-white p-1"
@@ -508,7 +508,7 @@ export const FinancialDashboard: React.FC = () => {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-md animate-in fade-in duration-150">
           <div className="w-full max-w-md bg-[#141414] rounded-3xl border border-[#333333] shadow-2xl p-6 space-y-4 text-[#DEDEDE]">
             <div className="flex items-center justify-between pb-3 border-b border-[#333333]/60">
-              <h3 className="text-base font-bold text-white">Open Cashier Shift</h3>
+              <h3 className="text-base font-bold text-white">فتح وردية الكاشير</h3>
               <button
                 onClick={() => setShowNewShiftModal(false)}
                 className="text-[#8C8C8C] hover:text-white p-1"
@@ -519,7 +519,7 @@ export const FinancialDashboard: React.FC = () => {
 
             <form onSubmit={handleOpenNewShiftSubmit} className="space-y-3">
               <div>
-                <label className="block text-xs font-semibold text-[#DEDEDE] mb-1">Cashier Name:</label>
+                <label className="block text-xs font-semibold text-[#DEDEDE] mb-1">اسم الكاشير:</label>
                 <input
                   type="text"
                   required
@@ -531,7 +531,7 @@ export const FinancialDashboard: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#DEDEDE] mb-1">Starting Cash in Drawer:</label>
+                <label className="block text-xs font-semibold text-[#DEDEDE] mb-1">كاش البداية في الدرج:</label>
                 <input
                   type="number"
                   min="0"

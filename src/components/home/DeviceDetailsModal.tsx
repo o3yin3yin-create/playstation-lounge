@@ -122,7 +122,7 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
                 {device.type === 'VIP_ROOM' ? (device.vipConsoleType ? `VIP • ${device.vipConsoleType}` : 'VIP') : device.type}
               </span>
             </div>
-            <p className="text-xs text-[#8C8C8C] mt-0.5">{device.notes || 'Gaming Console'}</p>
+            <p className="text-xs text-[#8C8C8C] mt-0.5">{device.notes || 'جهاز ألعاب'}</p>
           </div>
 
           <div className="flex items-center gap-1.5">
@@ -131,7 +131,7 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
               className={`p-2 rounded-xl transition-colors ${
                 isSettingsOpen ? 'bg-white text-black' : 'text-[#DEDEDE] hover:bg-[#1F1F1F]'
               }`}
-              title="Device Rates & Settings"
+              title="أسعار وإعدادات الجهاز"
             >
               <Settings className="w-4 h-4" />
             </button>
@@ -150,11 +150,11 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
           {/* SETTINGS VIEW (IF TOGGLED) */}
           {isSettingsOpen ? (
             <form onSubmit={handleSaveSettings} className="space-y-4">
-              <div className="text-xs font-semibold text-[#DEDEDE]">Device Hourly Rates & Settings:</div>
+              <div className="text-xs font-semibold text-[#DEDEDE]">أسعار وإعدادات الجهاز:</div>
               
               <div className="grid grid-cols-2 gap-3">
                 <div className="p-3 rounded-2xl bg-[#1A1A1A] border border-[#333333]">
-                  <label className="block text-[11px] text-[#8C8C8C] mb-1">Single Rate (EGP/h):</label>
+                  <label className="block text-[11px] text-[#8C8C8C] mb-1">سعر الفردي (ج.م/س):</label>
                   <input
                     type="number"
                     min="1"
@@ -165,7 +165,7 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
                 </div>
 
                 <div className="p-3 rounded-2xl bg-[#1A1A1A] border border-[#333333]">
-                  <label className="block text-[11px] text-[#8C8C8C] mb-1">Multi Rate (EGP/h):</label>
+                  <label className="block text-[11px] text-[#8C8C8C] mb-1">سعر المالتي (ج.م/س):</label>
                   <input
                     type="number"
                     min="1"
@@ -259,7 +259,7 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
               <div className="flex items-center justify-between p-3.5 rounded-2xl bg-[#1A1A1A] border border-[#333333] text-xs">
                 <div className="flex items-center gap-2">
                   <User className="w-4 h-4 text-white" />
-                  <span className="font-semibold text-white">{session.customerName || 'Walk-in Customer'}</span>
+                  <span className="font-semibold text-white">{session.customerName || 'عميل مباشر'}</span>
                 </div>
                 <div className="flex items-center gap-1.5">
                   <span className="px-2.5 py-0.5 rounded-full bg-[#2E2E2E] text-[#DEDEDE] font-medium text-[11px] border border-[#333333]/60">
@@ -298,7 +298,7 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
                   <span className="font-semibold text-white">{formatCurrency(stats.timeCost)}</span>
                 </div>
                 <div className="flex justify-between text-[#8C8C8C]">
-                  <span>Cafe Orders ({session.orders.length} items):</span>
+                  <span>طلبات الكافيه ({session.orders.length} صنف):</span>
                   <span className="font-semibold text-white">{formatCurrency(stats.ordersCost)}</span>
                 </div>
                 <div className="flex justify-between text-sm font-bold text-white pt-2 border-t border-[#333333]/60">
@@ -331,14 +331,14 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
                 className="w-full py-3.5 rounded-2xl bg-white hover:bg-[#E5E5E5] text-black text-xs font-bold flex items-center justify-center gap-2 shadow-lg shadow-black/30 transition-colors"
               >
                 <Receipt className="w-4 h-4" />
-                <span>Checkout & End Session ({formatCurrency(stats.grandTotal)})</span>
+                <span>الحساب وإغلاق الجلسة ({formatCurrency(stats.grandTotal)})</span>
               </button>
 
             </div>
           ) : (
             /* AVAILABLE: START NEW SESSION VIEW */
             <form onSubmit={handleStartSession} className="space-y-4">
-              <div className="text-xs font-semibold text-[#DEDEDE]">Start a New Gaming Session:</div>
+              <div className="text-xs font-semibold text-[#DEDEDE]">ابدأ جلسة لعب جديدة:</div>
 
               {/* Mode Select */}
               <div className="grid grid-cols-2 gap-2">
@@ -402,7 +402,7 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
 
               {sessionType === 'fixed' && (
                 <div className="p-3 rounded-2xl bg-[#1A1A1A] border border-[#333333] space-y-2">
-                  <div className="text-[11px] text-[#8C8C8C] font-medium">Select Duration:</div>
+                  <div className="text-[11px] text-[#8C8C8C] font-medium">اختيار المدة:</div>
                   <div className="grid grid-cols-4 gap-1.5 text-xs">
                     {[30, 60, 90, 120].map((mins) => (
                       <button
@@ -423,7 +423,7 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
               )}
 
               <div>
-                <label className="block text-xs text-[#8C8C8C] mb-1">Customer Name (Optional):</label>
+                <label className="block text-xs text-[#8C8C8C] mb-1">اسم العميل (اختياري):</label>
                 <input
                   type="text"
                   placeholder="اسم العميل"

@@ -396,7 +396,7 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         if (data && data.code === 'TOTAL_MISMATCH_CORRECTED' && data.state) {
           applyServerState(data.state, data.correctedSessionIds || []);
           setSyncWarning(
-            'Server recalculated one or more closed invoices and corrected the total. Check the latest invoices in Finance.'
+            'السيرفر أعاد حساب فواتير مقفولة وصحّح الإجمالي. راجع آخر الفواتير في الحسابات.'
           );
           setSyncStatus('synced');
           hasPendingChangesRef.current = false;
@@ -708,7 +708,7 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       startTime: new Date().toISOString(),
       orders: [],
       discount: 0,
-      customerName: sanitizeText(customerName || 'Cash Customer', 60),
+      customerName: sanitizeText(customerName || 'عميل كاش', 60),
       customerPhone: sanitizePhone(customerPhone),
       status: 'active',
       hourlyRate: rate,
@@ -941,7 +941,7 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       endTime: new Date().toISOString(),
       orders,
       discount: 0,
-      customerName: sanitizeText(customerName || 'Takeaway Customer', 60),
+      customerName: sanitizeText(customerName || 'عميل تيك أوي', 60),
       status: 'completed',
       hourlyRate: 0,
       totalTimeMinutes: 0,

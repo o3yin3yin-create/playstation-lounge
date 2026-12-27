@@ -32,7 +32,7 @@ export const TransferSessionModal: React.FC<TransferSessionModalProps> = ({ sess
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-[#333333]/70 bg-[#1A1A1A]/60">
           <div>
-            <h2 className="text-base font-bold text-white">Transfer Session</h2>
+            <h2 className="text-base font-bold text-white">نقل الجلسة</h2>
             <p className="text-xs text-[#8C8C8C] mt-0.5">{session.deviceName}</p>
           </div>
           <button

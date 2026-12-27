@@ -21,9 +21,9 @@ export const AddOrderModal: React.FC<AddOrderModalProps> = ({ session, onClose }
   const liveSession = sessions.find((s) => s.id === session.id) || session;
 
   const categories = [
-    { id: 'all', label: 'All' },
-    { id: 'hot', label: 'Hot' },
-    { id: 'cold', label: 'Cold' },
+    { id: 'all', label: 'الكل' },
+    { id: 'hot', label: 'سخن' },
+    { id: 'cold', label: 'بارد' },
     { id: 'fresh', label: 'عصاير' },
     { id: 'energy', label: 'طاقة' },
     { id: 'snack', label: 'سناكس' },
@@ -78,13 +78,13 @@ export const AddOrderModal: React.FC<AddOrderModalProps> = ({ session, onClose }
         <div className="flex items-center justify-between px-6 py-4 border-b border-[#333333]/70 bg-[#1A1A1A]/80">
           <div>
             <div className="flex items-center gap-2">
-              <h2 className="text-base font-bold text-white">Add Cafe Orders</h2>
+              <h2 className="text-base font-bold text-white">إضافة طلبات كافيه</h2>
               <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/10 border border-white/30 text-black">
                 {liveSession.deviceName}
               </span>
             </div>
             <p className="text-xs text-[#8C8C8C] mt-0.5">
-              {liveSession.customerName || 'Customer'}
+              {liveSession.customerName || 'عميل'}
             </p>
           </div>
           <button
@@ -99,7 +99,7 @@ export const AddOrderModal: React.FC<AddOrderModalProps> = ({ session, onClose }
         {liveSession.orders.length > 0 && (
           <div className="px-6 py-3 bg-[#1A1A1A] border-b border-[#333333]/60 space-y-2">
             <div className="flex items-center justify-between text-xs font-semibold">
-              <span className="text-[#8C8C8C]">Orders in this Session:</span>
+              <span className="text-[#8C8C8C]">طلبات الجلسة دي:</span>
               <span className="text-white font-bold">
                 {totalOrdersCount} items • {formatCurrency(totalOrdersCost)}
               </span>
@@ -117,7 +117,7 @@ export const AddOrderModal: React.FC<AddOrderModalProps> = ({ session, onClose }
                   <button
                     onClick={() => removeOrderFromSession(liveSession.id, ord.id)}
                     className="text-[#8C8C8C] hover:text-[#F87171] p-0.5 rounded-full hover:bg-[#1F1F1F] transition-colors cursor-pointer"
-                    title="Remove 1 item"
+                    title="شيل صنف"
                   >
                     <Minus className="w-3 h-3" />
                   </button>
@@ -163,7 +163,7 @@ export const AddOrderModal: React.FC<AddOrderModalProps> = ({ session, onClose }
             <div className="text-center py-10 text-xs text-[#8C8C8C] space-y-1">
               <Coffee className="w-8 h-8 mx-auto opacity-40 mb-2" />
               <p>مفيش أصناف متاحة.</p>
-              <p className="text-[11px] text-[#8C8C8C]/70">Add drinks in Cafe & POS to display them here.</p>
+              <p className="text-[11px] text-[#8C8C8C]/70">ضيف مشروبات من الكافيه والكاشير وهتظهر هنا.</p>
             </div>
           ) : (
             filteredItems.map((item) => {
@@ -193,7 +193,7 @@ export const AddOrderModal: React.FC<AddOrderModalProps> = ({ session, onClose }
                         {item.category === 'hot'
                           ? 'Hot'
                           : item.category === 'cold'
-                          ? 'Cold'
+                          ? 'بارد'
                           : item.category === 'fresh'
                           ? 'عصير'
                           : item.category === 'energy'
@@ -223,7 +223,7 @@ export const AddOrderModal: React.FC<AddOrderModalProps> = ({ session, onClose }
                         type="button"
                         onClick={() => handleAddItem(item)}
                         className="w-7 h-7 rounded-xl bg-white hover:bg-[#E5E5E5] flex items-center justify-center text-black shadow-sm transition-transform active:scale-95 cursor-pointer"
-                        title="Add 1 more"
+                        title="زوّد واحد"
                       >
                         <Plus className="w-3.5 h-3.5" />
                       </button>
@@ -260,7 +260,7 @@ export const AddOrderModal: React.FC<AddOrderModalProps> = ({ session, onClose }
         {/* Footer */}
         <div className="px-6 py-4 border-t border-[#333333]/70 flex items-center justify-between bg-[#1A1A1A]/80">
           <div>
-            <div className="text-[11px] text-[#8C8C8C]">Total Orders:</div>
+            <div className="text-[11px] text-[#8C8C8C]">إجمالي الطلبات:</div>
             <div className="text-sm font-bold text-white">
               {totalOrdersCount > 0 ? (
                 <span className="text-white">{formatCurrency(totalOrdersCost)}</span>

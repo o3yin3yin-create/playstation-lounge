@@ -44,13 +44,13 @@ export const ClashHome: React.FC = () => {
             Role, cloud sync, theme and lock controls live in the admin bar above. */}
         <div className="flex items-center justify-between px-2 py-1">
           <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-white select-none flex items-baseline">
-            Clash<span className="text-white ml-0.5">.</span>
+            <span dir="ltr" className="inline-block">Clash<span className="text-white ms-0.5">.</span></span>
           </h1>
 
           <button
             onClick={() => setShowManageDevicesModal(true)}
             className="p-1.5 text-white hover:text-[#FFA07A] transition-transform active:scale-90"
-            title="Manage Devices (Add, Edit, Delete)"
+            title="إدارة الأجهزة (إضافة، تعديل، حذف)"
           >
             <Pencil className="w-5 h-5" />
           </button>
@@ -162,7 +162,7 @@ export const ClashHome: React.FC = () => {
                           `${device.hourlyRateSingle} EGP/h`
                         ) : (
                           <>
-                            <span className="hidden sm:inline">Single: </span>{device.hourlyRateSingle} <span className="text-[#444444]">•</span> <span className="hidden sm:inline">Multi: </span>{device.hourlyRateMulti} EGP/h
+                            <span dir="ltr" className="inline-block"><span className="hidden sm:inline">Single: </span>{device.hourlyRateSingle} <span className="text-[#444444]">•</span> <span className="hidden sm:inline">Multi: </span>{device.hourlyRateMulti} EGP/h</span>
                           </>
                         )}
                       </span>

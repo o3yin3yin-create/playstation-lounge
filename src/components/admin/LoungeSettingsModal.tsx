@@ -37,8 +37,8 @@ export const LoungeSettingsModal: React.FC<LoungeSettingsModalProps> = ({ onClos
               <Sliders className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-base font-bold text-white">Billing & Session Rules</h2>
-              <p className="text-xs text-[#8C8C8C] mt-0.5">Grace period & minimum fee</p>
+              <h2 className="text-base font-bold text-white">قواعد الحساب والجلسات</h2>
+              <p className="text-xs text-[#8C8C8C] mt-0.5">فترة السماح وأقل حساب</p>
             </div>
           </div>
           <button
@@ -69,7 +69,7 @@ export const LoungeSettingsModal: React.FC<LoungeSettingsModalProps> = ({ onClos
                   onChange={(e) => setGracePeriod(Number(e.target.value))}
                   className="w-16 p-1.5 rounded-lg bg-[#141414] border border-[#333333] text-white font-mono font-bold text-center text-sm focus:outline-none focus:border-white"
                 />
-                <span className="text-xs text-[#8C8C8C]">min</span>
+                <span className="text-xs text-[#8C8C8C]">دقيقة</span>
               </div>
             </div>
             <p className="text-[11px] text-[#8C8C8C] leading-relaxed">

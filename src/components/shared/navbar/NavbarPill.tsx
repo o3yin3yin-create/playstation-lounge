@@ -13,7 +13,7 @@ import type { NavItem } from './navItems';
  */
 export const NavbarPill: React.FC<{ items: NavItem[] }> = ({ items }) => (
   <nav
-    aria-label="Bottom Navigation"
+    aria-label="شريط التنقل"
     className="fixed left-1/2 z-30 flex -translate-x-1/2 items-center gap-1 rounded-full border border-[#333333] bg-[#141414]/95 px-2 py-2 shadow-2xl shadow-black/70 backdrop-blur-xl"
     style={{ bottom: 'calc(0.75rem + env(safe-area-inset-bottom))', maxWidth: 'calc(100% - 1.25rem)' }}
   >

@@ -108,7 +108,7 @@ export const ITControlModal: React.FC<ITControlModalProps> = ({ onClose }) => {
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-base font-bold text-white">IT Master Control Panel</h2>
+                <h2 className="text-base font-bold text-white">لوحة تحكم IT</h2>
                 <span
                   className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full text-black badge-it"
                   style={{ backgroundColor: 'var(--clash-primary)' }}
@@ -116,7 +116,7 @@ export const ITControlModal: React.FC<ITControlModalProps> = ({ onClose }) => {
                   Super Admin
                 </span>
               </div>
-              <p className="text-xs text-[#8C8C8C] mt-0.5">Security, credentials &amp; permissions management</p>
+              <p className="text-xs text-[#8C8C8C] mt-0.5">إدارة الأمان وكلمات السر والصلاحيات</p>
             </div>
           </div>
           <button
@@ -171,7 +171,7 @@ export const ITControlModal: React.FC<ITControlModalProps> = ({ onClose }) => {
           <div className="p-6 space-y-5">
             {/* Current Admin Password Banner */}
             <div className="p-3.5 rounded-2xl bg-[#1A1A1A] border border-[#333333]/60">
-              <span className="text-[11px] text-[#8C8C8C] block">Current Admin Passcode:</span>
+              <span className="text-[11px] text-[#8C8C8C] block">كلمة سر الأدمن الحالية:</span>
               <span className="text-xs font-semibold text-white">
                 Stored as a salted hash on the server and never sent to any screen.
               </span>
@@ -201,7 +201,7 @@ export const ITControlModal: React.FC<ITControlModalProps> = ({ onClose }) => {
               )}
 
               <div className="space-y-1">
-                <label className="text-xs font-semibold text-[#DEDEDE]">New Admin Password:</label>
+                <label className="text-xs font-semibold text-[#DEDEDE]">كلمة سر الأدمن الجديدة:</label>
                 <input
                   type="text"
                   required
@@ -213,7 +213,7 @@ export const ITControlModal: React.FC<ITControlModalProps> = ({ onClose }) => {
               </div>
 
               <div className="space-y-1">
-                <label className="text-xs font-semibold text-[#DEDEDE]">Confirm New Admin Password:</label>
+                <label className="text-xs font-semibold text-[#DEDEDE]">أكد كلمة سر الأدمن:</label>
                 <input
                   type="text"
                   required
@@ -239,7 +239,7 @@ export const ITControlModal: React.FC<ITControlModalProps> = ({ onClose }) => {
           <div className="p-6 space-y-5">
             {/* Current IT Password Banner */}
             <div className="p-3.5 rounded-2xl bg-[#1A1A1A] border border-[#333333]/60">
-              <span className="text-[11px] text-[#8C8C8C] block">Current IT Master Passcode:</span>
+              <span className="text-[11px] text-[#8C8C8C] block">كلمة سر IT الحالية:</span>
               <span className="text-xs font-semibold text-white">
                 Stored as a salted hash on the server and never sent to any screen.
               </span>
@@ -269,7 +269,7 @@ export const ITControlModal: React.FC<ITControlModalProps> = ({ onClose }) => {
               )}
 
               <div className="space-y-1">
-                <label className="text-xs font-semibold text-[#DEDEDE]">New IT Master Password:</label>
+                <label className="text-xs font-semibold text-[#DEDEDE]">كلمة سر IT الجديدة:</label>
                 <input
                   type="text"
                   required
@@ -281,7 +281,7 @@ export const ITControlModal: React.FC<ITControlModalProps> = ({ onClose }) => {
               </div>
 
               <div className="space-y-1">
-                <label className="text-xs font-semibold text-[#DEDEDE]">Confirm New IT Password:</label>
+                <label className="text-xs font-semibold text-[#DEDEDE]">أكد كلمة سر IT:</label>
                 <input
                   type="text"
                   required
@@ -307,12 +307,12 @@ export const ITControlModal: React.FC<ITControlModalProps> = ({ onClose }) => {
           <div className="p-6 space-y-4">
             <div className="space-y-2">
               <div className="p-3.5 rounded-2xl bg-[#1A1A1A] border border-[#333333]/60 flex items-center justify-between text-xs">
-                <span className="text-[#8C8C8C]">Current Active Role:</span>
-                <span className="font-bold text-white">IT Master (Super Admin)</span>
+                <span className="text-[#8C8C8C]">الدور الحالي:</span>
+                <span className="font-bold text-white">IT (سوبر أدمن)</span>
               </div>
 
               <div className="p-3.5 rounded-2xl bg-[#1A1A1A] border border-[#333333]/60 flex items-center justify-between text-xs">
-                <span className="text-[#8C8C8C]">Central Database:</span>
+                <span className="text-[#8C8C8C]">قاعدة البيانات المركزية:</span>
                 <span className="font-bold text-white flex items-center gap-1.5">
                   <span className="w-2 h-2 rounded-full bg-emerald-400 inline-block animate-pulse" />
                   Synced (data/lounge-db.json)
@@ -320,8 +320,8 @@ export const ITControlModal: React.FC<ITControlModalProps> = ({ onClose }) => {
               </div>
 
               <div className="p-3.5 rounded-2xl bg-[#1A1A1A] border border-[#333333]/60 flex items-center justify-between text-xs">
-                <span className="text-[#8C8C8C]">Real-Time Sync:</span>
-                <span className="font-bold text-white">SSE + BroadcastChannel Active</span>
+                <span className="text-[#8C8C8C]">المزامنة اللحظية:</span>
+                <span className="font-bold text-white">شغالة SSE + BroadcastChannel</span>
               </div>
             </div>
 

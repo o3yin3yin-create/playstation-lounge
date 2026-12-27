@@ -50,8 +50,8 @@ export const ExportReportsModal: React.FC<ExportReportsModalProps> = ({ onClose,
               <FileSpreadsheet className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-base font-bold text-white">Export Financial Reports</h2>
-              <p className="text-xs text-[#8C8C8C] mt-0.5">Download Excel & CSV tables</p>
+              <h2 className="text-base font-bold text-white">تصدير التقارير المالية</h2>
+              <p className="text-xs text-[#8C8C8C] mt-0.5">نزّل جداول Excel و CSV</p>
             </div>
           </div>
           <button

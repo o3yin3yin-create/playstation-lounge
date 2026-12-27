@@ -62,7 +62,7 @@ export const AddDeviceModal: React.FC<AddDeviceModalProps> = ({ onClose }) => {
         <div className="flex items-center justify-between px-6 py-4 border-b border-[#333333]/70 bg-[#1A1A1A]/60">
           <div>
             <h2 className="text-base font-bold text-white">إضافة جهاز جديد</h2>
-            <p className="text-xs text-[#8C8C8C] mt-0.5">Register a console in Clash</p>
+            <p className="text-xs text-[#8C8C8C] mt-0.5">سجّل جهاز في Clash</p>
           </div>
           <button
             onClick={onClose}
@@ -77,7 +77,7 @@ export const AddDeviceModal: React.FC<AddDeviceModalProps> = ({ onClose }) => {
           
           {/* Device Name */}
           <div>
-            <label className="block text-xs font-semibold text-[#DEDEDE] mb-1">Device Name:</label>
+            <label className="block text-xs font-semibold text-[#DEDEDE] mb-1">اسم الجهاز:</label>
             <input
               type="text"
               required
@@ -91,7 +91,7 @@ export const AddDeviceModal: React.FC<AddDeviceModalProps> = ({ onClose }) => {
           {/* Type & VIP Console / Controllers */}
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-[#DEDEDE] mb-1">Console Type:</label>
+              <label className="block text-xs font-semibold text-[#DEDEDE] mb-1">نوع الجهاز:</label>
               <select
                 value={type}
                 onChange={(e) => {
@@ -118,7 +118,7 @@ export const AddDeviceModal: React.FC<AddDeviceModalProps> = ({ onClose }) => {
 
             {type === 'VIP_ROOM' ? (
               <div>
-                <label className="block text-xs font-semibold text-[#DEDEDE] mb-1">Console in VIP:</label>
+                <label className="block text-xs font-semibold text-[#DEDEDE] mb-1">الجهاز في VIP:</label>
                 <select
                   value={vipConsoleType}
                   onChange={(e) => setVipConsoleType(e.target.value as 'PS5' | 'PS4')}
@@ -130,7 +130,7 @@ export const AddDeviceModal: React.FC<AddDeviceModalProps> = ({ onClose }) => {
               </div>
             ) : (
               <div>
-                <label className="block text-xs font-semibold text-[#DEDEDE] mb-1">Controllers:</label>
+                <label className="block text-xs font-semibold text-[#DEDEDE] mb-1">عدد الديرات:</label>
                 <input
                   type="number"
                   min="1"
@@ -147,7 +147,7 @@ export const AddDeviceModal: React.FC<AddDeviceModalProps> = ({ onClose }) => {
           {/* Rates (Single & Multi) */}
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-[#DEDEDE] mb-1">Single Rate (EGP/h):</label>
+              <label className="block text-xs font-semibold text-[#DEDEDE] mb-1">سعر الفردي (ج.م/س):</label>
               <input
                 type="number"
                 min="1"
@@ -158,7 +158,7 @@ export const AddDeviceModal: React.FC<AddDeviceModalProps> = ({ onClose }) => {
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-[#DEDEDE] mb-1">Multi Rate (EGP/h):</label>
+              <label className="block text-xs font-semibold text-[#DEDEDE] mb-1">سعر المالتي (ج.م/س):</label>
               <input
                 type="number"
                 min="1"
@@ -172,7 +172,7 @@ export const AddDeviceModal: React.FC<AddDeviceModalProps> = ({ onClose }) => {
 
           {/* Notes */}
           <div>
-            <label className="block text-xs font-semibold text-[#DEDEDE] mb-1">Screen / Room Specs:</label>
+            <label className="block text-xs font-semibold text-[#DEDEDE] mb-1">مواصفات الشاشة / الغرفة:</label>
             <input
               type="text"
               placeholder="e.g. 55 inch 4K HDR TV"

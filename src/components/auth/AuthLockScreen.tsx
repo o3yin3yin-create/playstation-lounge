@@ -51,7 +51,7 @@ export const AuthLockScreen: React.FC = () => {
             <Lock className="w-7 h-7 text-white" />
           </div>
           <h1 className="text-3xl font-black tracking-tight text-white flex items-center justify-center">
-            Clash<span className="text-white">.</span>
+            <span dir="ltr" className="inline-block">Clash<span className="text-white">.</span></span>
           </h1>
           <p className="text-xs text-[#8C8C8C] uppercase tracking-wider font-bold">
             Staff &amp; Operations Access

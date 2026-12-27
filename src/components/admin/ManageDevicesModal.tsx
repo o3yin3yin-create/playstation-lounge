@@ -60,8 +60,8 @@ export const ManageDevicesModal: React.FC<ManageDevicesModalProps> = ({ onClose,
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-[#333333]/70 bg-[#1A1A1A]/60">
           <div>
-            <h2 className="text-base font-bold text-white">Manage Devices</h2>
-            <p className="text-xs text-[#8C8C8C] mt-0.5">Add, edit, or remove consoles</p>
+            <h2 className="text-base font-bold text-white">إدارة الأجهزة</h2>
+            <p className="text-xs text-[#8C8C8C] mt-0.5">ضيف أو عدّل أو امسح جهاز</p>
           </div>
           <button
             onClick={onClose}
@@ -89,7 +89,7 @@ export const ManageDevicesModal: React.FC<ManageDevicesModalProps> = ({ onClose,
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#DEDEDE] mb-1">Device Name:</label>
+                <label className="block text-xs font-semibold text-[#DEDEDE] mb-1">اسم الجهاز:</label>
                 <input
                   type="text"
                   required
@@ -101,7 +101,7 @@ export const ManageDevicesModal: React.FC<ManageDevicesModalProps> = ({ onClose,
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-[#DEDEDE] mb-1">Type:</label>
+                  <label className="block text-xs font-semibold text-[#DEDEDE] mb-1">النوع:</label>
                   <select
                     value={editType}
                     onChange={(e) => setEditType(e.target.value as ConsoleType)}
@@ -115,7 +115,7 @@ export const ManageDevicesModal: React.FC<ManageDevicesModalProps> = ({ onClose,
 
                 {editType === 'VIP_ROOM' ? (
                   <div>
-                    <label className="block text-xs font-semibold text-[#DEDEDE] mb-1">Console in VIP:</label>
+                    <label className="block text-xs font-semibold text-[#DEDEDE] mb-1">الجهاز في VIP:</label>
                     <select
                       value={editVipConsoleType}
                       onChange={(e) => setEditVipConsoleType(e.target.value as 'PS5' | 'PS4')}
@@ -127,7 +127,7 @@ export const ManageDevicesModal: React.FC<ManageDevicesModalProps> = ({ onClose,
                   </div>
                 ) : (
                   <div>
-                    <label className="block text-xs font-semibold text-[#DEDEDE] mb-1">Notes / TV:</label>
+                    <label className="block text-xs font-semibold text-[#DEDEDE] mb-1">ملاحظات / الشاشة:</label>
                     <input
                       type="text"
                       placeholder="e.g. 55 inch TV"
@@ -142,7 +142,7 @@ export const ManageDevicesModal: React.FC<ManageDevicesModalProps> = ({ onClose,
               {/* Rates */}
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-[#DEDEDE] mb-1">Single Rate (EGP/h):</label>
+                  <label className="block text-xs font-semibold text-[#DEDEDE] mb-1">سعر الفردي (ج.م/س):</label>
                   <input
                     type="number"
                     min="1"
@@ -152,7 +152,7 @@ export const ManageDevicesModal: React.FC<ManageDevicesModalProps> = ({ onClose,
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#DEDEDE] mb-1">Multi Rate (EGP/h):</label>
+                  <label className="block text-xs font-semibold text-[#DEDEDE] mb-1">سعر المالتي (ج.م/س):</label>
                   <input
                     type="number"
                     min="1"
@@ -164,7 +164,7 @@ export const ManageDevicesModal: React.FC<ManageDevicesModalProps> = ({ onClose,
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#DEDEDE] mb-1">Screen / Specs:</label>
+                <label className="block text-xs font-semibold text-[#DEDEDE] mb-1">الشاشة / المواصفات:</label>
                 <input
                   type="text"
                   value={editNotes}
@@ -272,7 +272,7 @@ export const ManageDevicesModal: React.FC<ManageDevicesModalProps> = ({ onClose,
                               type="button"
                               onClick={() => startEdit(device)}
                               className="p-2 rounded-xl text-[#DEDEDE] hover:text-white hover:bg-[#2E2E2E] transition-colors"
-                              title="Edit Console"
+                              title="تعديل الجهاز"
                             >
                               <Pencil className="w-3.5 h-3.5 text-white" />
                             </button>
@@ -280,7 +280,7 @@ export const ManageDevicesModal: React.FC<ManageDevicesModalProps> = ({ onClose,
                               type="button"
                               onClick={() => setDeleteConfirmId(device.id)}
                               className="p-2 rounded-xl text-[#8C8C8C] hover:text-[#F87171] hover:bg-rose-950/40 transition-colors"
-                              title="Delete Console"
+                              title="حذف الجهاز"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>

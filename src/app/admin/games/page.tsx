@@ -43,9 +43,9 @@ export default function AdminGamesPage() {
         <div>
           <div className="flex items-baseline gap-2">
             <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white flex items-baseline">
-              Clash<span className="text-white">.</span>
+              <span dir="ltr" className="inline-block">Clash<span className="text-white">.</span></span>
             </h1>
-            <span className="text-xs font-bold text-[#8C8C8C] uppercase tracking-wider">Games Library</span>
+            <span className="text-xs font-bold text-[#8C8C8C] uppercase tracking-wider">مكتبة الألعاب</span>
           </div>
           <p className="text-xs text-[#8C8C8C] mt-1">
             Manage game library and console installations
@@ -105,7 +105,7 @@ export default function AdminGamesPage() {
                           deleteGame(game.id);
                         }
                       }}
-                      title="Delete Game"
+                      title="حذف اللعبة"
                       className="text-[#8C8C8C] hover:text-rose-500 p-1 transition-colors"
                     >
                       <Trash2 className="w-4 h-4" />
@@ -118,7 +118,7 @@ export default function AdminGamesPage() {
                 <div className="text-[#8C8C8C] font-semibold">Installed on ({devicesWithGame.length}):</div>
                 <div className="flex flex-wrap gap-1.5">
                   {devicesWithGame.length === 0 ? (
-                    <span className="text-[#8C8C8C]/60 text-[11px]">Not installed yet</span>
+                    <span className="text-[#8C8C8C]/60 text-[11px]">مش متسطّبة</span>
                   ) : (
                     devicesWithGame.map((d) => (
                       <span
@@ -152,7 +152,7 @@ export default function AdminGamesPage() {
 
             <form onSubmit={handleAddGameSubmit} className="space-y-3">
               <div>
-                <label className="block text-xs font-semibold text-[#DEDEDE] mb-1">Game Title:</label>
+                <label className="block text-xs font-semibold text-[#DEDEDE] mb-1">اسم اللعبة:</label>
                 <input
                   type="text"
                   required
@@ -165,7 +165,7 @@ export default function AdminGamesPage() {
 
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="block text-xs font-semibold text-[#DEDEDE] mb-1">Compatibility:</label>
+                  <label className="block text-xs font-semibold text-[#DEDEDE] mb-1">التوافق:</label>
                   <select
                     value={psVersion}
                     onChange={(e) => setPsVersion(e.target.value as Game['psVersion'])}
@@ -178,7 +178,7 @@ export default function AdminGamesPage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[#DEDEDE] mb-1">Players Count:</label>
+                  <label className="block text-xs font-semibold text-[#DEDEDE] mb-1">عدد اللاعبين:</label>
                   <input
                     type="text"
                     required

@@ -44,7 +44,7 @@ export const MaintenanceView: React.FC = () => {
         <div>
           <div className="flex items-baseline gap-2">
             <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white flex items-baseline">
-              Clash<span className="text-white">.</span>
+              <span dir="ltr" className="inline-block">Clash<span className="text-white">.</span></span>
             </h1>
             <span className="text-xs font-bold text-[#8C8C8C] uppercase tracking-wider">صيانة</span>
           </div>
@@ -65,27 +65,27 @@ export const MaintenanceView: React.FC = () => {
       {/* KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="p-5 rounded-3xl bg-[#141414] border border-[#333333] shadow-xl">
-          <div className="text-xs font-bold text-[#A3A3A3] mb-1">In Maintenance</div>
+          <div className="text-xs font-bold text-[#A3A3A3] mb-1">في الصيانة</div>
           <div className="text-2xl font-black text-white">{pendingList.length} items</div>
-          <p className="text-[11px] text-[#8C8C8C] mt-1">Under inspection or repair</p>
+          <p className="text-[11px] text-[#8C8C8C] mt-1">تحت الفحص أو الإصلاح</p>
         </div>
 
         <div className="p-5 rounded-3xl bg-[#141414] border border-[#333333] shadow-xl">
-          <div className="text-xs font-bold text-white mb-1">Repaired</div>
+          <div className="text-xs font-bold text-white mb-1">اتصلحت</div>
           <div className="text-2xl font-black text-white">{repairedList.length} items</div>
-          <p className="text-[11px] text-[#8C8C8C] mt-1">Ready for use</p>
+          <p className="text-[11px] text-[#8C8C8C] mt-1">جاهز للاستخدام</p>
         </div>
 
         <div className="p-5 rounded-3xl bg-[#141414] border border-[#333333] shadow-xl">
-          <div className="text-xs font-bold text-white mb-1">Total Maintenance Cost</div>
+          <div className="text-xs font-bold text-white mb-1">إجمالي تكلفة الصيانة</div>
           <div className="text-2xl font-black text-white">{formatCurrency(totalCost)}</div>
-          <p className="text-[11px] text-[#8C8C8C] mt-1">Spare parts &amp; labor</p>
+          <p className="text-[11px] text-[#8C8C8C] mt-1">قطع غيار ومصنعية</p>
         </div>
       </div>
 
       {/* Pending Maintenance List */}
       <div className="space-y-4">
-        <h3 className="text-sm font-bold text-white">Active Maintenance Issues:</h3>
+        <h3 className="text-sm font-bold text-white">أعطال شغالة:</h3>
 
         {pendingList.length === 0 ? (
           <div className="p-8 rounded-3xl bg-[#141414] border border-dashed border-[#333333] text-center text-xs text-[#8C8C8C]">
@@ -146,7 +146,7 @@ export const MaintenanceView: React.FC = () => {
 
             <form onSubmit={handleSubmit} className="space-y-3">
               <div>
-                <label className="block text-xs font-semibold text-[#DEDEDE] mb-1">Device / Console:</label>
+                <label className="block text-xs font-semibold text-[#DEDEDE] mb-1">الجهاز:</label>
                 <select
                   value={deviceId}
                   onChange={(e) => setDeviceId(e.target.value)}
@@ -162,7 +162,7 @@ export const MaintenanceView: React.FC = () => {
 
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="block text-xs font-semibold text-[#DEDEDE] mb-1">Component:</label>
+                  <label className="block text-xs font-semibold text-[#DEDEDE] mb-1">القطعة:</label>
                   <select
                     value={itemType}
                     onChange={(e) => setItemType(e.target.value as MaintenanceItem['itemType'])}
@@ -176,7 +176,7 @@ export const MaintenanceView: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[#DEDEDE] mb-1">Cost (EGP):</label>
+                  <label className="block text-xs font-semibold text-[#DEDEDE] mb-1">التكلفة (ج.م):</label>
                   <input
                     type="number"
                     min="0"
@@ -188,7 +188,7 @@ export const MaintenanceView: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#DEDEDE] mb-1">Issue Description:</label>
+                <label className="block text-xs font-semibold text-[#DEDEDE] mb-1">وصف العطل:</label>
                 <textarea
                   required
                   rows={3}

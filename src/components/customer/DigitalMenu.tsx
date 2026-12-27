@@ -9,9 +9,9 @@ export const DigitalMenu: React.FC = () => {
   const [activeCategory, setActiveCategory] = useState<string>('all');
 
   const categories = [
-    { id: 'all', label: 'All' },
-    { id: 'hot', label: 'Hot' },
-    { id: 'cold', label: 'Cold' },
+    { id: 'all', label: 'الكل' },
+    { id: 'hot', label: 'سخن' },
+    { id: 'cold', label: 'بارد' },
     { id: 'fresh', label: 'عصاير' },
     { id: 'energy', label: 'طاقة' },
     { id: 'snack', label: 'سناكس' },
@@ -29,7 +29,7 @@ export const DigitalMenu: React.FC = () => {
         <div>
           <div className="flex items-baseline gap-2">
             <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white flex items-baseline">
-              Clash<span className="text-white">.</span>
+              <span dir="ltr" className="inline-block">Clash<span className="text-white">.</span></span>
             </h1>
             <span className="text-xs font-bold text-[#8C8C8C] uppercase tracking-wider">منيو الكافيه</span>
           </div>
@@ -69,7 +69,7 @@ export const DigitalMenu: React.FC = () => {
                 {item.category === 'hot'
                   ? 'Hot'
                   : item.category === 'cold'
-                  ? 'Cold'
+                  ? 'بارد'
                   : item.category === 'fresh'
                   ? 'عصير'
                   : item.category === 'energy'

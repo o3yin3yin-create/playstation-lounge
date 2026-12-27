@@ -54,7 +54,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ session, onClose }
               {isCompleted ? 'الجلسة خلصت' : 'حساب الجلسة'}
             </h2>
             <p className="text-xs text-[#8C8C8C] mt-0.5">
-              {session.deviceName} • {session.customerName || 'Customer'}
+              {session.deviceName} • {session.customerName || 'عميل'}
             </p>
           </div>
           <button
@@ -83,15 +83,15 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ session, onClose }
 
             <div className="space-y-1.5 border-b border-dashed border-zinc-300 pb-3 text-xs">
               <div className="flex justify-between">
-                <span className="text-zinc-600">Console:</span>
+                <span className="text-zinc-600">الجهاز:</span>
                 <span className="font-bold text-black">{session.deviceName}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-zinc-600">Mode:</span>
+                <span className="text-zinc-600">النوع:</span>
                 <span className="font-medium">{session.mode === 'multi' ? 'مالتي' : 'فردي'}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-zinc-600">Duration:</span>
+                <span className="text-zinc-600">المدة:</span>
                 <span className="font-bold">{formatMinutes(stats.exactMinutes)}</span>
               </div>
               <div className="flex justify-between pt-1 font-bold text-black items-center">
@@ -114,7 +114,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ session, onClose }
 
             {session.orders.length > 0 && (
               <div className="border-b border-dashed border-zinc-300 pb-3 space-y-1 text-xs">
-                <div className="font-semibold text-zinc-700 mb-1">Cafe Orders:</div>
+                <div className="font-semibold text-zinc-700 mb-1">طلبات الكافيه:</div>
                 {session.orders.map((ord, idx) => (
                   <div key={idx} className="flex justify-between">
                     <span className="text-zinc-800">
@@ -148,7 +148,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ session, onClose }
             </div>
 
             <div className="text-center text-[10px] text-zinc-500 pt-2 border-t border-dashed border-zinc-300">
-              Thank you for playing at Clash!
+              شكرًا إنك لعبت في Clash!
             </div>
           </div>
 
@@ -158,7 +158,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ session, onClose }
               {/* Discount Input */}
               <div className="flex items-center justify-between p-3.5 rounded-2xl bg-[#1A1A1A] border border-[#333333]">
                 <div>
-                  <span className="text-xs font-medium text-[#DEDEDE] block">Discount (EGP):</span>
+                  <span className="text-xs font-medium text-[#DEDEDE] block">الخصم (ج.م):</span>
                   <span className="text-[10px] text-[#8C8C8C]">Max: {formatCurrency(stats.timeCost + stats.ordersCost)}</span>
                 </div>
                 <div className="flex items-center gap-2">

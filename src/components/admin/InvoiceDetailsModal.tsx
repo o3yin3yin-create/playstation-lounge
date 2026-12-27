@@ -86,33 +86,33 @@ export const InvoiceDetailsModal: React.FC<InvoiceDetailsModalProps> = ({ sessio
             {/* Customer & Console Info */}
             <div className="space-y-1.5 border-b border-dashed border-zinc-300 pb-3 text-xs">
               <div className="flex justify-between">
-                <span className="text-zinc-600">Console / Device:</span>
+                <span className="text-zinc-600">الجهاز:</span>
                 <span className="font-bold text-black">{session.deviceName}</span>
               </div>
               {session.customerName && (
                 <div className="flex justify-between">
-                  <span className="text-zinc-600">Customer:</span>
+                  <span className="text-zinc-600">العميل:</span>
                   <span className="font-medium text-black">{session.customerName}</span>
                 </div>
               )}
               {session.customerPhone && (
                 <div className="flex justify-between">
-                  <span className="text-zinc-600">Phone:</span>
+                  <span className="text-zinc-600">التليفون:</span>
                   <span className="font-mono text-zinc-700">{session.customerPhone}</span>
                 </div>
               )}
               {session.totalTimeMinutes !== undefined && session.totalTimeMinutes > 0 && (
                 <>
                   <div className="flex justify-between">
-                    <span className="text-zinc-600">Play Mode:</span>
+                    <span className="text-zinc-600">نوع اللعب:</span>
                     <span className="font-medium">{session.mode === 'multi' ? 'مالتي' : 'لاعب واحد'}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-zinc-600">Duration Played:</span>
+                    <span className="text-zinc-600">مدة اللعب:</span>
                     <span className="font-bold">{formatMinutes(session.totalTimeMinutes)}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-zinc-600">Hourly Rate:</span>
+                    <span className="text-zinc-600">سعر الساعة:</span>
                     <span className="text-zinc-700">{session.hourlyRate} EGP/h</span>
                   </div>
                   <div className="flex justify-between pt-1 font-bold text-black">
@@ -126,7 +126,7 @@ export const InvoiceDetailsModal: React.FC<InvoiceDetailsModalProps> = ({ sessio
             {/* Cafe Items Breakdown */}
             {session.orders && session.orders.length > 0 && (
               <div className="border-b border-dashed border-zinc-300 pb-3 space-y-1.5 text-xs">
-                <div className="font-bold text-zinc-800 mb-1">Cafe Orders:</div>
+                <div className="font-bold text-zinc-800 mb-1">طلبات الكافيه:</div>
                 {session.orders.map((ord, idx) => (
                   <div key={idx} className="flex justify-between items-center text-zinc-800">
                     <div>
@@ -169,7 +169,7 @@ export const InvoiceDetailsModal: React.FC<InvoiceDetailsModalProps> = ({ sessio
 
             {/* Receipt Footer */}
             <div className="text-center text-[10px] text-zinc-500 pt-2 border-t border-dashed border-zinc-300">
-              Thank you for visiting Clash!
+              شكرًا لزيارتك Clash!
             </div>
           </div>
 

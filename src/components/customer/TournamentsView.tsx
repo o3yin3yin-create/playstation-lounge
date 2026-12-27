@@ -69,12 +69,12 @@ export const TournamentsView: React.FC = () => {
 
               <div className="grid grid-cols-2 gap-2 text-xs pt-1">
                 <div className="p-3 rounded-2xl bg-[#1A1A1A] border border-[#333333]/60">
-                  <span className="text-[#8C8C8C] block text-[10px] mb-0.5">Date &amp; Time:</span>
+                  <span className="text-[#8C8C8C] block text-[10px] mb-0.5">التاريخ والوقت:</span>
                   <span className="font-bold text-white">{t.date}</span>
                 </div>
 
                 <div className="p-3 rounded-2xl bg-[#1A1A1A] border border-[#333333]/60">
-                  <span className="text-[#8C8C8C] block text-[10px] mb-0.5">Entry Fee:</span>
+                  <span className="text-[#8C8C8C] block text-[10px] mb-0.5">الاشتراك:</span>
                   <span className="font-bold text-white">{formatCurrency(t.entryFee)}</span>
                 </div>
               </div>
@@ -141,7 +141,7 @@ export const TournamentsView: React.FC = () => {
 
             <form onSubmit={handleRegister} className="space-y-3">
               <div>
-                <label className="block text-xs text-[#DEDEDE] font-semibold mb-1">Full Name:</label>
+                <label className="block text-xs text-[#DEDEDE] font-semibold mb-1">الاسم بالكامل:</label>
                 <input
                   type="text"
                   required
@@ -153,7 +153,7 @@ export const TournamentsView: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-xs text-[#DEDEDE] font-semibold mb-1">WhatsApp Mobile Number:</label>
+                <label className="block text-xs text-[#DEDEDE] font-semibold mb-1">رقم الواتساب:</label>
                 <input
                   type="tel"
                   required

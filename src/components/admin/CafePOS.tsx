@@ -28,9 +28,9 @@ export const CafePOS: React.FC = () => {
   const [newItemPrice, setNewItemPrice] = useState<number>(0);
 
   const categories = [
-    { id: 'all', label: 'All' },
-    { id: 'hot', label: 'Hot' },
-    { id: 'cold', label: 'Cold' },
+    { id: 'all', label: 'الكل' },
+    { id: 'hot', label: 'سخن' },
+    { id: 'cold', label: 'بارد' },
     { id: 'fresh', label: 'عصاير' },
     { id: 'energy', label: 'طاقة' },
     { id: 'snack', label: 'سناكس' },
@@ -67,7 +67,7 @@ export const CafePOS: React.FC = () => {
 
   const handleCheckoutTakeaway = () => {
     if (cart.length === 0) return;
-    quickCafeSale(cart, customerName || 'Takeaway Customer', paymentMethod);
+    quickCafeSale(cart, customerName || 'عميل تيك أوي', paymentMethod);
     setCart([]);
     setCustomerName('');
     setPaymentMethod('cash');
@@ -96,12 +96,12 @@ export const CafePOS: React.FC = () => {
         <div>
           <div className="flex items-baseline gap-2">
             <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white flex items-baseline">
-              Clash<span className="text-white">.</span>
+              <span dir="ltr" className="inline-block">Clash<span className="text-white">.</span></span>
             </h1>
             <span className="text-xs font-bold text-[#8C8C8C] uppercase tracking-wider">الكافيه والكاشير</span>
           </div>
           <p className="text-xs text-[#8C8C8C] mt-1">
-            Fast takeaway sales and cafe menu management
+            بيع سريع وإدارة منيو الكافيه
           </p>
         </div>
 
@@ -153,7 +153,7 @@ export const CafePOS: React.FC = () => {
           {filteredItems.length === 0 ? (
             <div className="text-center py-16 bg-[#141414] rounded-3xl border border-[#333333]/60 p-8 space-y-3">
               <Coffee className="w-10 h-10 text-[#8C8C8C] mx-auto opacity-50" />
-              <div className="text-white font-bold text-sm">No menu items found</div>
+              <div className="text-white font-bold text-sm">مفيش أصناف</div>
               <p className="text-xs text-[#8C8C8C]">
                 Click &quot;Add Menu Item&quot; to add tea, coffee, cold drinks, or snacks.
               </p>
@@ -237,17 +237,17 @@ export const CafePOS: React.FC = () => {
         {/* Takeaway Cart Panel */}
         <div className="bg-[#141414] p-6 rounded-3xl border border-[#333333] shadow-2xl h-fit space-y-4">
           <div className="flex items-center justify-between pb-3 border-b border-[#333333]/60">
-            <h2 className="font-bold text-base text-white">Takeaway Order</h2>
+            <h2 className="font-bold text-base text-white">طلب تيك أوي</h2>
             <span className="text-xs text-black font-bold bg-white/5 px-2.5 py-0.5 rounded-full border border-white/20">
               {cart.length} items
             </span>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-[#DEDEDE] mb-1.5">Customer Name (Optional):</label>
+            <label className="block text-xs font-semibold text-[#DEDEDE] mb-1.5">اسم العميل (اختياري):</label>
             <input
               type="text"
-              placeholder="Takeaway Customer"
+              placeholder="اسم العميل"
               value={customerName}
               onChange={(e) => setCustomerName(e.target.value)}
               className="w-full p-2.5 rounded-xl bg-[#1A1A1A] border border-[#333333] text-white text-xs placeholder-[#8C8C8C] focus:outline-none focus:border-white"
@@ -353,7 +353,7 @@ export const CafePOS: React.FC = () => {
 
             <form onSubmit={handleAddNewItemSubmit} className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-[#DEDEDE] mb-1.5">Item Name (اسم الصنف):</label>
+                <label className="block text-xs font-semibold text-[#DEDEDE] mb-1.5">اسم الصنف:</label>
                 <input
                   type="text"
                   required
@@ -365,7 +365,7 @@ export const CafePOS: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#DEDEDE] mb-1.5">Category (القسم / الفئة):</label>
+                <label className="block text-xs font-semibold text-[#DEDEDE] mb-1.5">القسم:</label>
                 <select
                   value={newItemCategory}
                   onChange={(e) => setNewItemCategory(e.target.value as MenuItem['category'])}
@@ -380,7 +380,7 @@ export const CafePOS: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#DEDEDE] mb-1.5">Selling Price in EGP (سعر البيع للزبون):</label>
+                <label className="block text-xs font-semibold text-[#DEDEDE] mb-1.5">سعر البيع (ج.م):</label>
                 <input
                   type="number"
                   min="1"

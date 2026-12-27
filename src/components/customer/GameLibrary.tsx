@@ -19,9 +19,9 @@ export const GameLibrary: React.FC = () => {
         <div>
           <div className="flex items-baseline gap-2">
             <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white flex items-baseline">
-              Clash<span className="text-white">.</span>
+              <span dir="ltr" className="inline-block">Clash<span className="text-white">.</span></span>
             </h1>
-            <span className="text-xs font-bold text-[#8C8C8C] uppercase tracking-wider">Games Library</span>
+            <span className="text-xs font-bold text-[#8C8C8C] uppercase tracking-wider">مكتبة الألعاب</span>
           </div>
           <p className="text-xs text-[#8C8C8C] mt-1">
             Search games and see which consoles have them installed
@@ -75,7 +75,7 @@ export const GameLibrary: React.FC = () => {
                 <div className="text-[#8C8C8C] font-semibold">Available on ({devicesWithGame.length}):</div>
                 <div className="flex flex-wrap gap-1.5">
                   {devicesWithGame.length === 0 ? (
-                    <span className="text-[#8C8C8C]/60 text-[11px]">Not currently installed</span>
+                    <span className="text-[#8C8C8C]/60 text-[11px]">مش متسطّبة حالياً</span>
                   ) : (
                     devicesWithGame.map((d) => (
                       <span

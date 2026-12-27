@@ -59,12 +59,12 @@ export const CustomersView: React.FC = () => {
         <div>
           <div className="flex items-baseline gap-2">
             <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white flex items-baseline">
-              Clash<span className="text-white">.</span>
+              <span dir="ltr" className="inline-block">Clash<span className="text-white">.</span></span>
             </h1>
             <span className="text-xs font-bold text-[#8C8C8C] uppercase tracking-wider">العملاء</span>
           </div>
           <p className="text-xs text-[#8C8C8C] mt-1">
-            Loyalty points are earned when a session is closed: 10 points per hour played
+            نقاط الولاء بتتضاف لما الجلسة تتقفل: 10 نقاط لكل ساعة لعب
           </p>
         </div>
 
@@ -101,11 +101,11 @@ export const CustomersView: React.FC = () => {
                 <div>
                   <h3 className="font-bold text-sm text-white">{c.name}</h3>
                   <p className="text-[11px] text-[#8C8C8C] mt-0.5">
-                    {c.phone} · last visit {fmtStamp(c.lastVisit)}
+                    {c.phone} · آخر زيارة {fmtStamp(c.lastVisit)}
                   </p>
                 </div>
                 <span className="text-xs font-black text-black bg-white/5 border border-white/25 px-2.5 py-1 rounded-full">
-                  {c.points} pts
+                  {c.points} نقطة
                 </span>
               </div>
 
@@ -158,14 +158,14 @@ export const CustomersView: React.FC = () => {
                   className="px-3 py-1.5 rounded-xl bg-[#1A1A1A] border border-[#333333] text-white hover:bg-emerald-600 hover:text-white text-[11px] font-bold flex items-center gap-1 transition-colors"
                   title="إضافة نقاط"
                 >
-                  <Plus className="w-3 h-3" /> Add
+                  <Plus className="w-3 h-3" /> إضافة
                 </button>
                 <button
                   onClick={() => handleAdjust(c.id, -1)}
                   className="px-3 py-1.5 rounded-xl bg-[#1A1A1A] border border-[#333333] text-[#F87171] hover:bg-rose-600 hover:text-white text-[11px] font-bold flex items-center gap-1 transition-colors"
                   title="استبدال نقاط"
                 >
-                  <Minus className="w-3 h-3" /> Redeem
+                  <Minus className="w-3 h-3" /> استبدال
                 </button>
               </div>
             </div>
@@ -185,7 +185,7 @@ export const CustomersView: React.FC = () => {
 
             <form onSubmit={handleAdd} className="space-y-3">
               <div>
-                <label className="block text-xs font-semibold text-[#DEDEDE] mb-1">Name:</label>
+                <label className="block text-xs font-semibold text-[#DEDEDE] mb-1">الاسم:</label>
                 <input
                   type="text"
                   required
@@ -195,7 +195,7 @@ export const CustomersView: React.FC = () => {
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-[#DEDEDE] mb-1">Phone:</label>
+                <label className="block text-xs font-semibold text-[#DEDEDE] mb-1">التليفون:</label>
                 <input
                   type="tel"
                   required
@@ -217,7 +217,7 @@ export const CustomersView: React.FC = () => {
                   type="submit"
                   className="flex-1 py-2.5 rounded-full bg-white hover:bg-[#E5E5E5] text-black text-xs font-bold"
                 >
-                  Add
+                  إضافة
                 </button>
               </div>
             </form>

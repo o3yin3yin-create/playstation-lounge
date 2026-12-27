@@ -35,7 +35,7 @@ export const CustomerDeviceGrid: React.FC = () => {
       {/* Top Header Bar: Big bold "Clash." in white with orange dot */}
       <div className="flex items-center justify-between px-2 py-1">
         <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-white select-none flex items-baseline">
-          Clash<span className="text-white ml-0.5">.</span>
+          <span dir="ltr" className="inline-block">Clash<span className="text-white ms-0.5">.</span></span>
         </h1>
       </div>
 
@@ -92,7 +92,7 @@ export const CustomerDeviceGrid: React.FC = () => {
                       <span>{formatMinutes(stats.exactMinutes)}</span>
                       {session.sessionType === 'fixed' && (
                         <span className="text-[11px] text-[#8C8C8C] font-normal font-sans ml-1">
-                          • {stats.isOvertime ? 'Ending soon' : `باقي ${stats.remainingMinutes} د`}
+                          • {stats.isOvertime ? 'قرب يخلص' : `باقي ${stats.remainingMinutes} د`}
                         </span>
                       )}
                     </div>
@@ -142,7 +142,7 @@ export const CustomerDeviceGrid: React.FC = () => {
                         `${device.hourlyRateSingle} EGP/h`
                       ) : (
                         <>
-                          <span className="hidden sm:inline">Single: </span>{device.hourlyRateSingle} <span className="text-[#444444]">•</span> <span className="hidden sm:inline">Multi: </span>{device.hourlyRateMulti} EGP/h
+                          <span dir="ltr" className="inline-block"><span className="hidden sm:inline">Single: </span>{device.hourlyRateSingle} <span className="text-[#444444]">•</span> <span className="hidden sm:inline">Multi: </span>{device.hourlyRateMulti} EGP/h</span>
                         </>
                       )}
                     </span>

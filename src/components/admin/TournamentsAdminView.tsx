@@ -8,9 +8,9 @@ import { formatCurrency } from '../../lib/calculations';
 import { Tournament } from '../../types';
 
 const STATUS_LABEL: Record<Tournament['status'], string> = {
-  upcoming: 'Upcoming',
-  ongoing: 'Ongoing',
-  finished: 'Finished',
+  upcoming: 'قادمة',
+  ongoing: 'شغالة',
+  finished: 'خلصت',
 };
 
 const STATUS_CLASS: Record<Tournament['status'], string> = {
@@ -86,12 +86,12 @@ export const TournamentsAdminView: React.FC = () => {
         <div>
           <div className="flex items-baseline gap-2">
             <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white flex items-baseline">
-              Clash<span className="text-white">.</span>
+              <span dir="ltr" className="inline-block">Clash<span className="text-white">.</span></span>
             </h1>
             <span className="text-xs font-bold text-[#8C8C8C] uppercase tracking-wider">البطولات</span>
           </div>
           <p className="text-xs text-[#8C8C8C] mt-1">
-            Create a tournament, register players, and move it from upcoming to finished
+            اعمل بطولة وسجّل اللاعبين وحرّكها من قادمة لخلصت
           </p>
         </div>
 
@@ -120,7 +120,7 @@ export const TournamentsAdminView: React.FC = () => {
                   </div>
                   <p className="text-[11px] text-[#8C8C8C] mt-1">
                     {t.game || 'أي لعبة'} · {fmtTournamentDate(t.date)} · الاشتراك {formatCurrency(t.entryFee)}
-                    {t.prizePool ? ` · prize ${t.prizePool}` : ''}
+                    {t.prizePool ? ` · جائزة ${t.prizePool}` : ''}
                   </p>
                 </div>
 
@@ -130,7 +130,7 @@ export const TournamentsAdminView: React.FC = () => {
                   </span>
                   <button
                     onClick={() => {
-                      if (confirm(`Delete "${t.title}"?`)) deleteTournament(t.id);
+                      if (confirm(`امسح "${t.title}"؟`)) deleteTournament(t.id);
                     }}
                     className="text-[#8C8C8C] hover:text-[#F87171] p-1 transition-colors"
                     title="امسح البطولة"
@@ -145,32 +145,32 @@ export const TournamentsAdminView: React.FC = () => {
                   onClick={() => updateTournamentStatus(t.id, 'upcoming')}
                   className="px-3 py-1.5 rounded-full text-[11px] font-bold border border-[#333333] bg-[#1A1A1A] text-[#DEDEDE] hover:text-white transition-colors"
                 >
-                  Upcoming
+                  قادمة
                 </button>
                 <button
                   onClick={() => updateTournamentStatus(t.id, 'ongoing')}
                   className="px-3 py-1.5 rounded-full text-[11px] font-bold border border-[#333333] bg-[#1A1A1A] text-[#DEDEDE] hover:text-[#D4D4D4] transition-colors flex items-center gap-1"
                 >
-                  <Play className="w-3 h-3" /> Start
+                  <Play className="w-3 h-3" /> ابدأ
                 </button>
                 <button
                   onClick={() => updateTournamentStatus(t.id, 'finished')}
                   className="px-3 py-1.5 rounded-full text-[11px] font-bold border border-[#333333] bg-[#1A1A1A] text-[#DEDEDE] hover:text-white transition-colors flex items-center gap-1"
                 >
-                  <Flag className="w-3 h-3" /> Finish
+                  <Flag className="w-3 h-3" /> خلّص
                 </button>
                 <button
                   onClick={() => setRegisteringId(t.id)}
-                  className="px-3 py-1.5 rounded-full text-[11px] font-bold border border-white/40 bg-white/5 text-black hover:bg-white/10 transition-colors flex items-center gap-1 ms-auto"
+                  className="px-3 py-1.5 rounded-full text-[11px] font-bold border border-white/40 bg-white/5 text-white hover:bg-white/10 transition-colors flex items-center gap-1 ms-auto"
                 >
-                  <Plus className="w-3 h-3" /> Register player
+                  <Plus className="w-3 h-3" /> سجّل لاعب
                 </button>
               </div>
 
               <div className="pt-3 border-t border-[#333333]/50 space-y-1.5">
                 <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#8C8C8C]">
                   <Users className="w-3.5 h-3.5" />
-                  <span>{t.participants.length}{t.maxParticipants ? ` / ${t.maxParticipants}` : ''} players</span>
+                  <span>{t.participants.length}{t.maxParticipants ? ` / ${t.maxParticipants}` : ''} لاعب</span>
                 </div>
                 {t.participants.length > 0 && (
                   <div className="space-y-1">
@@ -213,7 +213,7 @@ export const TournamentsAdminView: React.FC = () => {
 
             <form onSubmit={handleCreate} className="space-y-3">
               <div>
-                <label className="block text-xs font-semibold text-[#DEDEDE] mb-1">Title:</label>
+                <label className="block text-xs font-semibold text-[#DEDEDE] mb-1">الاسم:</label>
                 <input
                   type="text"
                   required
@@ -226,7 +226,7 @@ export const TournamentsAdminView: React.FC = () => {
 
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="block text-xs font-semibold text-[#DEDEDE] mb-1">Game:</label>
+                  <label className="block text-xs font-semibold text-[#DEDEDE] mb-1">اللعبة:</label>
                   <input
                     type="text"
                     placeholder="EA FC 25"
@@ -236,10 +236,10 @@ export const TournamentsAdminView: React.FC = () => {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#DEDEDE] mb-1">Date &amp; time:</label>
+                  <label className="block text-xs font-semibold text-[#DEDEDE] mb-1">التاريخ والوقت:</label>
                   <input
                     type="text"
-                    placeholder="Fri 8 PM"
+                    placeholder="الجمعة 8 م"
                     value={date}
                     onChange={(e) => setDate(e.target.value)}
                     className="w-full p-2.5 rounded-xl bg-[#1A1A1A] border border-[#333333] text-white text-xs focus:outline-none focus:border-white"
@@ -249,7 +249,7 @@ export const TournamentsAdminView: React.FC = () => {
 
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="block text-xs font-semibold text-[#DEDEDE] mb-1">Entry fee (EGP):</label>                  <input
+                  <label className="block text-xs font-semibold text-[#DEDEDE] mb-1">الاشتراك (ج.م):</label>                  <input
                     type="number"
                     min="0"
                     value={entryFee || ''}
@@ -258,7 +258,7 @@ export const TournamentsAdminView: React.FC = () => {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#DEDEDE] mb-1">Prize pool:</label>
+                  <label className="block text-xs font-semibold text-[#DEDEDE] mb-1">جائزة البطولة:</label>
                   <input
                     type="text"
                     placeholder="1000 EGP + trophy"
@@ -270,7 +270,7 @@ export const TournamentsAdminView: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#DEDEDE] mb-1">Max participants:</label>
+                <label className="block text-xs font-semibold text-[#DEDEDE] mb-1">أقصى عدد لاعبين:</label>
                 <input
                   type="number"
                   min="2"
@@ -305,7 +305,7 @@ export const TournamentsAdminView: React.FC = () => {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-md">
           <div className="w-full max-w-sm bg-[#141414] rounded-3xl border border-[#333333] shadow-2xl p-6 space-y-4 text-[#DEDEDE]">
             <div className="flex items-center justify-between pb-3 border-b border-[#333333]/60">
-              <h3 className="text-base font-bold text-white">Register Player</h3>
+              <h3 className="text-base font-bold text-white">تسجيل لاعب</h3>
               <button onClick={() => setRegisteringId(null)} className="text-[#8C8C8C] hover:text-white p-1">
                 ✕
               </button>
@@ -313,7 +313,7 @@ export const TournamentsAdminView: React.FC = () => {
 
             <form onSubmit={handleRegister} className="space-y-3">
               <div>
-                <label className="block text-xs font-semibold text-[#DEDEDE] mb-1">Player name:</label>
+                <label className="block text-xs font-semibold text-[#DEDEDE] mb-1">اسم اللاعب:</label>
                 <input
                   type="text"
                   required
@@ -323,7 +323,7 @@ export const TournamentsAdminView: React.FC = () => {
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-[#DEDEDE] mb-1">Phone (optional):</label>
+                <label className="block text-xs font-semibold text-[#DEDEDE] mb-1">التليفون (اختياري):</label>
                 <input
                   type="tel"
                   value={playerPhone}
