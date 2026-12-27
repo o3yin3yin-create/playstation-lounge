@@ -1,18 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { 
-  Pencil,
-  Coffee, 
-  Clock,
-  Sparkles,
-  ShieldCheck,
-  Lock,
-  Palette,
-  Cloud,
-  CloudOff,
-  RefreshCw
-} from 'lucide-react';
+import { Pencil, Coffee, Clock } from 'lucide-react';
 import { useLounge } from '../../context/LoungeContext';
 import { Device, GameSession } from '../../types';
 import { calculateSessionLiveStats, formatMinutes } from '../../lib/calculations';
@@ -22,11 +11,9 @@ import { TransferSessionModal } from '../admin/TransferSessionModal';
 import { CheckoutModal } from '../admin/CheckoutModal';
 import { AddDeviceModal } from '../admin/AddDeviceModal';
 import { ManageDevicesModal } from '../admin/ManageDevicesModal';
-import { ITControlModal } from '../admin/ITControlModal';
-import { ThemeCustomizerModal } from '../admin/ThemeCustomizerModal';
 
 export const ClashHome: React.FC = () => {
-  const { devices, sessions, settings, currentRole, logout, syncStatus, forceSync } = useLounge();
+  const { devices, sessions, settings } = useLounge();
 
   // Selected device for full details modal
   const [selectedDevice, setSelectedDevice] = useState<Device | null>(null);
@@ -39,8 +26,6 @@ export const ClashHome: React.FC = () => {
   // Top header actions
   const [showAddDeviceModal, setShowAddDeviceModal] = useState(false);
   const [showManageDevicesModal, setShowManageDevicesModal] = useState(false);
-  const [showITModal, setShowITModal] = useState(false);
-  const [showThemeModal, setShowThemeModal] = useState(false);
 
   // Force live ticking for on-capsule timers
   const [, setTick] = useState(0);
@@ -50,97 +35,29 @@ export const ClashHome: React.FC = () => {
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#171717] text-[#DEDEDE] flex flex-col justify-start py-8 px-4 sm:px-6">
+    <div className="flex flex-col text-[#DEDEDE]">
       
       {/* Centered Mobile/Tablet App Shell matching user's sketch */}
       <div className="w-full max-w-lg mx-auto flex flex-col space-y-4">
         
-        {/* Top Header Bar: Big bold "Clash." in white with orange dot, clean pencil icon on right */}
+        {/* Top Header Bar: big bold "Clash." wordmark and the devices editor.
+            Role, cloud sync, theme and lock controls live in the admin bar above. */}
         <div className="flex items-center justify-between px-2 py-1">
-          <div className="flex items-center gap-2.5">
-            <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-white select-none flex items-baseline">
-              Clash<span className="text-[#F25623] ml-0.5">.</span>
-            </h1>
-            {currentRole === 'it' && (
-              <button
-                onClick={() => setShowITModal(true)}
-                className="text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full text-black shadow-sm flex items-center gap-1 hover:brightness-110 active:scale-95 transition-all cursor-pointer badge-it"
-                style={{ backgroundColor: 'var(--clash-primary)' }}
-                title="Open IT Master Control Panel"
-              >
-                <ShieldCheck className="w-3 h-3 text-black" />
-                <span>IT Master</span>
-              </button>
-            )}
-            {currentRole === 'admin' && (
-              <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-[#242424] border border-[#4D4D4D] text-[#8C8C8C]">
-                Admin
-              </span>
-            )}
+          <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-white select-none flex items-baseline">
+            Clash<span className="text-[#F25623] ml-0.5">.</span>
+          </h1>
 
-            {/* Offline-First Cloud Sync Indicator */}
-            {syncStatus === 'synced' && (
-              <span
-                className="text-[9px] font-medium px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 flex items-center gap-1"
-                title="متصل سحابياً مع قاعدة بيانات Supabase - كل البيانات محفوظة 100%"
-              >
-                <Cloud className="w-2.5 h-2.5 text-emerald-400" />
-                <span>سحابي</span>
-              </span>
-            )}
-            {syncStatus === 'syncing' && (
-              <span
-                className="text-[9px] font-medium px-2 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 flex items-center gap-1"
-                title="جاري المزامنة مع السيرفر السحابي..."
-              >
-                <RefreshCw className="w-2.5 h-2.5 text-amber-400 animate-spin" />
-                <span>مزامنة...</span>
-              </span>
-            )}
-            {syncStatus === 'offline' && (
-              <button
-                onClick={() => forceSync()}
-                className="text-[9px] font-medium px-2 py-0.5 rounded-full bg-zinc-800/80 border border-zinc-600/60 text-zinc-300 flex items-center gap-1 hover:bg-zinc-700 transition-colors cursor-pointer"
-                title="يعمل محلياً (Offline-First) - كل الفواتير والسيشنز محفوظة على جهازك - اضغط للمزامنة يدوياً"
-              >
-                <CloudOff className="w-2.5 h-2.5 text-zinc-400" />
-                <span>أوفلاين</span>
-              </button>
-            )}
-          </div>
-
-          <div className="flex items-center gap-2">
-            {/* Theme & Colors button */}
-            <button
-              onClick={() => setShowThemeModal(true)}
-              className="p-1.5 text-[#8C8C8C] hover:text-[#F25623] transition-transform active:scale-90"
-              title="Customize System Colors & Theme"
-            >
-              <Palette className="w-4 h-4" />
-            </button>
-
-            {/* Lock / Logout button */}
-            <button
-              onClick={logout}
-              className="p-1.5 text-[#8C8C8C] hover:text-rose-400 transition-transform active:scale-90"
-              title="Lock System / Logout"
-            >
-              <Lock className="w-4 h-4" />
-            </button>
-
-            {/* Pencil button: Manage Devices (Add, Edit, Delete) - clean without circle/border */}
-            <button
-              onClick={() => setShowManageDevicesModal(true)}
-              className="p-1.5 text-[#F25623] hover:text-[#FFA07A] transition-transform active:scale-90"
-              title="Manage Devices (Add, Edit, Delete)"
-            >
-              <Pencil className="w-5 h-5" />
-            </button>
-          </div>
+          <button
+            onClick={() => setShowManageDevicesModal(true)}
+            className="p-1.5 text-[#F25623] hover:text-[#FFA07A] transition-transform active:scale-90"
+            title="Manage Devices (Add, Edit, Delete)"
+          >
+            <Pencil className="w-5 h-5" />
+          </button>
         </div>
 
         {/* Outer Curved Container from Sketch */}
-        <div className="w-full border border-[#4D4D4D]/60 rounded-3xl p-4 sm:p-5 bg-[#1E1E1E]/50 backdrop-blur-md min-h-[75vh] flex flex-col space-y-3 shadow-xl">
+        <div className="w-full border border-[#4D4D4D]/60 rounded-3xl p-4 sm:p-5 bg-[#1E1E1E]/50 backdrop-blur-md flex flex-col space-y-3 shadow-xl">
           
           {/* Stack of Device Capsules / Pills */}
           {devices.map((device) => {
@@ -326,18 +243,6 @@ export const ClashHome: React.FC = () => {
             setShowManageDevicesModal(false);
             setShowAddDeviceModal(true);
           }}
-        />
-      )}
-
-      {showITModal && (
-        <ITControlModal
-          onClose={() => setShowITModal(false)}
-        />
-      )}
-
-      {showThemeModal && (
-        <ThemeCustomizerModal
-          onClose={() => setShowThemeModal(false)}
         />
       )}
 

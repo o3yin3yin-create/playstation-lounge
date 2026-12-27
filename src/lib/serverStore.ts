@@ -388,7 +388,10 @@ class CentralLoungeStore {
       tournaments: initialTournaments,
       currentShift: initialShift,
       settings: defaultLoungeSettings,
-      auth: defaultAuthSettings,
+      // Seed the passcodes through normalizeCredentials so a fresh install
+      // honours ADMIN_PASSWORD / IT_PASSWORD (and the legacy defaults) instead
+      // of starting with empty hashes that reject every login.
+      auth: normalizeCredentials(defaultAuthSettings),
       theme: defaultThemeSettings,
       version: 1
     };

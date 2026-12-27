@@ -40,7 +40,7 @@ export const DigitalMenu: React.FC = () => {
       </div>
 
       {/* Category Tabs */}
-      <div className="flex gap-2 overflow-x-auto pb-1 text-xs">
+      <div className="flex flex-wrap gap-2 pb-1 text-xs">
         {categories.map((c) => (
           <button
             key={c.id}

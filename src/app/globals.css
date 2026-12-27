@@ -146,3 +146,28 @@ body {
     color: black !important;
   }
 }
+
+/* ---------------------------------------------------------------------------
+   App shell + bottom navigation spacing
+   The navigation is fixed to the bottom of the screen on phones, so every page
+   reserves its height plus the iPhone home-indicator safe area in one place.
+--------------------------------------------------------------------------- */
+:root {
+  --clash-nav-h: 64px;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --clash-nav-h: 84px;
+  }
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+.app-shell {
+  min-height: 100dvh;
+  padding-top: max(1rem, env(safe-area-inset-top));
+  padding-bottom: calc(var(--clash-nav-h) + env(safe-area-inset-bottom) + 1rem);
+}

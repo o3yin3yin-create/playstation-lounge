@@ -40,7 +40,7 @@ export const CustomerDeviceGrid: React.FC = () => {
       </div>
 
       {/* Outer Curved Container matching Admin Screen */}
-      <div className="w-full border border-[#4D4D4D]/60 rounded-3xl p-4 sm:p-5 bg-[#1E1E1E]/50 backdrop-blur-md min-h-[75vh] flex flex-col space-y-3 shadow-xl">
+      <div className="w-full border border-[#4D4D4D]/60 rounded-3xl p-4 sm:p-5 bg-[#1E1E1E]/50 backdrop-blur-md flex flex-col space-y-3 shadow-xl">
         
         {/* Stack of Device Capsules / Pills */}
         {devices.map((device) => {
