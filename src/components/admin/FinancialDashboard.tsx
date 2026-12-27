@@ -245,13 +245,36 @@ export const FinancialDashboard: React.FC = () => {
         <p className="text-[11px] text-[#8C8C8C]">
           {currentShift.cashierName || 'كاشير'} · فتحت {formatArabicDateTime(currentShift.openedAt)} ·{' '}
           {shiftTotals.invoicesCount} فاتورة مقفولة
-          {currentShift.status === 'closed' && currentShift.cashDifference !== undefined && (
-            <span className={currentShift.cashDifference === 0 ? 'text-white' : 'text-[#D4D4D4]'}>
-              {' '}
-              · last count difference {formatCurrency(currentShift.cashDifference)}
-            </span>
-          )}
         </p>
+
+        {/* The drawer verdict is the number that matters most on this screen:
+            it says in words whether the count is short, over, or exact. */}
+        {currentShift.status === 'closed' && currentShift.cashDifference !== undefined && (
+          <div
+            className={`rounded-2xl border px-3.5 py-2.5 flex items-center justify-between gap-3 ${
+              currentShift.cashDifference === 0
+                ? 'border-white/20 bg-white/5'
+                : currentShift.cashDifference < 0
+                  ? 'border-white bg-[#1C1C1C] shadow-[0_0_0_1px_rgba(255,255,255,0.25)]'
+                  : 'border-white/40 bg-white/5'
+            }`}
+          >
+            <span className={`text-xs ${currentShift.cashDifference === 0 ? 'font-bold text-[#DEDEDE]' : 'font-black text-white'}`}>
+              {currentShift.cashDifference === 0
+                ? 'الدرج مطابق — مفيش فرق'
+                : currentShift.cashDifference < 0
+                  ? 'عجز في الدرج'
+                  : 'زيادة في الدرج'}
+            </span>
+            <span className="text-xs font-bold text-white flex items-center gap-2">
+              <span dir="ltr">{formatCurrency(Math.abs(currentShift.cashDifference))}</span>
+              <span className="text-[10px] font-normal text-[#8C8C8C]">
+                المعدود {formatCurrency(currentShift.actualClosingCash ?? 0)} · المتوقع{' '}
+                {formatCurrency(shiftTotals.expectedCash)}
+              </span>
+            </span>
+          </div>
+        )}
       </div>
 
       {/* Tables Row: Expenses & Completed Invoices */}
@@ -480,6 +503,18 @@ export const FinancialDashboard: React.FC = () => {
                   placeholder="اكتب الكاش اللي عددته (0 لو الدرج فاضي)"
                   className="w-full p-2.5 rounded-xl bg-[#1A1A1A] border border-[#333333] text-white text-sm font-bold focus:outline-none focus:border-white"
                 />
+                {(() => {
+                  const diff = Math.round((actualClosingCash - shiftTotals.expectedCash) * 100) / 100;
+                  return (
+                    <div className="mt-1.5 text-[11px] font-bold text-[#DEDEDE]">
+                      {diff === 0
+                        ? 'الدرج مطابق للمتوقع.'
+                        : diff < 0
+                          ? `عجز ${formatCurrency(Math.abs(diff))} عن المتوقع.`
+                          : `زيادة ${formatCurrency(diff)} عن المتوقع.`}
+                    </div>
+                  );
+                })()}
               </div>
 
               <div className="flex gap-2 pt-3">

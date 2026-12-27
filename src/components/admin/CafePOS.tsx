@@ -377,11 +377,11 @@ export const CafePOS: React.FC = () => {
                   onChange={(e) => setNewItemCategory(e.target.value as MenuItem['category'])}
                   className="w-full p-2.5 rounded-xl bg-[#1A1A1A] border border-[#333333] text-white text-xs focus:outline-none focus:border-white"
                 >
-                  <option value="hot">مشروبات ساخنة (Hot)</option>
-                  <option value="cold">مشروبات باردة (Cold)</option>
-                  <option value="fresh">عصائر فريش (Fresh)</option>
-                  <option value="energy">مشروبات طاقة (Energy)</option>
-                  <option value="snack">سناكس ومأكولات (Snacks)</option>
+                  <option value="hot">مشروبات ساخنة</option>
+                  <option value="cold">مشروبات باردة</option>
+                  <option value="fresh">عصائر فريش</option>
+                  <option value="energy">مشروبات طاقة</option>
+                  <option value="snack">سناكس ومأكولات</option>
                 </select>
               </div>
 

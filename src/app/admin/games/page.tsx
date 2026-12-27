@@ -101,7 +101,7 @@ export default function AdminGamesPage() {
                     </span>
                     <button
                       onClick={() => {
-                        if (confirm(`Are you sure you want to delete "${game.title}"?`)) {
+                        if (confirm(`متأكد إنك عايز تمسح "${game.title}"؟`)) {
                           deleteGame(game.id);
                         }
                       }}
