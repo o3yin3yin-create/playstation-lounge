@@ -83,6 +83,48 @@ const KEYED_COLLECTIONS = [
   'tournaments',
 ] as const;
 
+/**
+ * The lounge's printed cafe menu, merged into the store once.
+ *
+ * Matching is by Arabic name: an item the owner already typed keeps its id and
+ * category and only takes the printed price and the English name, so the menu
+ * never ends up with two of the same drink. Items that are not on the printed
+ * menu are left exactly as they are.
+ */
+export function applyPrintedMenuSeed(state: LoungeServerState): LoungeServerState | null {
+  if ((state.settings?.menuSeedVersion ?? 0) >= 1) return null;
+
+  const norm = (value: string) => (value || '').replace(/\s+/g, ' ').trim();
+  const byName = new Map<string, MenuItem>();
+  for (const item of state.menuItems || []) byName.set(norm(item.name), item);
+
+  const next: MenuItem[] = (state.menuItems || []).map((m) => ({ ...m }));
+  const indexByName = new Map<string, number>();
+  next.forEach((m, i) => indexByName.set(norm(m.name), i));
+
+  for (const seedItem of initialMenuItems) {
+    const key = norm(seedItem.name);
+    const existingIndex = indexByName.get(key);
+    if (existingIndex === undefined) {
+      next.push({ ...seedItem });
+      indexByName.set(key, next.length - 1);
+    } else {
+      const existing = next[existingIndex];
+      next[existingIndex] = {
+        ...existing,
+        price: seedItem.price,
+        nameEn: existing.nameEn || seedItem.nameEn,
+      };
+    }
+  }
+
+  return {
+    ...state,
+    menuItems: next,
+    settings: { ...state.settings, menuSeedVersion: 1 },
+  };
+}
+
 export function mergePatch(base: LoungeServerState, patch: StatePatch): LoungeServerState {
   const merged: any = { ...base };
 
@@ -391,6 +433,7 @@ class CentralLoungeStore {
   private saveTimeout: NodeJS.Timeout | null = null;
   // Last write failure, surfaced to the API so a failed save is never silent.
   private lastWriteError: string | null = null;
+  private menuSeeded = false;
   private pendingWrite: Promise<void> | null = null;
   private initPromise: Promise<void> | null = null;
 
@@ -407,6 +450,33 @@ class CentralLoungeStore {
       this.initPromise = this.initSupabaseSync();
     }
     await this.initPromise;
+    await this.seedPrintedMenu();
+  }
+
+  /**
+   * Merge the printed menu into the store once. Runs after the cloud state is
+   * loaded, writes through the same compare-and-set path as any other change,
+   * and never runs again because the state carries the seed version.
+   */
+  private async seedPrintedMenu(): Promise<void> {
+    if (this.menuSeeded) return;
+    this.menuSeeded = true;
+    try {
+      const base = (await this.readCloudState()) || this.state;
+      const seeded = applyPrintedMenuSeed(base);
+      if (!seeded) return;
+      const merged = { ...seeded, version: (base.version || 0) + 1, auth: base.auth };
+      const written = await this.casWrite(merged);
+      if (written) {
+        this.state = merged;
+        this.notify();
+      } else {
+        this.menuSeeded = false;
+      }
+    } catch (err: any) {
+      this.menuSeeded = false;
+      console.error('[MenuSeed] failed:', err?.message || String(err));
+    }
   }
 
   private hydrateState(parsed: any): LoungeServerState {

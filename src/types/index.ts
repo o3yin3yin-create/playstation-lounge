@@ -135,6 +135,8 @@ export interface Tournament {
 export interface LoungeSettings {
   gracePeriodMinutes: number; // Duration (e.g. 5 min) where session is free if ended early
   minimumCharge: number;      // Minimum gaming charge in EGP (e.g. 15 or 20)
+  /** Set once the printed cafe menu has been merged into the store; stops it running twice. */
+  menuSeedVersion?: number;
 }
 
 export type UserRole = 'guest' | 'admin' | 'it';
