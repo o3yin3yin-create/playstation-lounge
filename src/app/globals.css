@@ -152,8 +152,10 @@ body {
    The navigation is fixed to the bottom of the screen on phones, so every page
    reserves its height plus the iPhone home-indicator safe area in one place.
 --------------------------------------------------------------------------- */
+/* Taller than the bar itself: the pill options float above the bottom edge,
+   and every option keeps the iPhone home indicator clear. */
 :root {
-  --clash-nav-h: 64px;
+  --clash-nav-h: 84px;
 }
 
 @media (min-width: 768px) {
