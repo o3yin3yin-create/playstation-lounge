@@ -239,7 +239,7 @@ export const CafePOS: React.FC = () => {
           <div className="flex items-center justify-between pb-3 border-b border-[#333333]/60">
             <h2 className="font-bold text-base text-white">طلب تيك أوي</h2>
             <span className="text-xs text-black font-bold bg-white/5 px-2.5 py-0.5 rounded-full border border-white/20">
-              {cart.length} items
+              {cart.length} صنف
             </span>
           </div>
 
@@ -257,7 +257,7 @@ export const CafePOS: React.FC = () => {
           <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
             {cart.length === 0 ? (
               <div className="text-center py-8 text-xs text-[#8C8C8C] border border-dashed border-[#333333] rounded-2xl">
-                Click &quot;Add to Order&quot; to start a sale
+                اضغط «أضف للطلب» وابدأ البيع
               </div>
             ) : (
               cart.map((c) => {
