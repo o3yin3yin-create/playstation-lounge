@@ -139,6 +139,45 @@ export function getRetentionCutoffDate(now = new Date()): Date {
 }
 
 /**
+ * Split sessions and expenses into "still active" and "old enough to archive".
+ * Pure: nothing is pruned until the archive write has actually succeeded.
+ */
+export function splitByRetention(state: LoungeServerState, now = new Date()): {
+  activeSessions: GameSession[];
+  activeExpenses: Expense[];
+  archiveSessions: GameSession[];
+  archiveExpenses: Expense[];
+} {
+  const cutoffTime = getRetentionCutoffDate(now).getTime();
+
+  const activeSessions: GameSession[] = [];
+  const archiveSessions: GameSession[] = [];
+  for (const s of (state.sessions || [])) {
+    if (s.status === 'active') {
+      activeSessions.push(s);
+      continue;
+    }
+    const sDate = s.startTime ? new Date(s.startTime).getTime() : NaN;
+    if (isNaN(sDate) || sDate >= cutoffTime) activeSessions.push(s);
+    else archiveSessions.push(s);
+  }
+
+  const activeExpenses: Expense[] = [];
+  const archiveExpenses: Expense[] = [];
+  for (const e of (state.expenses || [])) {
+    const eDate = e.date ? new Date(e.date).getTime() : NaN;
+    if (isNaN(eDate) || eDate >= cutoffTime) activeExpenses.push(e);
+    else archiveExpenses.push(e);
+  }
+
+  return { activeSessions, activeExpenses, archiveSessions, archiveExpenses };
+}
+
+function monthKey(value?: string): string {
+  return value && value.length >= 7 ? value.substring(0, 7) : 'legacy';
+}
+
+/**
  * Perform automatic daily backup snapshot
  */
 function performDailyBackup(state: LoungeServerState) {
@@ -470,10 +509,26 @@ class CentralLoungeStore {
           // 1. Automatic daily backup
           performDailyBackup(stateToSave);
 
-          // 2. Archive sessions/expenses older than 3 full previous months to disk
-          const { activeSessions, activeExpenses } = archiveAndPruneOldData(stateToSave);
-          stateToSave.sessions = activeSessions;
-          stateToSave.expenses = activeExpenses;
+          // 2. Archive records past the retention window. With Supabase the
+          //    archive lands in lounge_archives first and only then are the
+          //    records pruned; without it the old disk path is used.
+          if (isSupabaseConfigured()) {
+            const { activeSessions, activeExpenses, archiveSessions, archiveExpenses } = splitByRetention(stateToSave);
+            if (archiveSessions.length > 0 || archiveExpenses.length > 0) {
+              const archived = await this.archiveToSupabase(archiveSessions, archiveExpenses);
+              if (archived) {
+                stateToSave.sessions = activeSessions;
+                stateToSave.expenses = activeExpenses;
+                console.log(`[Archive] ${archiveSessions.length} sessions / ${archiveExpenses.length} expenses archived to Supabase.`);
+              } else {
+                console.error('[Archive] archive failed - nothing was pruned.');
+              }
+            }
+          } else {
+            const { activeSessions, activeExpenses } = archiveAndPruneOldData(stateToSave);
+            stateToSave.sessions = activeSessions;
+            stateToSave.expenses = activeExpenses;
+          }
 
           // 3. Local mirror (best effort: the filesystem is ephemeral on
           //    Vercel, Supabase is the only durable copy).
@@ -501,6 +556,94 @@ class CentralLoungeStore {
         resolve();
       }, 100);
     });
+  }
+
+  /**
+   * Move records past the retention window into the `lounge_archives` table
+   * (one row per month). Returns true only when every month was written, so the
+   * caller can refuse to prune when the archive did not land.
+   */
+  private async archiveToSupabase(sessions: GameSession[], expenses: Expense[]): Promise<boolean> {
+    const supabase = getSupabase();
+    if (!supabase) return false;
+
+    const byMonth = new Map<string, { sessions: GameSession[]; expenses: Expense[] }>();
+    const bucket = (key: string) => {
+      if (!byMonth.has(key)) byMonth.set(key, { sessions: [], expenses: [] });
+      return byMonth.get(key)!;
+    };
+    for (const s of sessions) bucket(monthKey(s.startTime)).sessions.push(s);
+    for (const e of expenses) bucket(monthKey(e.date)).expenses.push(e);
+
+    for (const month of Array.from(byMonth.keys())) {
+      const incoming = byMonth.get(month)!;
+      const { data, error } = await supabase
+        .from('lounge_archives')
+        .select('data')
+        .eq('month', month)
+        .maybeSingle();
+
+      if (error) {
+        console.error('[Archive] READ FAILED for', month, ':', error.message);
+        return false;
+      }
+
+      const existing: any = data?.data || { sessions: [], expenses: [] };
+      const sessionIds = new Set((existing.sessions || []).map((s: any) => s.id));
+      const expenseIds = new Set((existing.expenses || []).map((e: any) => e.id));
+      const mergedSessions = [...(existing.sessions || [])];
+      const mergedExpenses = [...(existing.expenses || [])];
+      for (const s of incoming.sessions) if (!sessionIds.has(s.id)) { mergedSessions.push(s); sessionIds.add(s.id); }
+      for (const e of incoming.expenses) if (!expenseIds.has(e.id)) { mergedExpenses.push(e); expenseIds.add(e.id); }
+
+      const { error: writeError } = await supabase.from('lounge_archives').upsert({
+        month,
+        data: { sessions: mergedSessions, expenses: mergedExpenses },
+        updated_at: new Date().toISOString(),
+      });
+
+      if (writeError) {
+        console.error('[Archive] WRITE FAILED for', month, ':', writeError.message);
+        return false;
+      }
+    }
+
+    return true;
+  }
+
+  /** Months that have archived records, newest first. */
+  public async listArchivedMonths(): Promise<string[]> {
+    const supabase = getSupabase();
+    if (!supabase) return [];
+    const { data, error } = await supabase
+      .from('lounge_archives')
+      .select('month')
+      .order('month', { ascending: false });
+    if (error) {
+      console.error('[Archive] list failed:', error.message);
+      return [];
+    }
+    return (data || []).map((row: any) => row.month);
+  }
+
+  /** One archived month, or null when that month holds nothing. */
+  public async getArchivedMonth(month: string): Promise<{ sessions: GameSession[]; expenses: Expense[] } | null> {
+    const supabase = getSupabase();
+    if (!supabase) return null;
+    const { data, error } = await supabase
+      .from('lounge_archives')
+      .select('data')
+      .eq('month', month)
+      .maybeSingle();
+    if (error) {
+      console.error('[Archive] read failed:', error.message);
+      return null;
+    }
+    if (!data?.data) return null;
+    return {
+      sessions: data.data.sessions || [],
+      expenses: data.data.expenses || [],
+    };
   }
 
   private async readCloudState(): Promise<LoungeServerState | null> {
