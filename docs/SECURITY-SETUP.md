@@ -64,5 +64,5 @@ should be a deliberate decision.
   and shows a warning. The invoice is not lost, and the money on the books is the
   server's number, not the browser's.
 - **Backups.** The server keeps a daily snapshot plus monthly archives. The
-  cashier also has "Export backup" in the admin header, which downloads the full
-  state as a JSON file on that device, with no cloud involved.
+  cashier also has "Download full backup (JSON)" in Finance -> Export Reports,
+  which saves the whole state on that device with no cloud involved.
