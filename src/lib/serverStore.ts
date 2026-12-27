@@ -12,7 +12,6 @@ import {
   Tournament,
   LoungeSettings,
   AuthSettings,
-  ThemeSettings,
   SessionOrderItem,
   UserRole
 } from '../types';
@@ -30,7 +29,6 @@ import {
 import {
   defaultLoungeSettings,
   defaultAuthSettings,
-  defaultThemeSettings,
   finalizeSessionTotals,
 } from './calculations';
 import { sanitizeMoney, sanitizeQuantity, sanitizeText } from './financialSecurity';
@@ -49,7 +47,6 @@ export interface LoungeServerState {
   currentShift: Shift;
   settings: LoungeSettings;
   auth: AuthSettings;
-  theme: ThemeSettings;
   version: number;
 }
 
@@ -329,7 +326,6 @@ class CentralLoungeStore {
       currentShift: parsed.currentShift || initialShift,
       settings: parsed.settings || defaultLoungeSettings,
       auth: normalizeCredentials(parsed.auth),
-      theme: parsed.theme || defaultThemeSettings,
       version: parsed.version || 1
     };
   }
@@ -392,7 +388,6 @@ class CentralLoungeStore {
       // honours ADMIN_PASSWORD / IT_PASSWORD (and the legacy defaults) instead
       // of starting with empty hashes that reject every login.
       auth: normalizeCredentials(defaultAuthSettings),
-      theme: defaultThemeSettings,
       version: 1
     };
 
@@ -601,7 +596,6 @@ class CentralLoungeStore {
       'tournaments',
       'currentShift',
       'settings',
-      'theme',
     ];
 
     const safeUpdates: Record<string, any> = {};

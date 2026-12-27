@@ -35,12 +35,12 @@ export const CustomerDeviceGrid: React.FC = () => {
       {/* Top Header Bar: Big bold "Clash." in white with orange dot */}
       <div className="flex items-center justify-between px-2 py-1">
         <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-white select-none flex items-baseline">
-          Clash<span className="text-[#F25623] ml-0.5">.</span>
+          Clash<span className="text-white ml-0.5">.</span>
         </h1>
       </div>
 
       {/* Outer Curved Container matching Admin Screen */}
-      <div className="w-full border border-[#4D4D4D]/60 rounded-3xl p-4 sm:p-5 bg-[#1E1E1E]/50 backdrop-blur-md flex flex-col space-y-3 shadow-xl">
+      <div className="w-full border border-[#333333]/60 rounded-3xl p-4 sm:p-5 bg-[#141414]/50 backdrop-blur-md flex flex-col space-y-3 shadow-xl">
         
         {/* Stack of Device Capsules / Pills */}
         {devices.map((device) => {
@@ -55,10 +55,10 @@ export const CustomerDeviceGrid: React.FC = () => {
               onClick={() => setSelectedDeviceModal(device)}
               className={`w-full rounded-2xl border p-4 cursor-pointer transition-all duration-200 active:scale-[0.985] group ${
                 isBusy
-                  ? 'bg-[#222222] border-[#F25623]/80 shadow-md shadow-[#F25623]/10 hover:border-[#F25623]'
+                  ? 'bg-[#222222] border-white/80 shadow-md shadow-white/20/10 hover:border-white'
                   : device.status === 'maintenance'
                   ? 'bg-[#141414] border-[#2E2E2E]/60 opacity-65'
-                  : 'bg-[#161616]/90 border-[#2A2A2A] hover:bg-[#1C1C1C] hover:border-[#3E3E3E]'
+                  : 'bg-[#161616]/90 border-[#1F1F1F] hover:bg-[#1C1C1C] hover:border-[#3E3E3E]'
               }`}
             >
               {isBusy && session && stats ? (
@@ -67,7 +67,7 @@ export const CustomerDeviceGrid: React.FC = () => {
                   {/* Row 1: Pulsing Dot + Device Name + Glowing VIP Badge */}
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <span className="w-2.5 h-2.5 rounded-full bg-[#F25623] shrink-0" />
+                      <span className="w-2.5 h-2.5 rounded-full bg-white shrink-0" />
                       <span className="font-bold text-sm sm:text-base text-white truncate">
                         {device.name}
                       </span>
@@ -86,9 +86,9 @@ export const CustomerDeviceGrid: React.FC = () => {
                   </div>
 
                   {/* Row 2: Live Timer */}
-                  <div className="flex items-center justify-between pt-2 border-t border-[#4D4D4D]/40 text-xs">
+                  <div className="flex items-center justify-between pt-2 border-t border-[#333333]/40 text-xs">
                     <div className="flex items-center gap-1.5 font-mono font-bold text-white">
-                      <Clock className="w-3.5 h-3.5 text-[#F25623]" />
+                      <Clock className="w-3.5 h-3.5 text-white" />
                       <span>{formatMinutes(stats.exactMinutes)}</span>
                       {session.sessionType === 'fixed' && (
                         <span className="text-[11px] text-[#8C8C8C] font-normal font-sans ml-1">
@@ -105,7 +105,7 @@ export const CustomerDeviceGrid: React.FC = () => {
                 /* MAINTENANCE */
                 <div className="flex items-center justify-between w-full">
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <span className="w-2 h-2 rounded-full bg-amber-500/70 shrink-0" />
+                    <span className="w-2 h-2 rounded-full bg-[#A3A3A3] shrink-0" />
                     <span className="font-medium text-sm sm:text-base text-[#777777] truncate">
                       {device.name}
                     </span>
@@ -157,8 +157,8 @@ export const CustomerDeviceGrid: React.FC = () => {
       {/* MODAL: ALL GAMES FOR DEVICE */}
       {selectedDeviceModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-md animate-in fade-in duration-150">
-          <div className="w-full max-w-md max-h-[85vh] flex flex-col bg-[#1E1E1E] rounded-3xl border border-[#4D4D4D] shadow-2xl p-6 space-y-4 text-[#DEDEDE] overflow-hidden">
-            <div className="flex items-center justify-between pb-3 border-b border-[#4D4D4D]/60">
+          <div className="w-full max-w-md max-h-[85vh] flex flex-col bg-[#141414] rounded-3xl border border-[#333333] shadow-2xl p-6 space-y-4 text-[#DEDEDE] overflow-hidden">
+            <div className="flex items-center justify-between pb-3 border-b border-[#333333]/60">
               <div className="flex items-center gap-2">
                 <h3 className="text-base font-bold text-white">{selectedDeviceModal.name}</h3>
                 {selectedDeviceModal.type === 'VIP_ROOM' && (
@@ -183,13 +183,13 @@ export const CustomerDeviceGrid: React.FC = () => {
 
             {/* Rates Banner */}
             <div className="grid grid-cols-2 gap-2 text-xs">
-              <div className="p-3 rounded-2xl bg-[#242424] border border-[#4D4D4D]/60 text-center">
+              <div className="p-3 rounded-2xl bg-[#1A1A1A] border border-[#333333]/60 text-center">
                 <span className="block text-[#8C8C8C] text-[11px] mb-0.5">Single</span>
                 <span className="font-bold text-white text-sm">
                   {selectedDeviceModal.hourlyRateSingle} <span className="text-[10px] font-normal text-[#8C8C8C]">EGP/h</span>
                 </span>
               </div>
-              <div className="p-3 rounded-2xl bg-[#242424] border border-[#4D4D4D]/60 text-center">
+              <div className="p-3 rounded-2xl bg-[#1A1A1A] border border-[#333333]/60 text-center">
                 <span className="block text-[#8C8C8C] text-[11px] mb-0.5">Multiplayer</span>
                 <span className="font-bold text-white text-sm">
                   {selectedDeviceModal.hourlyRateMulti} <span className="text-[10px] font-normal text-[#8C8C8C]">EGP/h</span>
@@ -200,7 +200,7 @@ export const CustomerDeviceGrid: React.FC = () => {
             {/* Installed Games List */}
             <div className="space-y-1">
               <div className="text-xs font-semibold text-[#8C8C8C] mb-1 flex items-center gap-1.5">
-                <Gamepad2 className="w-3.5 h-3.5 text-[#F25623]" />
+                <Gamepad2 className="w-3.5 h-3.5 text-white" />
                 <span>Installed Games ({selectedDeviceModal.games.length}):</span>
               </div>
               <div className="overflow-y-auto max-h-72 space-y-2 pr-1">
@@ -209,12 +209,12 @@ export const CustomerDeviceGrid: React.FC = () => {
                   .map((g) => (
                     <div
                       key={g.id}
-                      className="p-3 rounded-2xl bg-[#242424] border border-[#4D4D4D]/60 flex items-center justify-between text-xs"
+                      className="p-3 rounded-2xl bg-[#1A1A1A] border border-[#333333]/60 flex items-center justify-between text-xs"
                     >
                       <div>
                         <div className="font-bold text-white">{g.title}</div>
                       </div>
-                      <span className="text-[#8C8C8C] text-[11px] bg-[#1E1E1E] px-2 py-0.5 rounded-full border border-[#4D4D4D]/40">
+                      <span className="text-[#8C8C8C] text-[11px] bg-[#141414] px-2 py-0.5 rounded-full border border-[#333333]/40">
                         {g.playersCount}
                       </span>
                     </div>
@@ -224,7 +224,7 @@ export const CustomerDeviceGrid: React.FC = () => {
 
             <button
               onClick={() => setSelectedDeviceModal(null)}
-              className="w-full py-2.5 rounded-full bg-[#F25623] hover:bg-[#E04816] text-white text-xs font-bold shadow-md shadow-[#F25623]/25 transition-all active:scale-95"
+              className="w-full py-2.5 rounded-full bg-white hover:bg-[#E5E5E5] text-black text-xs font-bold shadow-md shadow-black/30 transition-all active:scale-95"
             >
               Close
             </button>

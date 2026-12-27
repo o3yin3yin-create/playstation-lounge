@@ -16,8 +16,7 @@ import {
   SessionOrderItem,
   LoungeSettings,
   UserRole,
-  AuthSettings,
-  ThemeSettings
+  AuthSettings
 } from '../types';
 import {
   initialDevices,
@@ -35,8 +34,6 @@ import {
   playSound, 
   defaultLoungeSettings, 
   defaultAuthSettings,
-  defaultThemeSettings,
-  applyThemeToDocument,
   finalizeSessionTotals,
   computeShiftTotals
 } from '../lib/calculations';
@@ -64,10 +61,7 @@ interface LoungeContextType {
   currentShift: Shift;
   settings: LoungeSettings;
   updateSettings: (newSettings: Partial<LoungeSettings>) => void;
-  
-  // Dynamic Global Theme
-  theme: ThemeSettings;
-  updateTheme: (newTheme: Partial<ThemeSettings>) => void;
+
   
   // Auth & Roles
   currentRole: UserRole;
@@ -174,7 +168,6 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const [currentShift, setCurrentShift] = useState<Shift>(initialShift);
   const [settings, setSettings] = useState<LoungeSettings>(defaultLoungeSettings);
   const [authSettings, setAuthSettings] = useState<AuthSettings>(defaultAuthSettings);
-  const [theme, setTheme] = useState<ThemeSettings>(defaultThemeSettings);
   const [currentRole, setCurrentRole] = useState<UserRole>('guest');
   const [isLoaded, setIsLoaded] = useState(false);
 
@@ -185,13 +178,6 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
   // Refs for race-condition prevention and stomping defense
   const isIncomingUpdate = useRef(false);
-  // Highest state version we have seen, and the version the current theme came from.
-  // A stale serverless instance must never repaint an older theme over a newer one.
-  const serverVersionRef = useRef(0);
-  // Always-current theme, so a background write can never persist a stale copy.
-  const themeRef = useRef<ThemeSettings>(theme);
-  const themeVersionRef = useRef(0);
-  useEffect(() => { themeRef.current = theme; }, [theme]);
   const broadcastChannelRef = useRef<BroadcastChannel | null>(null);
   const completedSessionsRef = useRef<Set<string>>(new Set());
   const hasPendingChangesRef = useRef(false);
@@ -253,10 +239,6 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
           if (parsed.currentShift) setCurrentShift(parsed.currentShift);
           if (parsed.settings) setSettings(parsed.settings);
           if (parsed.auth) setAuthSettings(parsed.auth);
-          if (parsed.theme) {
-            setTheme(parsed.theme);
-            applyThemeToDocument(parsed.theme);
-          }
         }
       }
     } catch (e) {
@@ -324,11 +306,6 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       });
   }, []);
 
-  // 3. Theme sync to DOM
-  useEffect(() => {
-    applyThemeToDocument(theme);
-  }, [theme]);
-
   // 4. Construct live state payload
   const getCurrentPayload = useCallback(() => {
     return {
@@ -342,10 +319,9 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       tournaments,
       currentShift,
       settings,
-      theme,
       _updatedAt: Date.now(),
     };
-  }, [devices, games, menuItems, sessions, expenses, customers, maintenance, tournaments, currentShift, settings, theme]);
+  }, [devices, games, menuItems, sessions, expenses, customers, maintenance, tournaments, currentShift, settings]);
 
   // 5. Server Push Engine (With Retry & Offline Support)
   const pushToServer = useCallback(async (customPayload?: any) => {
@@ -413,7 +389,7 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   }, [pushToServer]);
 
   // 8. Smart Server State Merger (Never stomps on local mutations)
-  const applyServerState = useCallback((incoming: any, authoritativeSessionIds?: string[], opts?: { allowTheme?: boolean }) => {
+  const applyServerState = useCallback((incoming: any, authoritativeSessionIds?: string[]) => {
     if (!incoming || typeof incoming !== 'object') return;
 
     // Protection: If local changes happened within 10 seconds and have not synced, do not overwrite sessions!
@@ -512,19 +488,6 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       if (Array.isArray(incoming.tournaments)) setTournaments(incoming.tournaments);
       if (incoming.currentShift) setCurrentShift(incoming.currentShift);
       if (incoming.settings) setSettings(incoming.settings);
-      const incomingVersion = typeof incoming.version === 'number' ? incoming.version : 0;
-      if (typeof incoming.version === 'number') {
-        serverVersionRef.current = Math.max(serverVersionRef.current, incomingVersion);
-      }
-      // Single source of truth: the highest version wins. Without this, a poll
-      // answered by another serverless instance that still holds the previous
-      // theme repaints the app and the colours oscillate.
-      const allowTheme = opts?.allowTheme !== false;
-      if (allowTheme && incoming.theme && incomingVersion >= themeVersionRef.current) {
-        themeVersionRef.current = incomingVersion;
-        setTheme(incoming.theme);
-        applyThemeToDocument(incoming.theme);
-      }
     }
 
     setIsLoaded(true);
@@ -543,12 +506,11 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         currentShift: incoming.currentShift || currentShift,
         settings: incoming.settings || settings,
         auth: undefined,
-        theme: themeRef.current,
         _updatedAt: Date.now(),
       };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(mergedPayload));
     } catch {}
-  }, [authSettings, currentShift, customers, expenses, games, maintenance, menuItems, settings, theme, tournaments]);
+  }, [authSettings, currentShift, customers, expenses, games, maintenance, menuItems, settings, tournaments]);
 
   // 9. Sync & Event Source Initialization
   useEffect(() => {
@@ -561,7 +523,7 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         const bc = new BroadcastChannel('clash_realtime_sync');
         bc.onmessage = (event) => {
           if (event.data) {
-            applyServerState(event.data, undefined, { allowTheme: false });
+            applyServerState(event.data);
           }
         };
         broadcastChannelRef.current = bc;
@@ -585,11 +547,7 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       eventSource.onmessage = (event) => {
         try {
           const parsed = JSON.parse(event.data);
-          // Two serverless instances can broadcast their own copy of the state;
-          // letting them repaint the theme is what made the colours oscillate.
-          // The theme is adopted once at load, then only the device that changed
-          // it decides.
-          applyServerState(parsed, undefined, { allowTheme: false });
+          applyServerState(parsed);
         } catch {}
       };
     } catch {}
@@ -599,11 +557,7 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       fetch('/api/lounge')
         .then((res) => res.json())
         .then((data) => {
-          // The theme is not live data: a poll answered by a different
-          // serverless instance may still hold the previous colours, so the
-          // heartbeat is never allowed to repaint it. Only a real change
-          // (push/SSE or the first load) may.
-          applyServerState(data, undefined, { allowTheme: false });
+          applyServerState(data);
         })
         .catch(() => {
           setSyncStatus('offline');
@@ -648,7 +602,7 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
     // 4. Trigger debounced background sync
     debouncedPushToServer(payload);
-  }, [devices, games, menuItems, sessions, expenses, customers, maintenance, tournaments, currentShift, settings, authSettings, theme, isLoaded, getCurrentPayload, debouncedPushToServer]);
+  }, [devices, games, menuItems, sessions, expenses, customers, maintenance, tournaments, currentShift, settings, authSettings, isLoaded, getCurrentPayload, debouncedPushToServer]);
 
   // ==========================================
   // STATE ACTION METHODS
@@ -1236,28 +1190,6 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     setSettings((prev) => ({ ...prev, ...newSettings }));
   };
 
-  const updateTheme = (newTheme: Partial<ThemeSettings>) => {
-    setTheme((prev) => {
-      const updated = { ...prev, ...newTheme };
-      applyThemeToDocument(updated);
-      return updated;
-    });
-    // A local choice outranks every state version we already know about; only a
-    // strictly newer server state (our own write landing) may replace it.
-    themeVersionRef.current = Math.max(themeVersionRef.current, serverVersionRef.current);
-    hasPendingChangesRef.current = true;
-    lastMutationTimeRef.current = Date.now();
-    // Persist the choice straight away: the pre-hydration script in the layout
-    // reads this copy, so the next load paints the chosen colours immediately.
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      const stored = raw ? JSON.parse(raw) : {};
-      stored.theme = { ...(stored.theme || {}), ...newTheme };
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(stored));
-    } catch {}
-    debouncedPushToServer();
-  };
-
   // Auth Operations
   const login = async (password: string) => {
     if (!password) {
@@ -1354,7 +1286,6 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       tournaments,
       currentShift,
       settings,
-      theme,
       exportedAt: new Date().toISOString(),
       version: 1,
     };
@@ -1381,8 +1312,6 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         currentShift,
         settings,
         updateSettings,
-        theme,
-        updateTheme,
         currentRole,
         authSettings,
         login,

@@ -92,11 +92,11 @@ export const CafePOS: React.FC = () => {
   return (
     <div className="space-y-6 text-[#DEDEDE]">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#4D4D4D]/60">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#333333]/60">
         <div>
           <div className="flex items-baseline gap-2">
             <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white flex items-baseline">
-              Clash<span className="text-[#F25623]">.</span>
+              Clash<span className="text-white">.</span>
             </h1>
             <span className="text-xs font-bold text-[#8C8C8C] uppercase tracking-wider">Cafe & POS</span>
           </div>
@@ -107,7 +107,7 @@ export const CafePOS: React.FC = () => {
 
         <button
           onClick={() => setShowAddItemModal(true)}
-          className="px-4 py-2.5 rounded-full bg-[#F25623] hover:bg-[#E04816] text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-md shadow-[#F25623]/25 transition-all active:scale-95 cursor-pointer"
+          className="px-4 py-2.5 rounded-full bg-white hover:bg-[#E5E5E5] text-black font-bold text-xs flex items-center justify-center gap-1.5 shadow-md shadow-black/30 transition-all active:scale-95 cursor-pointer"
         >
           <Plus className="w-4 h-4" />
           <span>Add Menu Item</span>
@@ -128,7 +128,7 @@ export const CafePOS: React.FC = () => {
                 placeholder="Search menu items..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pr-3 pl-10 py-2.5 rounded-xl bg-[#1E1E1E] border border-[#4D4D4D] text-white text-xs placeholder-[#8C8C8C] focus:outline-none focus:border-[#F25623] transition-colors"
+                className="w-full pr-3 pl-10 py-2.5 rounded-xl bg-[#141414] border border-[#333333] text-white text-xs placeholder-[#8C8C8C] focus:outline-none focus:border-white transition-colors"
               />
             </div>
 
@@ -139,8 +139,8 @@ export const CafePOS: React.FC = () => {
                   onClick={() => setSelectedCategory(c.id)}
                   className={`px-3.5 py-2 rounded-xl font-bold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
                     selectedCategory === c.id
-                      ? 'bg-[#F25623] text-white shadow-sm shadow-[#F25623]/30'
-                      : 'bg-[#1E1E1E] border border-[#4D4D4D] text-[#8C8C8C] hover:text-white hover:bg-[#252525]'
+                      ? 'bg-white text-black shadow-sm shadow-white/20'
+                      : 'bg-[#141414] border border-[#333333] text-[#8C8C8C] hover:text-white hover:bg-[#252525]'
                   }`}
                 >
                   {c.label}
@@ -151,7 +151,7 @@ export const CafePOS: React.FC = () => {
 
           {/* Items Grid */}
           {filteredItems.length === 0 ? (
-            <div className="text-center py-16 bg-[#1E1E1E] rounded-3xl border border-[#4D4D4D]/60 p-8 space-y-3">
+            <div className="text-center py-16 bg-[#141414] rounded-3xl border border-[#333333]/60 p-8 space-y-3">
               <Coffee className="w-10 h-10 text-[#8C8C8C] mx-auto opacity-50" />
               <div className="text-white font-bold text-sm">No menu items found</div>
               <p className="text-xs text-[#8C8C8C]">
@@ -166,7 +166,7 @@ export const CafePOS: React.FC = () => {
                 return (
                   <div
                     key={item.id}
-                    className="p-4 rounded-2xl bg-[#1E1E1E] border border-[#4D4D4D] shadow-lg flex flex-col justify-between hover:border-[#8C8C8C] transition-all"
+                    className="p-4 rounded-2xl bg-[#141414] border border-[#333333] shadow-lg flex flex-col justify-between hover:border-[#8C8C8C] transition-all"
                   >
                     <div className="flex items-start justify-between">
                       <div>
@@ -184,16 +184,16 @@ export const CafePOS: React.FC = () => {
                         </span>
                       </div>
 
-                      <div className="text-sm text-[#F25623] font-black">
+                      <div className="text-sm text-white font-black">
                         {formatCurrency(item.price)}
                       </div>
                     </div>
 
-                    <div className="mt-4 pt-3 border-t border-[#4D4D4D]/50 flex items-center justify-between">
+                    <div className="mt-4 pt-3 border-t border-[#333333]/50 flex items-center justify-between">
                       {deleteMenuItem && (
                         <button
                           onClick={() => deleteMenuItem(item.id)}
-                          className="text-[#8C8C8C] hover:text-rose-400 p-1 text-xs transition-colors"
+                          className="text-[#8C8C8C] hover:text-[#F87171] p-1 text-xs transition-colors"
                           title="Delete item"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -204,14 +204,14 @@ export const CafePOS: React.FC = () => {
                           <div className="flex items-center gap-2">
                             <button
                               onClick={() => removeFromCart(item.id)}
-                              className="w-7 h-7 rounded-lg bg-[#2A2A2A] hover:bg-[#333333] border border-[#4D4D4D] flex items-center justify-center text-[#DEDEDE] cursor-pointer"
+                              className="w-7 h-7 rounded-lg bg-[#1F1F1F] hover:bg-[#333333] border border-[#333333] flex items-center justify-center text-[#DEDEDE] cursor-pointer"
                             >
                               <Minus className="w-3.5 h-3.5" />
                             </button>
                             <span className="font-bold text-xs text-white px-1">{inCart.quantity}</span>
                             <button
                               onClick={() => addToCart(item.id)}
-                              className="w-7 h-7 rounded-lg bg-[#F25623] hover:bg-[#E04816] flex items-center justify-center text-white shadow-sm cursor-pointer"
+                              className="w-7 h-7 rounded-lg bg-white hover:bg-[#E5E5E5] flex items-center justify-center text-black shadow-sm cursor-pointer"
                             >
                               <Plus className="w-3.5 h-3.5" />
                             </button>
@@ -219,7 +219,7 @@ export const CafePOS: React.FC = () => {
                         ) : (
                           <button
                             onClick={() => addToCart(item.id)}
-                            className="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-colors bg-[#242424] hover:bg-[#F25623] hover:text-white text-[#DEDEDE] border border-[#4D4D4D] cursor-pointer flex items-center gap-1"
+                            className="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-colors bg-[#1A1A1A] hover:bg-white hover:text-white text-[#DEDEDE] border border-[#333333] cursor-pointer flex items-center gap-1"
                           >
                             <Plus className="w-3 h-3" />
                             <span>Add to Order</span>
@@ -235,10 +235,10 @@ export const CafePOS: React.FC = () => {
         </div>
 
         {/* Takeaway Cart Panel */}
-        <div className="bg-[#1E1E1E] p-6 rounded-3xl border border-[#4D4D4D] shadow-2xl h-fit space-y-4">
-          <div className="flex items-center justify-between pb-3 border-b border-[#4D4D4D]/60">
+        <div className="bg-[#141414] p-6 rounded-3xl border border-[#333333] shadow-2xl h-fit space-y-4">
+          <div className="flex items-center justify-between pb-3 border-b border-[#333333]/60">
             <h2 className="font-bold text-base text-white">Takeaway Order</h2>
-            <span className="text-xs text-[#F25623] font-bold bg-[#F25623]/10 px-2.5 py-0.5 rounded-full border border-[#F25623]/20">
+            <span className="text-xs text-black font-bold bg-white/5 px-2.5 py-0.5 rounded-full border border-white/20">
               {cart.length} items
             </span>
           </div>
@@ -250,13 +250,13 @@ export const CafePOS: React.FC = () => {
               placeholder="Takeaway Customer"
               value={customerName}
               onChange={(e) => setCustomerName(e.target.value)}
-              className="w-full p-2.5 rounded-xl bg-[#242424] border border-[#4D4D4D] text-white text-xs placeholder-[#8C8C8C] focus:outline-none focus:border-[#F25623]"
+              className="w-full p-2.5 rounded-xl bg-[#1A1A1A] border border-[#333333] text-white text-xs placeholder-[#8C8C8C] focus:outline-none focus:border-white"
             />
           </div>
 
           <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
             {cart.length === 0 ? (
-              <div className="text-center py-8 text-xs text-[#8C8C8C] border border-dashed border-[#4D4D4D] rounded-2xl">
+              <div className="text-center py-8 text-xs text-[#8C8C8C] border border-dashed border-[#333333] rounded-2xl">
                 Click &quot;Add to Order&quot; to start a sale
               </div>
             ) : (
@@ -266,24 +266,24 @@ export const CafePOS: React.FC = () => {
                 return (
                   <div
                     key={c.menuItemId}
-                    className="flex items-center justify-between p-3 rounded-2xl bg-[#242424] border border-[#4D4D4D]/60 text-xs"
+                    className="flex items-center justify-between p-3 rounded-2xl bg-[#1A1A1A] border border-[#333333]/60 text-xs"
                   >
                     <div>
                       <div className="font-bold text-white">{item.name}</div>
-                      <div className="text-[11px] text-[#F25623]">{formatCurrency(item.price * c.quantity)}</div>
+                      <div className="text-[11px] text-white">{formatCurrency(item.price * c.quantity)}</div>
                     </div>
 
                     <div className="flex items-center gap-2">
                       <button
                         onClick={() => removeFromCart(c.menuItemId)}
-                        className="w-6 h-6 rounded-lg bg-[#1E1E1E] border border-[#4D4D4D] text-[#8C8C8C] hover:text-white flex items-center justify-center cursor-pointer"
+                        className="w-6 h-6 rounded-lg bg-[#141414] border border-[#333333] text-[#8C8C8C] hover:text-white flex items-center justify-center cursor-pointer"
                       >
                         <Minus className="w-3 h-3" />
                       </button>
                       <span className="font-bold text-white">{c.quantity}</span>
                       <button
                         onClick={() => addToCart(c.menuItemId)}
-                        className="w-6 h-6 rounded-lg bg-[#F25623] hover:bg-[#E04816] text-white flex items-center justify-center cursor-pointer"
+                        className="w-6 h-6 rounded-lg bg-white hover:bg-[#E5E5E5] text-black flex items-center justify-center cursor-pointer"
                       >
                         <Plus className="w-3 h-3" />
                       </button>
@@ -294,7 +294,7 @@ export const CafePOS: React.FC = () => {
             )}
           </div>
 
-          <div className="pt-3 border-t border-[#4D4D4D]/60 space-y-3">
+          <div className="pt-3 border-t border-[#333333]/60 space-y-3">
             <div>
               <label className="block text-xs font-semibold text-[#DEDEDE] mb-1.5">Payment Method:</label>
               <div className="grid grid-cols-3 gap-2">
@@ -305,8 +305,8 @@ export const CafePOS: React.FC = () => {
                     onClick={() => setPaymentMethod(method)}
                     className={`py-2 rounded-xl border text-[11px] font-medium transition-colors cursor-pointer ${
                       paymentMethod === method
-                        ? 'border-[#F25623] bg-[#F25623] text-white font-bold'
-                        : 'border-[#4D4D4D] bg-[#242424] text-[#8C8C8C] hover:text-white'
+                        ? 'border-white bg-white text-black font-bold'
+                        : 'border-[#333333] bg-[#1A1A1A] text-[#8C8C8C] hover:text-white'
                     }`}
                   >
                     {method === 'cash' ? 'Cash' : method === 'card' ? 'Card' : 'Vodafone'}
@@ -317,7 +317,7 @@ export const CafePOS: React.FC = () => {
 
             <div className="flex justify-between items-center text-sm font-black text-white">
               <span>Total:</span>
-              <span className="text-[#F25623] text-lg">{formatCurrency(cartTotal)}</span>
+              <span className="text-white text-lg">{formatCurrency(cartTotal)}</span>
             </div>
 
             <button
@@ -325,8 +325,8 @@ export const CafePOS: React.FC = () => {
               disabled={cart.length === 0}
               className={`w-full py-3 rounded-2xl font-black text-xs flex items-center justify-center gap-1.5 shadow-lg transition-all ${
                 cart.length > 0
-                  ? 'bg-[#F25623] hover:bg-[#E04816] text-white shadow-[#F25623]/25 active:scale-98 cursor-pointer'
-                  : 'bg-[#242424] text-[#8C8C8C] cursor-not-allowed border border-[#4D4D4D]/40'
+                  ? 'bg-white hover:bg-[#E5E5E5] text-black shadow-black/30 active:scale-98 cursor-pointer'
+                  : 'bg-[#1A1A1A] text-[#8C8C8C] cursor-not-allowed border border-[#333333]/40'
               }`}
             >
               <Check className="w-4 h-4" />
@@ -340,8 +340,8 @@ export const CafePOS: React.FC = () => {
       {/* MODAL: ADD MENU ITEM */}
       {showAddItemModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-md animate-in fade-in duration-150">
-          <div className="w-full max-w-md bg-[#1E1E1E] rounded-3xl border border-[#4D4D4D] shadow-2xl p-6 space-y-4 text-[#DEDEDE]">
-            <div className="flex items-center justify-between pb-3 border-b border-[#4D4D4D]/60">
+          <div className="w-full max-w-md bg-[#141414] rounded-3xl border border-[#333333] shadow-2xl p-6 space-y-4 text-[#DEDEDE]">
+            <div className="flex items-center justify-between pb-3 border-b border-[#333333]/60">
               <h3 className="text-base font-bold text-white">Add New Menu Item</h3>
               <button
                 onClick={() => setShowAddItemModal(false)}
@@ -360,7 +360,7 @@ export const CafePOS: React.FC = () => {
                   placeholder="e.g. شاي، قهوة تركي، بيبسي، كابتشينو..."
                   value={newItemName}
                   onChange={(e) => setNewItemName(e.target.value)}
-                  className="w-full p-2.5 rounded-xl bg-[#242424] border border-[#4D4D4D] text-white text-xs placeholder-[#8C8C8C] focus:outline-none focus:border-[#F25623]"
+                  className="w-full p-2.5 rounded-xl bg-[#1A1A1A] border border-[#333333] text-white text-xs placeholder-[#8C8C8C] focus:outline-none focus:border-white"
                 />
               </div>
 
@@ -369,7 +369,7 @@ export const CafePOS: React.FC = () => {
                 <select
                   value={newItemCategory}
                   onChange={(e) => setNewItemCategory(e.target.value as MenuItem['category'])}
-                  className="w-full p-2.5 rounded-xl bg-[#242424] border border-[#4D4D4D] text-white text-xs focus:outline-none focus:border-[#F25623]"
+                  className="w-full p-2.5 rounded-xl bg-[#1A1A1A] border border-[#333333] text-white text-xs focus:outline-none focus:border-white"
                 >
                   <option value="hot">مشروبات ساخنة (Hot)</option>
                   <option value="cold">مشروبات باردة (Cold)</option>
@@ -388,7 +388,7 @@ export const CafePOS: React.FC = () => {
                   placeholder="مثال: 15"
                   value={newItemPrice || ''}
                   onChange={(e) => setNewItemPrice(Number(e.target.value))}
-                  className="w-full p-2.5 rounded-xl bg-[#242424] border border-[#4D4D4D] text-white text-sm font-bold focus:outline-none focus:border-[#F25623]"
+                  className="w-full p-2.5 rounded-xl bg-[#1A1A1A] border border-[#333333] text-white text-sm font-bold focus:outline-none focus:border-white"
                 />
               </div>
 
@@ -396,13 +396,13 @@ export const CafePOS: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setShowAddItemModal(false)}
-                  className="flex-1 py-2.5 rounded-full border border-[#4D4D4D] bg-[#242424] text-[#8C8C8C] hover:text-white text-xs font-semibold cursor-pointer"
+                  className="flex-1 py-2.5 rounded-full border border-[#333333] bg-[#1A1A1A] text-[#8C8C8C] hover:text-white text-xs font-semibold cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 py-2.5 rounded-full bg-[#F25623] hover:bg-[#E04816] text-white text-xs font-bold shadow-md shadow-[#F25623]/25 cursor-pointer"
+                  className="flex-1 py-2.5 rounded-full bg-white hover:bg-[#E5E5E5] text-black text-xs font-bold shadow-md shadow-black/30 cursor-pointer"
                 >
                   Save Item
                 </button>

@@ -14,7 +14,7 @@ import type { NavItem } from './navItems';
 export const NavbarPill: React.FC<{ items: NavItem[] }> = ({ items }) => (
   <nav
     aria-label="Bottom Navigation"
-    className="fixed left-1/2 z-30 flex -translate-x-1/2 items-center gap-1 rounded-full border border-[#4D4D4D] bg-[#1E1E1E]/95 px-2 py-2 shadow-2xl shadow-black/70 backdrop-blur-xl"
+    className="fixed left-1/2 z-30 flex -translate-x-1/2 items-center gap-1 rounded-full border border-[#333333] bg-[#141414]/95 px-2 py-2 shadow-2xl shadow-black/70 backdrop-blur-xl"
     style={{ bottom: 'calc(0.75rem + env(safe-area-inset-bottom))', maxWidth: 'calc(100% - 1.25rem)' }}
   >
     {items.map((item) => {
@@ -30,13 +30,13 @@ export const NavbarPill: React.FC<{ items: NavItem[] }> = ({ items }) => (
             item.active
               ? 'text-white'
               : item.switchView
-              ? 'text-[#8C8C8C] hover:text-[#F25623] hover:bg-[#2A2A2A]'
-              : 'text-[#8C8C8C] hover:text-white hover:bg-[#2A2A2A]'
+              ? 'text-[#8C8C8C] hover:text-white hover:bg-[#1F1F1F]'
+              : 'text-[#8C8C8C] hover:text-white hover:bg-[#1F1F1F]'
           }`}
         >
           <Icon className="w-5 h-5" />
           {item.active && (
-            <span className="absolute bottom-1 h-1 w-1 rounded-full bg-[#F25623]" aria-hidden="true" />
+            <span className="absolute bottom-1 h-1 w-1 rounded-full bg-white" aria-hidden="true" />
           )}
         </Link>
       );

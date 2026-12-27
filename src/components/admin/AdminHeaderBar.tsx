@@ -1,15 +1,13 @@
 'use client';
 
 import React, { useState } from 'react';
-import { ShieldCheck, Lock, Palette, CloudOff } from 'lucide-react';
+import { ShieldCheck, Lock, CloudOff } from 'lucide-react';
 import { useLounge } from '../../context/LoungeContext';
 import { ITControlModal } from './ITControlModal';
-import { ThemeCustomizerModal } from './ThemeCustomizerModal';
 
 export const AdminHeaderBar: React.FC = () => {
   const { currentRole, logout, syncStatus, forceSync } = useLounge();
   const [showITModal, setShowITModal] = useState(false);
-  const [showThemeModal, setShowThemeModal] = useState(false);
 
   return (
     <>
@@ -33,7 +31,7 @@ export const AdminHeaderBar: React.FC = () => {
           {currentRole === 'it' && (
             <button
               onClick={() => setShowITModal(true)}
-              className="p-1.5 text-[#8C8C8C] hover:text-[#DEDEDE] hover:bg-[#242424] rounded-lg transition-colors cursor-pointer"
+              className="p-1.5 text-[#8C8C8C] hover:text-[#DEDEDE] hover:bg-[#1A1A1A] rounded-lg transition-colors cursor-pointer"
               title="IT Master control panel"
               aria-label="IT Master control panel"
             >
@@ -41,19 +39,11 @@ export const AdminHeaderBar: React.FC = () => {
             </button>
           )}
           
-          {/* Theme & Colors button */}
-          <button
-            onClick={() => setShowThemeModal(true)}
-            className="p-1.5 text-[#8C8C8C] hover:text-[#F25623] hover:bg-[#242424] rounded-lg transition-colors cursor-pointer"
-            title="Customize System Colors & Theme"
-          >
-            <Palette className="w-4 h-4" />
-          </button>
 
           {/* Lock button */}
           <button
             onClick={logout}
-            className="p-1.5 text-[#8C8C8C] hover:text-rose-400 hover:bg-[#242424] rounded-lg transition-colors cursor-pointer"
+            className="p-1.5 text-[#8C8C8C] hover:text-[#F87171] hover:bg-[#1A1A1A] rounded-lg transition-colors cursor-pointer"
             title="Lock System / Logout"
           >
             <Lock className="w-4 h-4" />
@@ -62,7 +52,6 @@ export const AdminHeaderBar: React.FC = () => {
       </div>
 
       {showITModal && <ITControlModal onClose={() => setShowITModal(false)} />}
-      {showThemeModal && <ThemeCustomizerModal onClose={() => setShowThemeModal(false)} />}
     </>
   );
 };

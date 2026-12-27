@@ -25,11 +25,11 @@ export const DigitalMenu: React.FC = () => {
   return (
     <div className="space-y-6 text-[#DEDEDE]">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#4D4D4D]/60">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#333333]/60">
         <div>
           <div className="flex items-baseline gap-2">
             <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white flex items-baseline">
-              Clash<span className="text-[#F25623]">.</span>
+              Clash<span className="text-white">.</span>
             </h1>
             <span className="text-xs font-bold text-[#8C8C8C] uppercase tracking-wider">Cafe Menu</span>
           </div>
@@ -47,8 +47,8 @@ export const DigitalMenu: React.FC = () => {
             onClick={() => setActiveCategory(c.id)}
             className={`px-4 py-2 rounded-xl font-bold whitespace-nowrap shrink-0 transition-all ${
               activeCategory === c.id
-                ? 'bg-[#F25623] text-white shadow-sm shadow-[#F25623]/30'
-                : 'bg-[#1E1E1E] border border-[#4D4D4D] text-[#8C8C8C] hover:text-white hover:bg-[#252525]'
+                ? 'bg-white text-black shadow-sm shadow-white/20'
+                : 'bg-[#141414] border border-[#333333] text-[#8C8C8C] hover:text-white hover:bg-[#252525]'
             }`}
           >
             {c.label}
@@ -61,7 +61,7 @@ export const DigitalMenu: React.FC = () => {
         {filteredItems.map((item) => (
           <div
             key={item.id}
-            className="p-5 rounded-3xl bg-[#1E1E1E] border border-[#4D4D4D] shadow-xl flex items-center justify-between gap-4 hover:border-[#8C8C8C] transition-all"
+            className="p-5 rounded-3xl bg-[#141414] border border-[#333333] shadow-xl flex items-center justify-between gap-4 hover:border-[#8C8C8C] transition-all"
           >
             <div>
               <h3 className="font-bold text-sm text-white">{item.name}</h3>
@@ -78,7 +78,7 @@ export const DigitalMenu: React.FC = () => {
               </p>
             </div>
 
-            <div className="text-base font-black text-[#F25623]">
+            <div className="text-base font-black text-white">
               {formatCurrency(item.price)}
             </div>
           </div>

@@ -44,10 +44,10 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ session, onClose }
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-md">
-      <div className="w-full max-w-md max-h-[85vh] flex flex-col bg-[#1E1E1E] rounded-3xl border border-[#4D4D4D] shadow-2xl overflow-hidden text-[#DEDEDE]">
+      <div className="w-full max-w-md max-h-[85vh] flex flex-col bg-[#141414] rounded-3xl border border-[#333333] shadow-2xl overflow-hidden text-[#DEDEDE]">
         
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[#4D4D4D]/70 bg-[#242424]/60">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-[#333333]/70 bg-[#1A1A1A]/60">
           <div>
             <h2 className="text-base font-bold text-white">
               {isCompleted ? 'Session Completed' : 'Session Checkout'}
@@ -58,7 +58,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ session, onClose }
           </div>
           <button
             onClick={onClose}
-            className="text-[#DEDEDE] hover:text-white p-1.5 rounded-xl hover:bg-[#2A2A2A] transition-colors"
+            className="text-[#DEDEDE] hover:text-white p-1.5 rounded-xl hover:bg-[#1F1F1F] transition-colors"
           >
             <X className="w-4 h-4" />
           </button>
@@ -70,7 +70,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ session, onClose }
           {/* Minimal Thermal Receipt */}
           <div
             id="thermal-receipt"
-            className="p-5 rounded-2xl border border-[#4D4D4D] bg-white text-zinc-900 font-mono text-xs space-y-3 shadow-sm"
+            className="p-5 rounded-2xl border border-[#333333] bg-white text-zinc-900 font-mono text-xs space-y-3 shadow-sm"
           >
             <div className="text-center border-b border-dashed border-zinc-300 pb-3">
               <h3 className="font-bold text-base text-black tracking-wider">CLASH</h3>
@@ -135,7 +135,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ session, onClose }
                 <span>{formatCurrency(stats.timeCost + stats.ordersCost)}</span>
               </div>
               {discount > 0 && (
-                <div className="flex justify-between text-rose-600 font-semibold">
+                <div className="flex justify-between text-[#A3A3A3] font-semibold">
                   <span>Discount:</span>
                   <span>- {formatCurrency(discount)}</span>
                 </div>
@@ -155,7 +155,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ session, onClose }
           {!isCompleted && (
             <div className="space-y-4">
               {/* Discount Input */}
-              <div className="flex items-center justify-between p-3.5 rounded-2xl bg-[#242424] border border-[#4D4D4D]">
+              <div className="flex items-center justify-between p-3.5 rounded-2xl bg-[#1A1A1A] border border-[#333333]">
                 <div>
                   <span className="text-xs font-medium text-[#DEDEDE] block">Discount (EGP):</span>
                   <span className="text-[10px] text-[#8C8C8C]">Max: {formatCurrency(stats.timeCost + stats.ordersCost)}</span>
@@ -171,7 +171,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ session, onClose }
                       const val = Math.max(0, Number(e.target.value) || 0);
                       setDiscount(Math.min(subtotal, val));
                     }}
-                    className="w-20 px-2.5 py-1 rounded-xl bg-[#1E1E1E] border border-[#4D4D4D] text-center text-xs font-bold text-white focus:outline-none focus:border-[#F25623]"
+                    className="w-20 px-2.5 py-1 rounded-xl bg-[#141414] border border-[#333333] text-center text-xs font-bold text-white focus:outline-none focus:border-white"
                   />
                   <span className="text-xs text-[#8C8C8C]">EGP</span>
                 </div>
@@ -186,8 +186,8 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ session, onClose }
                     onClick={() => setPaymentMethod('cash')}
                     className={`py-2 rounded-xl border text-xs font-medium transition-colors ${
                       paymentMethod === 'cash'
-                        ? 'border-[#F25623] bg-[#F25623] text-white font-bold shadow-sm shadow-[#F25623]/25'
-                        : 'border-[#4D4D4D] bg-[#242424] text-[#8C8C8C] hover:text-white'
+                        ? 'border-white bg-white text-black font-bold shadow-sm shadow-black/30'
+                        : 'border-[#333333] bg-[#1A1A1A] text-[#8C8C8C] hover:text-white'
                     }`}
                   >
                     Cash
@@ -198,8 +198,8 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ session, onClose }
                     onClick={() => setPaymentMethod('vodafone_cash')}
                     className={`py-2 rounded-xl border text-xs font-medium transition-colors ${
                       paymentMethod === 'vodafone_cash'
-                        ? 'border-[#F25623] bg-[#F25623] text-white font-bold shadow-sm shadow-[#F25623]/25'
-                        : 'border-[#4D4D4D] bg-[#242424] text-[#8C8C8C] hover:text-white'
+                        ? 'border-white bg-white text-black font-bold shadow-sm shadow-black/30'
+                        : 'border-[#333333] bg-[#1A1A1A] text-[#8C8C8C] hover:text-white'
                     }`}
                   >
                     Vodafone Cash
@@ -210,8 +210,8 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ session, onClose }
                     onClick={() => setPaymentMethod('card')}
                     className={`py-2 rounded-xl border text-xs font-medium transition-colors ${
                       paymentMethod === 'card'
-                        ? 'border-[#F25623] bg-[#F25623] text-white font-bold shadow-sm shadow-[#F25623]/25'
-                        : 'border-[#4D4D4D] bg-[#242424] text-[#8C8C8C] hover:text-white'
+                        ? 'border-white bg-white text-black font-bold shadow-sm shadow-black/30'
+                        : 'border-[#333333] bg-[#1A1A1A] text-[#8C8C8C] hover:text-white'
                     }`}
                   >
                     Card
@@ -224,10 +224,10 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ session, onClose }
         </div>
 
         {/* Footer */}
-        <div className="px-6 py-4 border-t border-[#4D4D4D]/70 flex items-center justify-between gap-3 bg-[#242424]/60">
+        <div className="px-6 py-4 border-t border-[#333333]/70 flex items-center justify-between gap-3 bg-[#1A1A1A]/60">
           <button
             onClick={handlePrint}
-            className="py-2.5 px-4 rounded-full border border-[#4D4D4D] bg-[#242424] hover:bg-[#2E2E2E] text-[#DEDEDE] text-xs font-medium flex items-center gap-1.5 transition-colors"
+            className="py-2.5 px-4 rounded-full border border-[#333333] bg-[#1A1A1A] hover:bg-[#2E2E2E] text-[#DEDEDE] text-xs font-medium flex items-center gap-1.5 transition-colors"
           >
             <Printer className="w-4 h-4" />
             <span>Print</span>
@@ -236,7 +236,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ session, onClose }
           {!isCompleted ? (
             <button
               onClick={handleCheckout}
-              className="py-2.5 px-6 rounded-full bg-[#F25623] hover:bg-[#E04816] text-white text-xs font-bold flex items-center gap-1.5 shadow-md shadow-[#F25623]/25 transition-colors"
+              className="py-2.5 px-6 rounded-full bg-white hover:bg-[#E5E5E5] text-black text-xs font-bold flex items-center gap-1.5 shadow-md shadow-black/30 transition-colors"
             >
               <Check className="w-4 h-4" />
               <span>Complete & Pay ({formatCurrency(stats.grandTotal)})</span>
@@ -244,7 +244,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ session, onClose }
           ) : (
             <button
               onClick={onClose}
-              className="py-2.5 px-6 rounded-full bg-[#F25623] hover:bg-[#E04816] text-white text-xs font-bold transition-colors"
+              className="py-2.5 px-6 rounded-full bg-white hover:bg-[#E5E5E5] text-black text-xs font-bold transition-colors"
             >
               Close
             </button>

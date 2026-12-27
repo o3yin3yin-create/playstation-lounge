@@ -111,14 +111,14 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-md animate-in fade-in duration-150">
-      <div className="w-full max-w-md max-h-[85vh] flex flex-col bg-[#1E1E1E] border border-[#4D4D4D] rounded-3xl shadow-2xl overflow-hidden text-[#DEDEDE]">
+      <div className="w-full max-w-md max-h-[85vh] flex flex-col bg-[#141414] border border-[#333333] rounded-3xl shadow-2xl overflow-hidden text-[#DEDEDE]">
         
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[#4D4D4D]/70 bg-[#242424]/60">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-[#333333]/70 bg-[#1A1A1A]/60">
           <div>
             <div className="flex items-center gap-2">
               <h2 className="text-lg font-bold text-white tracking-tight">{device.name}</h2>
-              <span className="text-[10px] px-2.5 py-0.5 rounded-full bg-[#2E2E2E] border border-[#4D4D4D] text-[#DEDEDE] font-semibold">
+              <span className="text-[10px] px-2.5 py-0.5 rounded-full bg-[#2E2E2E] border border-[#333333] text-[#DEDEDE] font-semibold">
                 {device.type === 'VIP_ROOM' ? (device.vipConsoleType ? `VIP • ${device.vipConsoleType}` : 'VIP') : device.type}
               </span>
             </div>
@@ -129,7 +129,7 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
             <button
               onClick={() => setIsSettingsOpen(!isSettingsOpen)}
               className={`p-2 rounded-xl transition-colors ${
-                isSettingsOpen ? 'bg-[#F25623] text-white' : 'text-[#DEDEDE] hover:bg-[#2A2A2A]'
+                isSettingsOpen ? 'bg-white text-black' : 'text-[#DEDEDE] hover:bg-[#1F1F1F]'
               }`}
               title="Device Rates & Settings"
             >
@@ -137,7 +137,7 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
             </button>
             <button
               onClick={onClose}
-              className="p-2 rounded-xl text-[#DEDEDE] hover:text-white hover:bg-[#2A2A2A] transition-colors"
+              className="p-2 rounded-xl text-[#DEDEDE] hover:text-white hover:bg-[#1F1F1F] transition-colors"
             >
               <X className="w-4 h-4" />
             </button>
@@ -153,7 +153,7 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
               <div className="text-xs font-semibold text-[#DEDEDE]">Device Hourly Rates & Settings:</div>
               
               <div className="grid grid-cols-2 gap-3">
-                <div className="p-3 rounded-2xl bg-[#242424] border border-[#4D4D4D]">
+                <div className="p-3 rounded-2xl bg-[#1A1A1A] border border-[#333333]">
                   <label className="block text-[11px] text-[#8C8C8C] mb-1">Single Rate (EGP/h):</label>
                   <input
                     type="number"
@@ -164,7 +164,7 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
                   />
                 </div>
 
-                <div className="p-3 rounded-2xl bg-[#242424] border border-[#4D4D4D]">
+                <div className="p-3 rounded-2xl bg-[#1A1A1A] border border-[#333333]">
                   <label className="block text-[11px] text-[#8C8C8C] mb-1">Multi Rate (EGP/h):</label>
                   <input
                     type="number"
@@ -180,14 +180,14 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
                 <label className="block text-xs font-semibold text-[#DEDEDE] mb-2">
                   Installed Games ({selectedGames.length}):
                 </label>
-                <div className="space-y-1.5 max-h-40 overflow-y-auto border border-[#4D4D4D] rounded-2xl p-2 bg-[#242424]">
+                <div className="space-y-1.5 max-h-40 overflow-y-auto border border-[#333333] rounded-2xl p-2 bg-[#1A1A1A]">
                   {games.map((g) => {
                     const isSelected = selectedGames.includes(g.id);
                     return (
                       <label
                         key={g.id}
                         className={`p-2 rounded-xl flex items-center justify-between text-xs cursor-pointer ${
-                          isSelected ? 'bg-[#2E2E2E] text-white border border-[#4D4D4D]' : 'text-[#8C8C8C] hover:text-[#DEDEDE]'
+                          isSelected ? 'bg-[#2E2E2E] text-white border border-[#333333]' : 'text-[#8C8C8C] hover:text-[#DEDEDE]'
                         }`}
                       >
                         <div className="flex items-center gap-2">
@@ -201,7 +201,7 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
                                   : [...selectedGames, g.id]
                               );
                             }}
-                            className="rounded bg-[#171717] border-[#4D4D4D] text-[#F25623] focus:ring-0"
+                            className="rounded bg-[#0B0B0B] border-[#333333] text-white focus:ring-0"
                           />
                           <span>{g.title}</span>
                         </div>
@@ -214,17 +214,17 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
 
               <button
                 type="submit"
-                className="w-full py-2.5 rounded-full bg-[#F25623] hover:bg-[#E04816] text-white text-xs font-semibold shadow-md shadow-[#F25623]/25 transition-colors"
+                className="w-full py-2.5 rounded-full bg-white hover:bg-[#E5E5E5] text-black text-xs font-semibold shadow-md shadow-black/30 transition-colors"
               >
                 Save Device Settings
               </button>
 
-              <div className="pt-2 border-t border-[#4D4D4D]/60">
+              <div className="pt-2 border-t border-[#333333]/60">
                 {!confirmDelete ? (
                   <button
                     type="button"
                     onClick={() => setConfirmDelete(true)}
-                    className="w-full py-2 rounded-full border border-rose-900/60 bg-rose-950/30 text-rose-400 hover:bg-rose-950/60 text-xs font-medium transition-colors"
+                    className="w-full py-2 rounded-full border border-rose-900/60 bg-rose-950/30 text-[#F87171] hover:bg-rose-950/60 text-xs font-medium transition-colors"
                   >
                     Delete Console
                   </button>
@@ -235,7 +235,7 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
                       <button
                         type="button"
                         onClick={() => setConfirmDelete(false)}
-                        className="flex-1 py-1.5 rounded-full bg-[#2A2A2A] text-xs text-[#DEDEDE]"
+                        className="flex-1 py-1.5 rounded-full bg-[#1F1F1F] text-xs text-[#DEDEDE]"
                       >
                         Cancel
                       </button>
@@ -256,25 +256,25 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
             <div className="space-y-4">
               
               {/* Customer & Play Mode banner */}
-              <div className="flex items-center justify-between p-3.5 rounded-2xl bg-[#242424] border border-[#4D4D4D] text-xs">
+              <div className="flex items-center justify-between p-3.5 rounded-2xl bg-[#1A1A1A] border border-[#333333] text-xs">
                 <div className="flex items-center gap-2">
-                  <User className="w-4 h-4 text-[#F25623]" />
+                  <User className="w-4 h-4 text-white" />
                   <span className="font-semibold text-white">{session.customerName || 'Walk-in Customer'}</span>
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <span className="px-2.5 py-0.5 rounded-full bg-[#2E2E2E] text-[#DEDEDE] font-medium text-[11px] border border-[#4D4D4D]/60">
+                  <span className="px-2.5 py-0.5 rounded-full bg-[#2E2E2E] text-[#DEDEDE] font-medium text-[11px] border border-[#333333]/60">
                     {session.mode === 'multi' ? 'Multiplayer' : 'Single Player'}
                   </span>
-                  <span className="px-2.5 py-0.5 rounded-full bg-[#2E2E2E] text-[#DEDEDE] font-medium text-[11px] border border-[#4D4D4D]/60">
+                  <span className="px-2.5 py-0.5 rounded-full bg-[#2E2E2E] text-[#DEDEDE] font-medium text-[11px] border border-[#333333]/60">
                     {session.sessionType === 'fixed' ? `${session.plannedMinutes}m` : 'Open'}
                   </span>
                 </div>
               </div>
 
               {/* Live Timer Display */}
-              <div className="p-5 rounded-3xl bg-[#242424] border border-[#4D4D4D]/80 text-center space-y-1 relative overflow-hidden">
+              <div className="p-5 rounded-3xl bg-[#1A1A1A] border border-[#333333]/80 text-center space-y-1 relative overflow-hidden">
                 <div className="flex items-center justify-center gap-1.5 text-xs text-[#8C8C8C] font-medium">
-                  <span className="w-2 h-2 rounded-full bg-[#F25623] animate-pulse" />
+                  <span className="w-2 h-2 rounded-full bg-white animate-pulse" />
                   <span>{session.sessionType === 'fixed' ? 'Remaining Time' : 'Elapsed Time'}</span>
                 </div>
                 <div className="text-3xl font-mono font-black text-white tracking-wider">
@@ -292,7 +292,7 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
               </div>
 
               {/* Cost & Orders Breakdown */}
-              <div className="p-4 rounded-2xl bg-[#242424] border border-[#4D4D4D] space-y-2.5 text-xs">
+              <div className="p-4 rounded-2xl bg-[#1A1A1A] border border-[#333333] space-y-2.5 text-xs">
                 <div className="flex justify-between text-[#8C8C8C]">
                   <span>Gaming Time Cost:</span>
                   <span className="font-semibold text-white">{formatCurrency(stats.timeCost)}</span>
@@ -301,9 +301,9 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
                   <span>Cafe Orders ({session.orders.length} items):</span>
                   <span className="font-semibold text-white">{formatCurrency(stats.ordersCost)}</span>
                 </div>
-                <div className="flex justify-between text-sm font-bold text-white pt-2 border-t border-[#4D4D4D]/60">
+                <div className="flex justify-between text-sm font-bold text-white pt-2 border-t border-[#333333]/60">
                   <span>Current Total:</span>
-                  <span className="text-[#F25623] text-base">{formatCurrency(stats.grandTotal)}</span>
+                  <span className="text-white text-base">{formatCurrency(stats.grandTotal)}</span>
                 </div>
               </div>
 
@@ -311,15 +311,15 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
               <div className="grid grid-cols-2 gap-2 pt-2">
                 <button
                   onClick={() => onAddOrder(session)}
-                  className="py-3 px-4 rounded-2xl bg-[#2A2A2A] hover:bg-[#333333] border border-[#4D4D4D]/60 text-white text-xs font-semibold flex items-center justify-center gap-2 transition-colors"
+                  className="py-3 px-4 rounded-2xl bg-[#1F1F1F] hover:bg-[#333333] border border-[#333333]/60 text-white text-xs font-semibold flex items-center justify-center gap-2 transition-colors"
                 >
-                  <Plus className="w-4 h-4 text-[#F25623]" />
+                  <Plus className="w-4 h-4 text-white" />
                   <span>Add Cafe Order</span>
                 </button>
 
                 <button
                   onClick={() => onTransfer(session)}
-                  className="py-3 px-4 rounded-2xl bg-[#2A2A2A] hover:bg-[#333333] border border-[#4D4D4D]/60 text-white text-xs font-semibold flex items-center justify-center gap-2 transition-colors"
+                  className="py-3 px-4 rounded-2xl bg-[#1F1F1F] hover:bg-[#333333] border border-[#333333]/60 text-white text-xs font-semibold flex items-center justify-center gap-2 transition-colors"
                 >
                   <ArrowLeftRight className="w-4 h-4 text-[#8C8C8C]" />
                   <span>Transfer Device</span>
@@ -328,7 +328,7 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
 
               <button
                 onClick={() => onCheckout(session)}
-                className="w-full py-3.5 rounded-2xl bg-[#F25623] hover:bg-[#E04816] text-white text-xs font-bold flex items-center justify-center gap-2 shadow-lg shadow-[#F25623]/25 transition-colors"
+                className="w-full py-3.5 rounded-2xl bg-white hover:bg-[#E5E5E5] text-black text-xs font-bold flex items-center justify-center gap-2 shadow-lg shadow-black/30 transition-colors"
               >
                 <Receipt className="w-4 h-4" />
                 <span>Checkout & End Session ({formatCurrency(stats.grandTotal)})</span>
@@ -347,8 +347,8 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
                   onClick={() => setMode('single')}
                   className={`p-3 rounded-2xl border text-center transition-all ${
                     mode === 'single'
-                      ? 'bg-[#F25623] text-white border-[#F25623] font-bold shadow-md shadow-[#F25623]/20'
-                      : 'bg-[#242424] border-[#4D4D4D] text-[#8C8C8C] hover:text-white'
+                      ? 'bg-white text-black border-white font-bold shadow-md shadow-white/20/20'
+                      : 'bg-[#1A1A1A] border-[#333333] text-[#8C8C8C] hover:text-white'
                   }`}
                 >
                   <div className="text-xs font-bold">Single</div>
@@ -362,8 +362,8 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
                   onClick={() => setMode('multi')}
                   className={`p-3 rounded-2xl border text-center transition-all ${
                     mode === 'multi'
-                      ? 'bg-[#F25623] text-white border-[#F25623] font-bold shadow-md shadow-[#F25623]/20'
-                      : 'bg-[#242424] border-[#4D4D4D] text-[#8C8C8C] hover:text-white'
+                      ? 'bg-white text-black border-white font-bold shadow-md shadow-white/20/20'
+                      : 'bg-[#1A1A1A] border-[#333333] text-[#8C8C8C] hover:text-white'
                   }`}
                 >
                   <div className="text-xs font-bold">Multiplayer</div>
@@ -380,8 +380,8 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
                   onClick={() => setSessionType('open')}
                   className={`py-2.5 rounded-2xl border text-xs font-medium transition-all ${
                     sessionType === 'open'
-                      ? 'bg-[#2E2E2E] text-white border-[#F25623] font-bold'
-                      : 'bg-[#242424] border-[#4D4D4D] text-[#8C8C8C] hover:text-white'
+                      ? 'bg-[#2E2E2E] text-white border-white font-bold'
+                      : 'bg-[#1A1A1A] border-[#333333] text-[#8C8C8C] hover:text-white'
                   }`}
                 >
                   Open Time
@@ -392,8 +392,8 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
                   onClick={() => setSessionType('fixed')}
                   className={`py-2.5 rounded-2xl border text-xs font-medium transition-all ${
                     sessionType === 'fixed'
-                      ? 'bg-[#2E2E2E] text-white border-[#F25623] font-bold'
-                      : 'bg-[#242424] border-[#4D4D4D] text-[#8C8C8C] hover:text-white'
+                      ? 'bg-[#2E2E2E] text-white border-white font-bold'
+                      : 'bg-[#1A1A1A] border-[#333333] text-[#8C8C8C] hover:text-white'
                   }`}
                 >
                   Fixed Time
@@ -401,7 +401,7 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
               </div>
 
               {sessionType === 'fixed' && (
-                <div className="p-3 rounded-2xl bg-[#242424] border border-[#4D4D4D] space-y-2">
+                <div className="p-3 rounded-2xl bg-[#1A1A1A] border border-[#333333] space-y-2">
                   <div className="text-[11px] text-[#8C8C8C] font-medium">Select Duration:</div>
                   <div className="grid grid-cols-4 gap-1.5 text-xs">
                     {[30, 60, 90, 120].map((mins) => (
@@ -411,8 +411,8 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
                         onClick={() => setPlannedMinutes(mins)}
                         className={`py-1.5 rounded-xl border font-medium ${
                           plannedMinutes === mins
-                            ? 'bg-[#F25623] text-white border-[#F25623]'
-                            : 'bg-[#2A2A2A] border-[#4D4D4D] text-[#DEDEDE] hover:text-white'
+                            ? 'bg-white text-black border-white'
+                            : 'bg-[#1F1F1F] border-[#333333] text-[#DEDEDE] hover:text-white'
                         }`}
                       >
                         {mins}m
@@ -429,12 +429,12 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
                   placeholder="Customer name"
                   value={customerName}
                   onChange={(e) => setCustomerName(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-2xl bg-[#242424] border border-[#4D4D4D] text-white text-xs focus:outline-none focus:border-[#F25623]"
+                  className="w-full px-3.5 py-2.5 rounded-2xl bg-[#1A1A1A] border border-[#333333] text-white text-xs focus:outline-none focus:border-white"
                 />
               </div>
 
               {/* Installed Games preview */}
-              <div className="pt-2 border-t border-[#4D4D4D]/60">
+              <div className="pt-2 border-t border-[#333333]/60">
                 <div className="text-[11px] text-[#8C8C8C] font-medium mb-1.5">
                   Available Games ({devGames.length}):
                 </div>
@@ -442,7 +442,7 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
                   {devGames.map((g) => (
                     <span
                       key={g.id}
-                      className="text-[10px] px-2 py-0.5 rounded-full bg-[#242424] border border-[#4D4D4D] text-[#DEDEDE]"
+                      className="text-[10px] px-2 py-0.5 rounded-full bg-[#1A1A1A] border border-[#333333] text-[#DEDEDE]"
                     >
                       {g.title}
                     </span>
@@ -452,7 +452,7 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
 
               <button
                 type="submit"
-                className="w-full py-3.5 rounded-full bg-[#F25623] hover:bg-[#E04816] text-white text-xs font-bold flex items-center justify-center gap-2 shadow-lg shadow-[#F25623]/25 transition-colors mt-2"
+                className="w-full py-3.5 rounded-full bg-white hover:bg-[#E5E5E5] text-black text-xs font-bold flex items-center justify-center gap-2 shadow-lg shadow-black/30 transition-colors mt-2"
               >
                 <Play className="w-4 h-4 fill-white" />
                 <span>Start Session</span>

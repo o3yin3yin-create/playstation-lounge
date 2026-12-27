@@ -40,11 +40,11 @@ export const MaintenanceView: React.FC = () => {
   return (
     <div className="space-y-6 text-[#DEDEDE]">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#4D4D4D]/60">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#333333]/60">
         <div>
           <div className="flex items-baseline gap-2">
             <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white flex items-baseline">
-              Clash<span className="text-[#F25623]">.</span>
+              Clash<span className="text-white">.</span>
             </h1>
             <span className="text-xs font-bold text-[#8C8C8C] uppercase tracking-wider">Maintenance</span>
           </div>
@@ -55,7 +55,7 @@ export const MaintenanceView: React.FC = () => {
 
         <button
           onClick={() => setShowModal(true)}
-          className="px-4 py-2.5 rounded-full bg-[#F25623] hover:bg-[#E04816] text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-md shadow-[#F25623]/25 transition-all active:scale-95"
+          className="px-4 py-2.5 rounded-full bg-white hover:bg-[#E5E5E5] text-black font-bold text-xs flex items-center justify-center gap-1.5 shadow-md shadow-black/30 transition-all active:scale-95"
         >
           <Plus className="w-4 h-4" />
           <span>Log Maintenance Issue</span>
@@ -64,20 +64,20 @@ export const MaintenanceView: React.FC = () => {
 
       {/* KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="p-5 rounded-3xl bg-[#1E1E1E] border border-[#4D4D4D] shadow-xl">
-          <div className="text-xs font-bold text-amber-400 mb-1">In Maintenance</div>
+        <div className="p-5 rounded-3xl bg-[#141414] border border-[#333333] shadow-xl">
+          <div className="text-xs font-bold text-[#A3A3A3] mb-1">In Maintenance</div>
           <div className="text-2xl font-black text-white">{pendingList.length} items</div>
           <p className="text-[11px] text-[#8C8C8C] mt-1">Under inspection or repair</p>
         </div>
 
-        <div className="p-5 rounded-3xl bg-[#1E1E1E] border border-[#4D4D4D] shadow-xl">
-          <div className="text-xs font-bold text-emerald-400 mb-1">Repaired</div>
+        <div className="p-5 rounded-3xl bg-[#141414] border border-[#333333] shadow-xl">
+          <div className="text-xs font-bold text-white mb-1">Repaired</div>
           <div className="text-2xl font-black text-white">{repairedList.length} items</div>
           <p className="text-[11px] text-[#8C8C8C] mt-1">Ready for use</p>
         </div>
 
-        <div className="p-5 rounded-3xl bg-[#1E1E1E] border border-[#4D4D4D] shadow-xl">
-          <div className="text-xs font-bold text-[#F25623] mb-1">Total Maintenance Cost</div>
+        <div className="p-5 rounded-3xl bg-[#141414] border border-[#333333] shadow-xl">
+          <div className="text-xs font-bold text-white mb-1">Total Maintenance Cost</div>
           <div className="text-2xl font-black text-white">{formatCurrency(totalCost)}</div>
           <p className="text-[11px] text-[#8C8C8C] mt-1">Spare parts &amp; labor</p>
         </div>
@@ -88,7 +88,7 @@ export const MaintenanceView: React.FC = () => {
         <h3 className="text-sm font-bold text-white">Active Maintenance Issues:</h3>
 
         {pendingList.length === 0 ? (
-          <div className="p-8 rounded-3xl bg-[#1E1E1E] border border-dashed border-[#4D4D4D] text-center text-xs text-[#8C8C8C]">
+          <div className="p-8 rounded-3xl bg-[#141414] border border-dashed border-[#333333] text-center text-xs text-[#8C8C8C]">
             No maintenance issues currently recorded
           </div>
         ) : (
@@ -96,21 +96,21 @@ export const MaintenanceView: React.FC = () => {
             {pendingList.map((item) => (
               <div
                 key={item.id}
-                className="p-5 rounded-3xl bg-[#1E1E1E] border border-[#4D4D4D] shadow-xl space-y-3"
+                className="p-5 rounded-3xl bg-[#141414] border border-[#333333] shadow-xl space-y-3"
               >
                 <div className="flex items-start justify-between">
                   <div>
                     <h4 className="font-bold text-sm text-white">{item.deviceName}</h4>
-                    <span className="text-xs text-[#F25623] font-semibold mt-0.5 inline-block">
+                    <span className="text-xs text-white font-semibold mt-0.5 inline-block">
                       {item.itemType === 'controller' ? 'Controller' : item.itemType === 'console' ? 'Console' : 'Display & Cables'}
                     </span>
                   </div>
-                  <span className="text-xs font-bold text-white bg-[#242424] px-3 py-1 rounded-full border border-[#4D4D4D]">
+                  <span className="text-xs font-bold text-white bg-[#1A1A1A] px-3 py-1 rounded-full border border-[#333333]">
                     {formatCurrency(item.cost)}
                   </span>
                 </div>
 
-                <p className="text-xs text-[#DEDEDE] bg-[#242424] p-3 rounded-2xl border border-[#4D4D4D]/60">
+                <p className="text-xs text-[#DEDEDE] bg-[#1A1A1A] p-3 rounded-2xl border border-[#333333]/60">
                   {item.issue}
                 </p>
 
@@ -118,7 +118,7 @@ export const MaintenanceView: React.FC = () => {
                   <span className="text-[11px] text-[#8C8C8C]">{item.createdAt}</span>
                   <button
                     onClick={() => resolveMaintenanceLog(item.id)}
-                    className="px-4 py-2 rounded-full border border-[#4D4D4D] bg-[#242424] hover:bg-emerald-600 hover:text-white hover:border-emerald-600 text-[#DEDEDE] text-xs font-bold flex items-center gap-1.5 transition-all shadow-sm"
+                    className="px-4 py-2 rounded-full border border-[#333333] bg-[#1A1A1A] hover:bg-emerald-600 hover:text-white hover:border-emerald-600 text-[#DEDEDE] text-xs font-bold flex items-center gap-1.5 transition-all shadow-sm"
                   >
                     <Check className="w-3.5 h-3.5" />
                     <span>Mark Repaired</span>
@@ -133,8 +133,8 @@ export const MaintenanceView: React.FC = () => {
       {/* MODAL */}
       {showModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-md animate-in fade-in duration-150">
-          <div className="w-full max-w-md bg-[#1E1E1E] rounded-3xl border border-[#4D4D4D] shadow-2xl p-6 space-y-4 text-[#DEDEDE]">
-            <div className="flex items-center justify-between pb-3 border-b border-[#4D4D4D]/60">
+          <div className="w-full max-w-md bg-[#141414] rounded-3xl border border-[#333333] shadow-2xl p-6 space-y-4 text-[#DEDEDE]">
+            <div className="flex items-center justify-between pb-3 border-b border-[#333333]/60">
               <h3 className="text-base font-bold text-white">Log Maintenance Issue</h3>
               <button
                 onClick={() => setShowModal(false)}
@@ -150,7 +150,7 @@ export const MaintenanceView: React.FC = () => {
                 <select
                   value={deviceId}
                   onChange={(e) => setDeviceId(e.target.value)}
-                  className="w-full p-2.5 rounded-xl bg-[#242424] border border-[#4D4D4D] text-white text-xs focus:outline-none focus:border-[#F25623]"
+                  className="w-full p-2.5 rounded-xl bg-[#1A1A1A] border border-[#333333] text-white text-xs focus:outline-none focus:border-white"
                 >
                   {devices.map((d) => (
                     <option key={d.id} value={d.id}>
@@ -166,7 +166,7 @@ export const MaintenanceView: React.FC = () => {
                   <select
                     value={itemType}
                     onChange={(e) => setItemType(e.target.value as MaintenanceItem['itemType'])}
-                    className="w-full p-2.5 rounded-xl bg-[#242424] border border-[#4D4D4D] text-white text-xs focus:outline-none focus:border-[#F25623]"
+                    className="w-full p-2.5 rounded-xl bg-[#1A1A1A] border border-[#333333] text-white text-xs focus:outline-none focus:border-white"
                   >
                     <option value="controller">Controller</option>
                     <option value="console">Console</option>
@@ -182,7 +182,7 @@ export const MaintenanceView: React.FC = () => {
                     min="0"
                     value={cost || ''}
                     onChange={(e) => setCost(Number(e.target.value))}
-                    className="w-full p-2.5 rounded-xl bg-[#242424] border border-[#4D4D4D] text-white text-sm font-bold focus:outline-none focus:border-[#F25623]"
+                    className="w-full p-2.5 rounded-xl bg-[#1A1A1A] border border-[#333333] text-white text-sm font-bold focus:outline-none focus:border-white"
                   />
                 </div>
               </div>
@@ -195,7 +195,7 @@ export const MaintenanceView: React.FC = () => {
                   placeholder="Describe the issue..."
                   value={issue}
                   onChange={(e) => setIssue(e.target.value)}
-                  className="w-full p-2.5 rounded-xl bg-[#242424] border border-[#4D4D4D] text-white text-xs placeholder-[#8C8C8C] focus:outline-none focus:border-[#F25623]"
+                  className="w-full p-2.5 rounded-xl bg-[#1A1A1A] border border-[#333333] text-white text-xs placeholder-[#8C8C8C] focus:outline-none focus:border-white"
                 />
               </div>
 
@@ -203,13 +203,13 @@ export const MaintenanceView: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setShowModal(false)}
-                  className="flex-1 py-2.5 rounded-full border border-[#4D4D4D] bg-[#242424] text-[#8C8C8C] hover:text-white text-xs font-semibold"
+                  className="flex-1 py-2.5 rounded-full border border-[#333333] bg-[#1A1A1A] text-[#8C8C8C] hover:text-white text-xs font-semibold"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 py-2.5 rounded-full bg-[#F25623] hover:bg-[#E04816] text-white text-xs font-bold shadow-md shadow-[#F25623]/25"
+                  className="flex-1 py-2.5 rounded-full bg-white hover:bg-[#E5E5E5] text-black text-xs font-bold shadow-md shadow-black/30"
                 >
                   Save Issue
                 </button>

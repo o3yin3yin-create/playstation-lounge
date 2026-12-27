@@ -72,14 +72,14 @@ export const AddOrderModal: React.FC<AddOrderModalProps> = ({ session, onClose }
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-md animate-in fade-in duration-150">
-      <div className="w-full max-w-lg max-h-[90vh] flex flex-col bg-[#1E1E1E] rounded-3xl border border-[#4D4D4D] shadow-2xl overflow-hidden text-[#DEDEDE]">
+      <div className="w-full max-w-lg max-h-[90vh] flex flex-col bg-[#141414] rounded-3xl border border-[#333333] shadow-2xl overflow-hidden text-[#DEDEDE]">
         
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[#4D4D4D]/70 bg-[#242424]/80">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-[#333333]/70 bg-[#1A1A1A]/80">
           <div>
             <div className="flex items-center gap-2">
               <h2 className="text-base font-bold text-white">Add Cafe Orders</h2>
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#F25623]/20 border border-[#F25623]/30 text-[#F25623]">
+              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/10 border border-white/30 text-black">
                 {liveSession.deviceName}
               </span>
             </div>
@@ -89,7 +89,7 @@ export const AddOrderModal: React.FC<AddOrderModalProps> = ({ session, onClose }
           </div>
           <button
             onClick={onClose}
-            className="text-[#DEDEDE] hover:text-white p-2 rounded-xl hover:bg-[#2A2A2A] transition-colors cursor-pointer"
+            className="text-[#DEDEDE] hover:text-white p-2 rounded-xl hover:bg-[#1F1F1F] transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -97,10 +97,10 @@ export const AddOrderModal: React.FC<AddOrderModalProps> = ({ session, onClose }
 
         {/* Live Orders Tray: Real-Time Instant Feedback */}
         {liveSession.orders.length > 0 && (
-          <div className="px-6 py-3 bg-[#242424] border-b border-[#4D4D4D]/60 space-y-2">
+          <div className="px-6 py-3 bg-[#1A1A1A] border-b border-[#333333]/60 space-y-2">
             <div className="flex items-center justify-between text-xs font-semibold">
               <span className="text-[#8C8C8C]">Orders in this Session:</span>
-              <span className="text-[#F25623] font-bold">
+              <span className="text-white font-bold">
                 {totalOrdersCount} items • {formatCurrency(totalOrdersCost)}
               </span>
             </div>
@@ -109,14 +109,14 @@ export const AddOrderModal: React.FC<AddOrderModalProps> = ({ session, onClose }
               {liveSession.orders.map((ord) => (
                 <div
                   key={ord.id}
-                  className="flex items-center gap-2 bg-[#1E1E1E] border border-[#4D4D4D] px-3 py-1 rounded-full text-xs animate-in zoom-in-95 duration-150 shadow-sm"
+                  className="flex items-center gap-2 bg-[#141414] border border-[#333333] px-3 py-1 rounded-full text-xs animate-in zoom-in-95 duration-150 shadow-sm"
                 >
                   <span className="text-white font-medium">{ord.name}</span>
-                  <span className="text-[#F25623] font-bold">x{ord.quantity}</span>
+                  <span className="text-white font-bold">x{ord.quantity}</span>
                   <span className="text-[#8C8C8C] text-[11px]">({formatCurrency(ord.price * ord.quantity)})</span>
                   <button
                     onClick={() => removeOrderFromSession(liveSession.id, ord.id)}
-                    className="text-[#8C8C8C] hover:text-rose-400 p-0.5 rounded-full hover:bg-[#2A2A2A] transition-colors cursor-pointer"
+                    className="text-[#8C8C8C] hover:text-[#F87171] p-0.5 rounded-full hover:bg-[#1F1F1F] transition-colors cursor-pointer"
                     title="Remove 1 item"
                   >
                     <Minus className="w-3 h-3" />
@@ -136,7 +136,7 @@ export const AddOrderModal: React.FC<AddOrderModalProps> = ({ session, onClose }
               placeholder="Search items..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-3 py-2 rounded-2xl bg-[#242424] border border-[#4D4D4D] text-white text-xs placeholder:text-[#8C8C8C] focus:outline-none focus:border-[#F25623]"
+              className="w-full pl-9 pr-3 py-2 rounded-2xl bg-[#1A1A1A] border border-[#333333] text-white text-xs placeholder:text-[#8C8C8C] focus:outline-none focus:border-white"
             />
           </div>
 
@@ -147,8 +147,8 @@ export const AddOrderModal: React.FC<AddOrderModalProps> = ({ session, onClose }
                 onClick={() => setSelectedCategory(c.id)}
                 className={`px-3 py-1 rounded-full font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                   selectedCategory === c.id
-                    ? 'bg-[#F25623] text-white shadow-sm shadow-[#F25623]/30 font-semibold'
-                    : 'bg-[#242424] text-[#8C8C8C] hover:text-white border border-[#4D4D4D]/60'
+                    ? 'bg-white text-black shadow-sm shadow-white/20 font-semibold'
+                    : 'bg-[#1A1A1A] text-[#8C8C8C] hover:text-white border border-[#333333]/60'
                 }`}
               >
                 {c.label}
@@ -158,7 +158,7 @@ export const AddOrderModal: React.FC<AddOrderModalProps> = ({ session, onClose }
         </div>
 
         {/* Items List with Live Stepper & Feedback */}
-        <div className="px-6 py-3 overflow-y-auto flex-1 divide-y divide-[#4D4D4D]/40">
+        <div className="px-6 py-3 overflow-y-auto flex-1 divide-y divide-[#333333]/40">
           {filteredItems.length === 0 ? (
             <div className="text-center py-10 text-xs text-[#8C8C8C] space-y-1">
               <Coffee className="w-8 h-8 mx-auto opacity-40 mb-2" />
@@ -174,21 +174,21 @@ export const AddOrderModal: React.FC<AddOrderModalProps> = ({ session, onClose }
                 <div
                   key={item.id}
                   className={`py-3.5 flex items-center justify-between gap-4 transition-all duration-200 ${
-                    isJustAdded ? 'bg-[#F25623]/10 px-3 rounded-2xl border border-[#F25623]/30' : ''
+                    isJustAdded ? 'bg-white/5 px-3 rounded-2xl border border-white/30' : ''
                   }`}
                 >
                   <div>
                     <div className="text-xs font-semibold text-white flex items-center gap-1.5">
                       <span>{item.name}</span>
                       {isJustAdded && (
-                        <span className="text-[10px] text-emerald-400 font-bold flex items-center gap-0.5 animate-in fade-in">
-                          <CheckCircle2 className="w-3 h-3 text-emerald-400" />
+                        <span className="text-[10px] text-white font-bold flex items-center gap-0.5 animate-in fade-in">
+                          <CheckCircle2 className="w-3 h-3 text-white" />
                           <span>Added!</span>
                         </span>
                       )}
                     </div>
                     <div className="flex items-center gap-2 mt-0.5">
-                      <span className="text-xs font-bold text-[#F25623]">{formatCurrency(item.price)}</span>
+                      <span className="text-xs font-bold text-white">{formatCurrency(item.price)}</span>
                       <span className="text-[10px] text-[#8C8C8C] uppercase font-semibold">
                         {item.category === 'hot'
                           ? 'Hot'
@@ -205,11 +205,11 @@ export const AddOrderModal: React.FC<AddOrderModalProps> = ({ session, onClose }
 
                   {/* Quantity Stepper or Add Button */}
                   {qty > 0 ? (
-                    <div className="flex items-center gap-1.5 bg-[#242424] border border-[#4D4D4D] p-1 rounded-2xl shadow-sm">
+                    <div className="flex items-center gap-1.5 bg-[#1A1A1A] border border-[#333333] p-1 rounded-2xl shadow-sm">
                       <button
                         type="button"
                         onClick={() => handleDecrementItem(item.id)}
-                        className="w-7 h-7 rounded-xl bg-[#1E1E1E] hover:bg-[#2A2A2A] border border-[#4D4D4D]/60 flex items-center justify-center text-[#DEDEDE] hover:text-rose-400 transition-colors cursor-pointer"
+                        className="w-7 h-7 rounded-xl bg-[#141414] hover:bg-[#1F1F1F] border border-[#333333]/60 flex items-center justify-center text-[#DEDEDE] hover:text-[#F87171] transition-colors cursor-pointer"
                         title="Decrease quantity"
                       >
                         <Minus className="w-3.5 h-3.5" />
@@ -222,7 +222,7 @@ export const AddOrderModal: React.FC<AddOrderModalProps> = ({ session, onClose }
                       <button
                         type="button"
                         onClick={() => handleAddItem(item)}
-                        className="w-7 h-7 rounded-xl bg-[#F25623] hover:bg-[#E04816] flex items-center justify-center text-white shadow-sm transition-transform active:scale-95 cursor-pointer"
+                        className="w-7 h-7 rounded-xl bg-white hover:bg-[#E5E5E5] flex items-center justify-center text-black shadow-sm transition-transform active:scale-95 cursor-pointer"
                         title="Add 1 more"
                       >
                         <Plus className="w-3.5 h-3.5" />
@@ -235,7 +235,7 @@ export const AddOrderModal: React.FC<AddOrderModalProps> = ({ session, onClose }
                       className={`px-4 py-2 rounded-2xl text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
                         isJustAdded
                           ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/30'
-                          : 'bg-[#242424] hover:bg-[#F25623] hover:text-white text-[#DEDEDE] border border-[#4D4D4D]'
+                          : 'bg-[#1A1A1A] hover:bg-white hover:text-white text-[#DEDEDE] border border-[#333333]'
                       }`}
                     >
                       {isJustAdded ? (
@@ -258,12 +258,12 @@ export const AddOrderModal: React.FC<AddOrderModalProps> = ({ session, onClose }
         </div>
 
         {/* Footer */}
-        <div className="px-6 py-4 border-t border-[#4D4D4D]/70 flex items-center justify-between bg-[#242424]/80">
+        <div className="px-6 py-4 border-t border-[#333333]/70 flex items-center justify-between bg-[#1A1A1A]/80">
           <div>
             <div className="text-[11px] text-[#8C8C8C]">Total Orders:</div>
             <div className="text-sm font-bold text-white">
               {totalOrdersCount > 0 ? (
-                <span className="text-[#F25623]">{formatCurrency(totalOrdersCost)}</span>
+                <span className="text-white">{formatCurrency(totalOrdersCost)}</span>
               ) : (
                 <span className="text-[#8C8C8C]">0 EGP</span>
               )}
@@ -272,7 +272,7 @@ export const AddOrderModal: React.FC<AddOrderModalProps> = ({ session, onClose }
 
           <button
             onClick={onClose}
-            className="px-6 py-2.5 rounded-full bg-[#F25623] hover:bg-[#E04816] text-white font-bold text-xs flex items-center gap-1.5 shadow-md shadow-[#F25623]/25 transition-transform active:scale-95 cursor-pointer"
+            className="px-6 py-2.5 rounded-full bg-white hover:bg-[#E5E5E5] text-black font-bold text-xs flex items-center gap-1.5 shadow-md shadow-black/30 transition-transform active:scale-95 cursor-pointer"
           >
             <Check className="w-4 h-4" />
             <span>Done</span>

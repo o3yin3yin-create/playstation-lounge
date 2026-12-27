@@ -39,11 +39,11 @@ export default function AdminGamesPage() {
   return (
     <div className="space-y-6 text-[#DEDEDE]">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#4D4D4D]/60">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#333333]/60">
         <div>
           <div className="flex items-baseline gap-2">
             <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white flex items-baseline">
-              Clash<span className="text-[#F25623]">.</span>
+              Clash<span className="text-white">.</span>
             </h1>
             <span className="text-xs font-bold text-[#8C8C8C] uppercase tracking-wider">Games Library</span>
           </div>
@@ -54,7 +54,7 @@ export default function AdminGamesPage() {
 
         <button
           onClick={() => setShowAddModal(true)}
-          className="px-4 py-2.5 rounded-full bg-[#F25623] hover:bg-[#E04816] text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-md shadow-[#F25623]/25 transition-all active:scale-95"
+          className="px-4 py-2.5 rounded-full bg-white hover:bg-[#E5E5E5] text-black font-bold text-xs flex items-center justify-center gap-1.5 shadow-md shadow-black/30 transition-all active:scale-95"
         >
           <Plus className="w-4 h-4" />
           <span>Add New Game</span>
@@ -69,7 +69,7 @@ export default function AdminGamesPage() {
           placeholder="Search games..."
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          className="w-full pr-3 pl-10 py-2.5 rounded-xl bg-[#1E1E1E] border border-[#4D4D4D] text-white text-xs placeholder-[#8C8C8C] focus:outline-none focus:border-[#F25623] transition-colors"
+          className="w-full pr-3 pl-10 py-2.5 rounded-xl bg-[#141414] border border-[#333333] text-white text-xs placeholder-[#8C8C8C] focus:outline-none focus:border-white transition-colors"
         />
       </div>
 
@@ -81,7 +81,7 @@ export default function AdminGamesPage() {
           return (
             <div
               key={game.id}
-              className="p-5 rounded-3xl bg-[#1E1E1E] border border-[#4D4D4D] shadow-xl flex flex-col justify-between space-y-4 hover:border-[#8C8C8C] transition-all"
+              className="p-5 rounded-3xl bg-[#141414] border border-[#333333] shadow-xl flex flex-col justify-between space-y-4 hover:border-[#8C8C8C] transition-all"
             >
               <div className="space-y-2">
                 <div className="flex items-start justify-between gap-2">
@@ -96,7 +96,7 @@ export default function AdminGamesPage() {
                   </div>
 
                   <div className="flex items-center gap-2">
-                    <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-[#242424] border border-[#4D4D4D] text-[#DEDEDE] font-semibold whitespace-nowrap">
+                    <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-[#1A1A1A] border border-[#333333] text-[#DEDEDE] font-semibold whitespace-nowrap">
                       {game.psVersion}
                     </span>
                     <button
@@ -114,7 +114,7 @@ export default function AdminGamesPage() {
                 </div>
               </div>
 
-              <div className="pt-3 border-t border-[#4D4D4D]/50 space-y-1.5 text-xs">
+              <div className="pt-3 border-t border-[#333333]/50 space-y-1.5 text-xs">
                 <div className="text-[#8C8C8C] font-semibold">Installed on ({devicesWithGame.length}):</div>
                 <div className="flex flex-wrap gap-1.5">
                   {devicesWithGame.length === 0 ? (
@@ -123,7 +123,7 @@ export default function AdminGamesPage() {
                     devicesWithGame.map((d) => (
                       <span
                         key={d.id}
-                        className="text-[11px] px-2.5 py-0.5 rounded-xl bg-[#242424] border border-[#4D4D4D]/60 text-white font-medium"
+                        className="text-[11px] px-2.5 py-0.5 rounded-xl bg-[#1A1A1A] border border-[#333333]/60 text-white font-medium"
                       >
                         {d.name.split('(')[0].trim()}
                       </span>
@@ -139,8 +139,8 @@ export default function AdminGamesPage() {
       {/* MODAL: ADD GAME */}
       {showAddModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-md animate-in fade-in duration-150">
-          <div className="w-full max-w-md bg-[#1E1E1E] rounded-3xl border border-[#4D4D4D] shadow-2xl p-6 space-y-4 text-[#DEDEDE]">
-            <div className="flex items-center justify-between pb-3 border-b border-[#4D4D4D]/60">
+          <div className="w-full max-w-md bg-[#141414] rounded-3xl border border-[#333333] shadow-2xl p-6 space-y-4 text-[#DEDEDE]">
+            <div className="flex items-center justify-between pb-3 border-b border-[#333333]/60">
               <h3 className="text-base font-bold text-white">Add New Game</h3>
               <button
                 onClick={() => setShowAddModal(false)}
@@ -159,7 +159,7 @@ export default function AdminGamesPage() {
                   placeholder="e.g. EA SPORTS FC 25, GTA V..."
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  className="w-full p-2.5 rounded-xl bg-[#242424] border border-[#4D4D4D] text-white text-xs placeholder-[#8C8C8C] focus:outline-none focus:border-[#F25623]"
+                  className="w-full p-2.5 rounded-xl bg-[#1A1A1A] border border-[#333333] text-white text-xs placeholder-[#8C8C8C] focus:outline-none focus:border-white"
                 />
               </div>
 
@@ -169,7 +169,7 @@ export default function AdminGamesPage() {
                   <select
                     value={psVersion}
                     onChange={(e) => setPsVersion(e.target.value as Game['psVersion'])}
-                    className="w-full p-2.5 rounded-xl bg-[#242424] border border-[#4D4D4D] text-white text-xs focus:outline-none focus:border-[#F25623]"
+                    className="w-full p-2.5 rounded-xl bg-[#1A1A1A] border border-[#333333] text-white text-xs focus:outline-none focus:border-white"
                   >
                     <option value="Both">Both (PS4 & PS5)</option>
                     <option value="PS5">PlayStation 5 Only</option>
@@ -185,7 +185,7 @@ export default function AdminGamesPage() {
                     placeholder="e.g. 1 - 4 Players"
                     value={playersCount}
                     onChange={(e) => setPlayersCount(e.target.value)}
-                    className="w-full p-2.5 rounded-xl bg-[#242424] border border-[#4D4D4D] text-white text-xs placeholder-[#8C8C8C] focus:outline-none focus:border-[#F25623]"
+                    className="w-full p-2.5 rounded-xl bg-[#1A1A1A] border border-[#333333] text-white text-xs placeholder-[#8C8C8C] focus:outline-none focus:border-white"
                   />
                 </div>
               </div>
@@ -194,13 +194,13 @@ export default function AdminGamesPage() {
                 <button
                   type="button"
                   onClick={() => setShowAddModal(false)}
-                  className="flex-1 py-2.5 rounded-full border border-[#4D4D4D] bg-[#242424] text-[#8C8C8C] hover:text-white text-xs font-semibold"
+                  className="flex-1 py-2.5 rounded-full border border-[#333333] bg-[#1A1A1A] text-[#8C8C8C] hover:text-white text-xs font-semibold"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 py-2.5 rounded-full bg-[#F25623] hover:bg-[#E04816] text-white text-xs font-bold shadow-md shadow-[#F25623]/25"
+                  className="flex-1 py-2.5 rounded-full bg-white hover:bg-[#E5E5E5] text-black text-xs font-bold shadow-md shadow-black/30"
                 >
                   Add Game
                 </button>

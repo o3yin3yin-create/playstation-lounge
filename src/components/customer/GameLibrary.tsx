@@ -15,11 +15,11 @@ export const GameLibrary: React.FC = () => {
   return (
     <div className="space-y-6 text-[#DEDEDE]">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#4D4D4D]/60">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#333333]/60">
         <div>
           <div className="flex items-baseline gap-2">
             <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white flex items-baseline">
-              Clash<span className="text-[#F25623]">.</span>
+              Clash<span className="text-white">.</span>
             </h1>
             <span className="text-xs font-bold text-[#8C8C8C] uppercase tracking-wider">Games Library</span>
           </div>
@@ -28,7 +28,7 @@ export const GameLibrary: React.FC = () => {
           </p>
         </div>
 
-        <span className="text-xs text-[#8C8C8C] font-bold bg-[#1E1E1E] border border-[#4D4D4D] px-3.5 py-1.5 rounded-full w-fit">
+        <span className="text-xs text-[#8C8C8C] font-bold bg-[#141414] border border-[#333333] px-3.5 py-1.5 rounded-full w-fit">
           {filteredGames.length} games available
         </span>
       </div>
@@ -41,7 +41,7 @@ export const GameLibrary: React.FC = () => {
           placeholder="Search games (e.g. FC 25, GTA, Tekken...)"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          className="w-full pr-3 pl-10 py-2.5 rounded-xl bg-[#1E1E1E] border border-[#4D4D4D] text-white text-xs placeholder-[#8C8C8C] focus:outline-none focus:border-[#F25623] transition-colors"
+          className="w-full pr-3 pl-10 py-2.5 rounded-xl bg-[#141414] border border-[#333333] text-white text-xs placeholder-[#8C8C8C] focus:outline-none focus:border-white transition-colors"
         />
       </div>
 
@@ -53,12 +53,12 @@ export const GameLibrary: React.FC = () => {
           return (
             <div
               key={game.id}
-              className="p-5 rounded-3xl bg-[#1E1E1E] border border-[#4D4D4D] shadow-xl flex flex-col justify-between space-y-4 hover:border-[#8C8C8C] transition-all"
+              className="p-5 rounded-3xl bg-[#141414] border border-[#333333] shadow-xl flex flex-col justify-between space-y-4 hover:border-[#8C8C8C] transition-all"
             >
               <div className="space-y-2">
                 <div className="flex items-start justify-between gap-2">
                   <h3 className="font-bold text-base text-white">{game.title}</h3>
-                  <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-[#242424] border border-[#4D4D4D] text-[#DEDEDE] font-semibold whitespace-nowrap">
+                  <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-[#1A1A1A] border border-[#333333] text-[#DEDEDE] font-semibold whitespace-nowrap">
                     {game.psVersion}
                   </span>
                 </div>
@@ -71,7 +71,7 @@ export const GameLibrary: React.FC = () => {
                 </div>
               </div>
 
-              <div className="pt-3 border-t border-[#4D4D4D]/50 space-y-1.5 text-xs">
+              <div className="pt-3 border-t border-[#333333]/50 space-y-1.5 text-xs">
                 <div className="text-[#8C8C8C] font-semibold">Available on ({devicesWithGame.length}):</div>
                 <div className="flex flex-wrap gap-1.5">
                   {devicesWithGame.length === 0 ? (
@@ -80,7 +80,7 @@ export const GameLibrary: React.FC = () => {
                     devicesWithGame.map((d) => (
                       <span
                         key={d.id}
-                        className="text-[11px] px-2.5 py-0.5 rounded-xl bg-[#242424] border border-[#4D4D4D]/60 text-white font-medium"
+                        className="text-[11px] px-2.5 py-0.5 rounded-xl bg-[#1A1A1A] border border-[#333333]/60 text-white font-medium"
                       >
                         {d.name.split('(')[0].trim()}
                       </span>

@@ -28,7 +28,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 5,
   viewportFit: 'cover',
-  themeColor: '#171717',
+  themeColor: '#0B0B0B',
 };
 
 export default function RootLayout({
@@ -42,15 +42,8 @@ export default function RootLayout({
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link href="https://fonts.googleapis.com/css2?family=Rubik+Burned&display=swap" rel="stylesheet" />
-        {/* Paint the saved theme before React hydrates, so the first frame is the
-            chosen colours instead of a flash of the default orange. */}
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `(function(){try{var raw=localStorage.getItem('playstation_lounge_state_prod_v1');if(!raw)return;var t=(JSON.parse(raw)||{}).theme;if(!t)return;var r=document.documentElement;if(t.primaryColor)r.style.setProperty('--clash-primary',t.primaryColor);if(t.backgroundColor){r.style.setProperty('--clash-bg',t.backgroundColor);r.style.backgroundColor=t.backgroundColor;}if(t.surfaceColor)r.style.setProperty('--clash-surface',t.surfaceColor);if(t.cardColor)r.style.setProperty('--clash-card',t.cardColor);if(t.borderColor)r.style.setProperty('--clash-border',t.borderColor);}catch(e){}})();`,
-          }}
-        />
       </head>
-      <body className="min-h-dvh bg-[#171717] text-[#DEDEDE] antialiased selection:bg-[#F25623] selection:text-white">
+      <body className="min-h-dvh bg-[#0B0B0B] text-[#DEDEDE] antialiased selection:bg-white selection:text-black">
         <LoungeProvider>
           {children}
           <Navbar />

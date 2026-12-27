@@ -142,14 +142,5 @@ export interface AuthSettings {
   itPassword: string;    // Password for IT/Master access
 }
 
-export interface ThemeSettings {
-  primaryColor: string;      // Accent / brand color (default: '#F25623')
-  backgroundColor: string;   // Main background (default: '#171717')
-  surfaceColor: string;      // Cards & containers (default: '#1E1E1E')
-  cardColor: string;         // Inner elements & inputs (default: '#242424')
-  borderColor: string;       // Dividers & borders (default: '#4D4D4D')
-  presetName?: string;       // Active preset name
-}
-
 
 

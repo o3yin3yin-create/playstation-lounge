@@ -56,17 +56,17 @@ export const AddDeviceModal: React.FC<AddDeviceModalProps> = ({ onClose }) => {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-md">
-      <div className="w-full max-w-md max-h-[85vh] flex flex-col bg-[#1E1E1E] rounded-3xl border border-[#4D4D4D] shadow-2xl overflow-hidden text-[#DEDEDE]">
+      <div className="w-full max-w-md max-h-[85vh] flex flex-col bg-[#141414] rounded-3xl border border-[#333333] shadow-2xl overflow-hidden text-[#DEDEDE]">
         
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[#4D4D4D]/70 bg-[#242424]/60">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-[#333333]/70 bg-[#1A1A1A]/60">
           <div>
             <h2 className="text-base font-bold text-white">Add New Device</h2>
             <p className="text-xs text-[#8C8C8C] mt-0.5">Register a console in Clash</p>
           </div>
           <button
             onClick={onClose}
-            className="text-[#DEDEDE] hover:text-white p-1.5 rounded-xl hover:bg-[#2A2A2A] transition-colors"
+            className="text-[#DEDEDE] hover:text-white p-1.5 rounded-xl hover:bg-[#1F1F1F] transition-colors"
           >
             <X className="w-4 h-4" />
           </button>
@@ -84,7 +84,7 @@ export const AddDeviceModal: React.FC<AddDeviceModalProps> = ({ onClose }) => {
               placeholder="e.g. Device 05 or VIP Room 2"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full p-2.5 rounded-2xl bg-[#242424] border border-[#4D4D4D] text-white text-xs focus:outline-none focus:border-[#F25623]"
+              className="w-full p-2.5 rounded-2xl bg-[#1A1A1A] border border-[#333333] text-white text-xs focus:outline-none focus:border-white"
             />
           </div>
 
@@ -108,7 +108,7 @@ export const AddDeviceModal: React.FC<AddDeviceModalProps> = ({ onClose }) => {
                     setMultiRate(70);
                   }
                 }}
-                className="w-full p-2.5 rounded-2xl bg-[#242424] border border-[#4D4D4D] text-white text-xs focus:outline-none focus:border-[#F25623]"
+                className="w-full p-2.5 rounded-2xl bg-[#1A1A1A] border border-[#333333] text-white text-xs focus:outline-none focus:border-white"
               >
                 <option value="PS5">PlayStation 5</option>
                 <option value="PS4">PlayStation 4</option>
@@ -122,7 +122,7 @@ export const AddDeviceModal: React.FC<AddDeviceModalProps> = ({ onClose }) => {
                 <select
                   value={vipConsoleType}
                   onChange={(e) => setVipConsoleType(e.target.value as 'PS5' | 'PS4')}
-                  className="w-full p-2.5 rounded-2xl bg-[#242424] border border-[#4D4D4D] text-white text-xs focus:outline-none focus:border-[#F25623]"
+                  className="w-full p-2.5 rounded-2xl bg-[#1A1A1A] border border-[#333333] text-white text-xs focus:outline-none focus:border-white"
                 >
                   <option value="PS5">PlayStation 5</option>
                   <option value="PS4">PlayStation 4</option>
@@ -138,7 +138,7 @@ export const AddDeviceModal: React.FC<AddDeviceModalProps> = ({ onClose }) => {
                   required
                   value={controllersCount}
                   onChange={(e) => setControllersCount(Number(e.target.value))}
-                  className="w-full p-2.5 rounded-2xl bg-[#242424] border border-[#4D4D4D] text-white text-xs font-semibold focus:outline-none focus:border-[#F25623]"
+                  className="w-full p-2.5 rounded-2xl bg-[#1A1A1A] border border-[#333333] text-white text-xs font-semibold focus:outline-none focus:border-white"
                 />
               </div>
             )}
@@ -154,7 +154,7 @@ export const AddDeviceModal: React.FC<AddDeviceModalProps> = ({ onClose }) => {
                 required
                 value={singleRate}
                 onChange={(e) => setSingleRate(Number(e.target.value))}
-                className="w-full p-2.5 rounded-2xl bg-[#242424] border border-[#4D4D4D] text-white text-sm font-bold focus:outline-none focus:border-[#F25623]"
+                className="w-full p-2.5 rounded-2xl bg-[#1A1A1A] border border-[#333333] text-white text-sm font-bold focus:outline-none focus:border-white"
               />
             </div>
             <div>
@@ -165,7 +165,7 @@ export const AddDeviceModal: React.FC<AddDeviceModalProps> = ({ onClose }) => {
                 required
                 value={multiRate}
                 onChange={(e) => setMultiRate(Number(e.target.value))}
-                className="w-full p-2.5 rounded-2xl bg-[#242424] border border-[#4D4D4D] text-white text-sm font-bold focus:outline-none focus:border-[#F25623]"
+                className="w-full p-2.5 rounded-2xl bg-[#1A1A1A] border border-[#333333] text-white text-sm font-bold focus:outline-none focus:border-white"
               />
             </div>
           </div>
@@ -178,7 +178,7 @@ export const AddDeviceModal: React.FC<AddDeviceModalProps> = ({ onClose }) => {
               placeholder="e.g. 55 inch 4K HDR TV"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              className="w-full p-2.5 rounded-2xl bg-[#242424] border border-[#4D4D4D] text-white text-xs focus:outline-none focus:border-[#F25623]"
+              className="w-full p-2.5 rounded-2xl bg-[#1A1A1A] border border-[#333333] text-white text-xs focus:outline-none focus:border-white"
             />
           </div>
 
@@ -197,14 +197,14 @@ export const AddDeviceModal: React.FC<AddDeviceModalProps> = ({ onClose }) => {
               </button>
             </div>
 
-            <div className="space-y-1.5 max-h-36 overflow-y-auto border border-[#4D4D4D] rounded-2xl p-2 bg-[#242424]">
+            <div className="space-y-1.5 max-h-36 overflow-y-auto border border-[#333333] rounded-2xl p-2 bg-[#1A1A1A]">
               {games.map((g) => {
                 const isSelected = selectedGames.includes(g.id);
                 return (
                   <label
                     key={g.id}
                     className={`p-2 rounded-xl flex items-center justify-between text-xs cursor-pointer ${
-                      isSelected ? 'bg-[#2E2E2E] text-white border border-[#4D4D4D]' : 'text-[#8C8C8C] hover:text-[#DEDEDE]'
+                      isSelected ? 'bg-[#2E2E2E] text-white border border-[#333333]' : 'text-[#8C8C8C] hover:text-[#DEDEDE]'
                     }`}
                   >
                     <div className="flex items-center gap-2">
@@ -212,7 +212,7 @@ export const AddDeviceModal: React.FC<AddDeviceModalProps> = ({ onClose }) => {
                         type="checkbox"
                         checked={isSelected}
                         onChange={() => toggleGame(g.id)}
-                        className="rounded bg-[#171717] border-[#4D4D4D] text-[#F25623] focus:ring-0"
+                        className="rounded bg-[#0B0B0B] border-[#333333] text-white focus:ring-0"
                       />
                       <span>{g.title}</span>
                     </div>
@@ -227,13 +227,13 @@ export const AddDeviceModal: React.FC<AddDeviceModalProps> = ({ onClose }) => {
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 py-3 rounded-full border border-[#4D4D4D] bg-[#242424] text-[#8C8C8C] text-xs font-medium hover:text-white hover:bg-[#2E2E2E]"
+              className="flex-1 py-3 rounded-full border border-[#333333] bg-[#1A1A1A] text-[#8C8C8C] text-xs font-medium hover:text-white hover:bg-[#2E2E2E]"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="flex-1 py-3 rounded-full bg-[#F25623] hover:bg-[#E04816] text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-md shadow-[#F25623]/25 transition-colors"
+              className="flex-1 py-3 rounded-full bg-white hover:bg-[#E5E5E5] text-black text-xs font-bold flex items-center justify-center gap-1.5 shadow-md shadow-black/30 transition-colors"
             >
               <Plus className="w-4 h-4" />
               <span>Add Device</span>

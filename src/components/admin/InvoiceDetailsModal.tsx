@@ -40,18 +40,18 @@ export const InvoiceDetailsModal: React.FC<InvoiceDetailsModalProps> = ({ sessio
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-md animate-in fade-in duration-150">
-      <div className="w-full max-w-md max-h-[90vh] flex flex-col bg-[#1E1E1E] rounded-3xl border border-[#4D4D4D] shadow-2xl overflow-hidden text-[#DEDEDE]">
+      <div className="w-full max-w-md max-h-[90vh] flex flex-col bg-[#141414] rounded-3xl border border-[#333333] shadow-2xl overflow-hidden text-[#DEDEDE]">
         
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[#4D4D4D]/70 bg-[#242424]/60">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-[#333333]/70 bg-[#1A1A1A]/60">
           <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-xl bg-[#F25623]/15 border border-[#F25623]/30 text-[#F25623]">
+            <div className="p-2 rounded-xl bg-white/10 border border-white/30 text-black">
               <Receipt className="w-5 h-5" />
             </div>
             <div>
               <div className="flex items-center gap-2">
                 <h2 className="text-base font-bold text-white">Invoice #{invoiceNumber}</h2>
-                <span className="text-[10px] px-2 py-0.5 rounded-full font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center gap-1">
+                <span className="text-[10px] px-2 py-0.5 rounded-full font-bold bg-white/5 text-black border border-emerald-500/20 flex items-center gap-1">
                   <CheckCircle2 className="w-3 h-3" />
                   Paid
                 </span>
@@ -64,7 +64,7 @@ export const InvoiceDetailsModal: React.FC<InvoiceDetailsModalProps> = ({ sessio
           
           <button
             onClick={onClose}
-            className="text-[#DEDEDE] hover:text-white p-1.5 rounded-xl hover:bg-[#2A2A2A] transition-colors"
+            className="text-[#DEDEDE] hover:text-white p-1.5 rounded-xl hover:bg-[#1F1F1F] transition-colors"
           >
             <X className="w-4 h-4" />
           </button>
@@ -76,7 +76,7 @@ export const InvoiceDetailsModal: React.FC<InvoiceDetailsModalProps> = ({ sessio
           {/* Printable Thermal Receipt Card */}
           <div
             id="thermal-receipt"
-            className="p-5 rounded-2xl border border-[#4D4D4D] bg-white text-zinc-900 font-mono text-xs space-y-3 shadow-md"
+            className="p-5 rounded-2xl border border-[#333333] bg-white text-zinc-900 font-mono text-xs space-y-3 shadow-md"
           >
             {/* Store Brand */}
             <div className="text-center border-b border-dashed border-zinc-300 pb-3">
@@ -154,7 +154,7 @@ export const InvoiceDetailsModal: React.FC<InvoiceDetailsModalProps> = ({ sessio
                 <span>{formatCurrency((session.totalTimeCost || 0) + (session.totalOrdersCost || 0))}</span>
               </div>
               {session.discount !== undefined && session.discount > 0 && (
-                <div className="flex justify-between text-rose-600 font-semibold">
+                <div className="flex justify-between text-[#A3A3A3] font-semibold">
                   <span>Discount:</span>
                   <span>- {formatCurrency(session.discount)}</span>
                 </div>
@@ -180,17 +180,17 @@ export const InvoiceDetailsModal: React.FC<InvoiceDetailsModalProps> = ({ sessio
         </div>
 
         {/* Modal Actions Footer */}
-        <div className="flex gap-2.5 px-6 py-4 border-t border-[#4D4D4D]/70 bg-[#242424]/60">
+        <div className="flex gap-2.5 px-6 py-4 border-t border-[#333333]/70 bg-[#1A1A1A]/60">
           <button
             onClick={handlePrint}
-            className="flex-1 py-2.5 rounded-full border border-[#4D4D4D] bg-[#242424] hover:bg-[#2F2F2F] text-white text-xs font-bold flex items-center justify-center gap-2 transition-all active:scale-95"
+            className="flex-1 py-2.5 rounded-full border border-[#333333] bg-[#1A1A1A] hover:bg-[#2F2F2F] text-white text-xs font-bold flex items-center justify-center gap-2 transition-all active:scale-95"
           >
-            <Printer className="w-4 h-4 text-[#F25623]" />
+            <Printer className="w-4 h-4 text-white" />
             <span>Print Receipt</span>
           </button>
           <button
             onClick={onClose}
-            className="flex-1 py-2.5 rounded-full bg-[#F25623] hover:bg-[#E04816] text-white text-xs font-bold shadow-md shadow-[#F25623]/25 transition-all active:scale-95"
+            className="flex-1 py-2.5 rounded-full bg-white hover:bg-[#E5E5E5] text-black text-xs font-bold shadow-md shadow-black/30 transition-all active:scale-95"
           >
             Close
           </button>

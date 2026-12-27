@@ -91,10 +91,10 @@ export const ITControlModal: React.FC<ITControlModalProps> = ({ onClose }) => {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-md animate-in fade-in duration-150">
-      <div className="w-full max-w-lg bg-[#1E1E1E] rounded-3xl border border-[#4D4D4D] shadow-2xl overflow-hidden text-[#DEDEDE]">
+      <div className="w-full max-w-lg bg-[#141414] rounded-3xl border border-[#333333] shadow-2xl overflow-hidden text-[#DEDEDE]">
         
         {/* Modal Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[#4D4D4D]/70 bg-[#242424]/60">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-[#333333]/70 bg-[#1A1A1A]/60">
           <div className="flex items-center gap-2.5">
             <div
               className="p-2 rounded-xl border"
@@ -121,23 +121,23 @@ export const ITControlModal: React.FC<ITControlModalProps> = ({ onClose }) => {
           </div>
           <button
             onClick={onClose}
-            className="text-[#DEDEDE] hover:text-white p-1.5 rounded-xl hover:bg-[#2A2A2A] transition-colors"
+            className="text-[#DEDEDE] hover:text-white p-1.5 rounded-xl hover:bg-[#1F1F1F] transition-colors"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Tab Navigation */}
-        <div className="flex border-b border-[#4D4D4D]/60 bg-[#1A1A1A] p-1.5 gap-1 text-xs font-semibold">
+        <div className="flex border-b border-[#333333]/60 bg-[#1A1A1A] p-1.5 gap-1 text-xs font-semibold">
           <button
             onClick={() => setActiveTab('admin_pass')}
             className={`flex-1 py-2 px-3 rounded-xl transition-all flex items-center justify-center gap-1.5 ${
               activeTab === 'admin_pass'
-                ? 'bg-[#242424] text-white border border-[#4D4D4D]'
+                ? 'bg-[#1A1A1A] text-white border border-[#333333]'
                 : 'text-[#8C8C8C] hover:text-white'
             }`}
           >
-            <Key className="w-3.5 h-3.5 text-[#F25623]" />
+            <Key className="w-3.5 h-3.5 text-white" />
             <span>Admin Password</span>
           </button>
 
@@ -145,11 +145,11 @@ export const ITControlModal: React.FC<ITControlModalProps> = ({ onClose }) => {
             onClick={() => setActiveTab('it_pass')}
             className={`flex-1 py-2 px-3 rounded-xl transition-all flex items-center justify-center gap-1.5 ${
               activeTab === 'it_pass'
-                ? 'bg-[#242424] text-white border border-[#4D4D4D]'
+                ? 'bg-[#1A1A1A] text-white border border-[#333333]'
                 : 'text-[#8C8C8C] hover:text-white'
             }`}
           >
-            <Lock className="w-3.5 h-3.5 text-[#F25623]" />
+            <Lock className="w-3.5 h-3.5 text-white" />
             <span>IT Password</span>
           </button>
 
@@ -157,11 +157,11 @@ export const ITControlModal: React.FC<ITControlModalProps> = ({ onClose }) => {
             onClick={() => setActiveTab('system')}
             className={`flex-1 py-2 px-3 rounded-xl transition-all flex items-center justify-center gap-1.5 ${
               activeTab === 'system'
-                ? 'bg-[#242424] text-white border border-[#4D4D4D]'
+                ? 'bg-[#1A1A1A] text-white border border-[#333333]'
                 : 'text-[#8C8C8C] hover:text-white'
             }`}
           >
-            <Server className="w-3.5 h-3.5 text-[#F25623]" />
+            <Server className="w-3.5 h-3.5 text-white" />
             <span>System Status</span>
           </button>
         </div>
@@ -170,7 +170,7 @@ export const ITControlModal: React.FC<ITControlModalProps> = ({ onClose }) => {
         {activeTab === 'admin_pass' && (
           <div className="p-6 space-y-5">
             {/* Current Admin Password Banner */}
-            <div className="p-3.5 rounded-2xl bg-[#242424] border border-[#4D4D4D]/60">
+            <div className="p-3.5 rounded-2xl bg-[#1A1A1A] border border-[#333333]/60">
               <span className="text-[11px] text-[#8C8C8C] block">Current Admin Passcode:</span>
               <span className="text-xs font-semibold text-white">
                 Stored as a salted hash on the server and never sent to any screen.
@@ -187,8 +187,8 @@ export const ITControlModal: React.FC<ITControlModalProps> = ({ onClose }) => {
                 <div
                   className={`p-3 rounded-xl text-xs flex items-center gap-2 ${
                     adminPassMsg.type === 'success'
-                      ? 'bg-emerald-500/10 border border-emerald-500/30 text-emerald-400'
-                      : 'bg-rose-500/10 border border-rose-500/30 text-rose-400'
+                      ? 'bg-white/5 border border-white/20 text-black'
+                      : 'bg-rose-500/10 border border-rose-500/30 text-[#F87171]'
                   }`}
                 >
                   {adminPassMsg.type === 'success' ? (
@@ -208,7 +208,7 @@ export const ITControlModal: React.FC<ITControlModalProps> = ({ onClose }) => {
                   placeholder="Enter new admin passcode"
                   value={newAdminPass}
                   onChange={(e) => setNewAdminPass(e.target.value)}
-                  className="w-full p-2.5 rounded-xl bg-[#242424] border border-[#4D4D4D] text-white text-xs placeholder-[#8C8C8C] focus:outline-none focus:border-[#F25623]"
+                  className="w-full p-2.5 rounded-xl bg-[#1A1A1A] border border-[#333333] text-white text-xs placeholder-[#8C8C8C] focus:outline-none focus:border-white"
                 />
               </div>
 
@@ -220,13 +220,13 @@ export const ITControlModal: React.FC<ITControlModalProps> = ({ onClose }) => {
                   placeholder="Confirm new admin passcode"
                   value={confirmAdminPass}
                   onChange={(e) => setConfirmAdminPass(e.target.value)}
-                  className="w-full p-2.5 rounded-xl bg-[#242424] border border-[#4D4D4D] text-white text-xs placeholder-[#8C8C8C] focus:outline-none focus:border-[#F25623]"
+                  className="w-full p-2.5 rounded-xl bg-[#1A1A1A] border border-[#333333] text-white text-xs placeholder-[#8C8C8C] focus:outline-none focus:border-white"
                 />
               </div>
 
               <button
                 type="submit"
-                className="w-full py-3 rounded-full bg-[#F25623] hover:bg-[#E04816] text-white font-bold text-xs shadow-md shadow-[#F25623]/25 transition-all active:scale-95"
+                className="w-full py-3 rounded-full bg-white hover:bg-[#E5E5E5] text-black font-bold text-xs shadow-md shadow-black/30 transition-all active:scale-95"
               >
                 Save New Admin Password
               </button>
@@ -238,9 +238,9 @@ export const ITControlModal: React.FC<ITControlModalProps> = ({ onClose }) => {
         {activeTab === 'it_pass' && (
           <div className="p-6 space-y-5">
             {/* Current IT Password Banner */}
-            <div className="p-3.5 rounded-2xl bg-[#242424] border border-[#4D4D4D]/60">
+            <div className="p-3.5 rounded-2xl bg-[#1A1A1A] border border-[#333333]/60">
               <span className="text-[11px] text-[#8C8C8C] block">Current IT Master Passcode:</span>
-              <span className="text-xs font-semibold text-[#F25623]">
+              <span className="text-xs font-semibold text-white">
                 Stored as a salted hash on the server and never sent to any screen.
               </span>
             </div>
@@ -255,8 +255,8 @@ export const ITControlModal: React.FC<ITControlModalProps> = ({ onClose }) => {
                 <div
                   className={`p-3 rounded-xl text-xs flex items-center gap-2 ${
                     itPassMsg.type === 'success'
-                      ? 'bg-emerald-500/10 border border-emerald-500/30 text-emerald-400'
-                      : 'bg-rose-500/10 border border-rose-500/30 text-rose-400'
+                      ? 'bg-white/5 border border-white/20 text-black'
+                      : 'bg-rose-500/10 border border-rose-500/30 text-[#F87171]'
                   }`}
                 >
                   {itPassMsg.type === 'success' ? (
@@ -276,7 +276,7 @@ export const ITControlModal: React.FC<ITControlModalProps> = ({ onClose }) => {
                   placeholder="Enter new IT passcode"
                   value={newITPass}
                   onChange={(e) => setNewITPass(e.target.value)}
-                  className="w-full p-2.5 rounded-xl bg-[#242424] border border-[#4D4D4D] text-white text-xs placeholder-[#8C8C8C] focus:outline-none focus:border-[#F25623]"
+                  className="w-full p-2.5 rounded-xl bg-[#1A1A1A] border border-[#333333] text-white text-xs placeholder-[#8C8C8C] focus:outline-none focus:border-white"
                 />
               </div>
 
@@ -288,13 +288,13 @@ export const ITControlModal: React.FC<ITControlModalProps> = ({ onClose }) => {
                   placeholder="Confirm new IT passcode"
                   value={confirmITPass}
                   onChange={(e) => setConfirmITPass(e.target.value)}
-                  className="w-full p-2.5 rounded-xl bg-[#242424] border border-[#4D4D4D] text-white text-xs placeholder-[#8C8C8C] focus:outline-none focus:border-[#F25623]"
+                  className="w-full p-2.5 rounded-xl bg-[#1A1A1A] border border-[#333333] text-white text-xs placeholder-[#8C8C8C] focus:outline-none focus:border-white"
                 />
               </div>
 
               <button
                 type="submit"
-                className="w-full py-3 rounded-full bg-[#F25623] hover:bg-[#E04816] text-white font-bold text-xs shadow-md shadow-[#F25623]/25 transition-all active:scale-95"
+                className="w-full py-3 rounded-full bg-white hover:bg-[#E5E5E5] text-black font-bold text-xs shadow-md shadow-black/30 transition-all active:scale-95"
               >
                 Save New IT Password
               </button>
@@ -306,20 +306,20 @@ export const ITControlModal: React.FC<ITControlModalProps> = ({ onClose }) => {
         {activeTab === 'system' && (
           <div className="p-6 space-y-4">
             <div className="space-y-2">
-              <div className="p-3.5 rounded-2xl bg-[#242424] border border-[#4D4D4D]/60 flex items-center justify-between text-xs">
+              <div className="p-3.5 rounded-2xl bg-[#1A1A1A] border border-[#333333]/60 flex items-center justify-between text-xs">
                 <span className="text-[#8C8C8C]">Current Active Role:</span>
-                <span className="font-bold text-[#F25623]">IT Master (Super Admin)</span>
+                <span className="font-bold text-white">IT Master (Super Admin)</span>
               </div>
 
-              <div className="p-3.5 rounded-2xl bg-[#242424] border border-[#4D4D4D]/60 flex items-center justify-between text-xs">
+              <div className="p-3.5 rounded-2xl bg-[#1A1A1A] border border-[#333333]/60 flex items-center justify-between text-xs">
                 <span className="text-[#8C8C8C]">Central Database:</span>
-                <span className="font-bold text-emerald-400 flex items-center gap-1.5">
+                <span className="font-bold text-white flex items-center gap-1.5">
                   <span className="w-2 h-2 rounded-full bg-emerald-400 inline-block animate-pulse" />
                   Synced (data/lounge-db.json)
                 </span>
               </div>
 
-              <div className="p-3.5 rounded-2xl bg-[#242424] border border-[#4D4D4D]/60 flex items-center justify-between text-xs">
+              <div className="p-3.5 rounded-2xl bg-[#1A1A1A] border border-[#333333]/60 flex items-center justify-between text-xs">
                 <span className="text-[#8C8C8C]">Real-Time Sync:</span>
                 <span className="font-bold text-white">SSE + BroadcastChannel Active</span>
               </div>
@@ -328,7 +328,7 @@ export const ITControlModal: React.FC<ITControlModalProps> = ({ onClose }) => {
             <div className="pt-2 text-center">
               <button
                 onClick={onClose}
-                className="px-6 py-2.5 rounded-full border border-[#4D4D4D] bg-[#242424] hover:bg-[#2A2A2A] text-white font-semibold text-xs transition-colors"
+                className="px-6 py-2.5 rounded-full border border-[#333333] bg-[#1A1A1A] hover:bg-[#1F1F1F] text-white font-semibold text-xs transition-colors"
               >
                 Done
               </button>

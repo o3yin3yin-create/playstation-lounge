@@ -8,7 +8,7 @@ export default function AdminLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="app-shell bg-[#171717] text-[#DEDEDE] flex flex-col px-4 sm:px-6">
+    <div className="app-shell bg-[#0B0B0B] text-[#DEDEDE] flex flex-col px-4 sm:px-6">
       <main className="flex-1 w-full max-w-6xl mx-auto">
         <AdminAuthGuard>
           <AdminHeaderBar />

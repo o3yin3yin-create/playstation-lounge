@@ -81,11 +81,11 @@ export const TournamentsAdminView: React.FC = () => {
 
   return (
     <div className="space-y-6 text-[#DEDEDE]">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#4D4D4D]/60">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#333333]/60">
         <div>
           <div className="flex items-baseline gap-2">
             <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white flex items-baseline">
-              Clash<span className="text-[#F25623]">.</span>
+              Clash<span className="text-white">.</span>
             </h1>
             <span className="text-xs font-bold text-[#8C8C8C] uppercase tracking-wider">Tournaments</span>
           </div>
@@ -96,7 +96,7 @@ export const TournamentsAdminView: React.FC = () => {
 
         <button
           onClick={() => setShowCreate(true)}
-          className="px-4 py-2.5 rounded-full bg-[#F25623] hover:bg-[#E04816] text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-md shadow-[#F25623]/25 transition-all active:scale-95"
+          className="px-4 py-2.5 rounded-full bg-white hover:bg-[#E5E5E5] text-black font-bold text-xs flex items-center justify-center gap-1.5 shadow-md shadow-black/30 transition-all active:scale-95"
         >
           <Plus className="w-4 h-4" />
           <span>New Tournament</span>
@@ -104,17 +104,17 @@ export const TournamentsAdminView: React.FC = () => {
       </div>
 
       {tournaments.length === 0 ? (
-        <div className="p-10 rounded-3xl bg-[#1E1E1E] border border-dashed border-[#4D4D4D] text-center text-xs text-[#8C8C8C]">
+        <div className="p-10 rounded-3xl bg-[#141414] border border-dashed border-[#333333] text-center text-xs text-[#8C8C8C]">
           No tournaments yet. Create the first one.
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           {tournaments.map((t) => (
-            <div key={t.id} className="p-5 rounded-3xl bg-[#1E1E1E] border border-[#4D4D4D] shadow-xl space-y-4">
+            <div key={t.id} className="p-5 rounded-3xl bg-[#141414] border border-[#333333] shadow-xl space-y-4">
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <div className="flex items-center gap-2">
-                    <Trophy className="w-4 h-4 text-[#F25623]" />
+                    <Trophy className="w-4 h-4 text-white" />
                     <h3 className="font-bold text-base text-white">{t.title}</h3>
                   </div>
                   <p className="text-[11px] text-[#8C8C8C] mt-1">
@@ -131,7 +131,7 @@ export const TournamentsAdminView: React.FC = () => {
                     onClick={() => {
                       if (confirm(`Delete "${t.title}"?`)) deleteTournament(t.id);
                     }}
-                    className="text-[#8C8C8C] hover:text-rose-400 p-1 transition-colors"
+                    className="text-[#8C8C8C] hover:text-[#F87171] p-1 transition-colors"
                     title="Delete tournament"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
@@ -142,31 +142,31 @@ export const TournamentsAdminView: React.FC = () => {
               <div className="flex flex-wrap items-center gap-2">
                 <button
                   onClick={() => updateTournamentStatus(t.id, 'upcoming')}
-                  className="px-3 py-1.5 rounded-full text-[11px] font-bold border border-[#4D4D4D] bg-[#242424] text-[#DEDEDE] hover:text-white transition-colors"
+                  className="px-3 py-1.5 rounded-full text-[11px] font-bold border border-[#333333] bg-[#1A1A1A] text-[#DEDEDE] hover:text-white transition-colors"
                 >
                   Upcoming
                 </button>
                 <button
                   onClick={() => updateTournamentStatus(t.id, 'ongoing')}
-                  className="px-3 py-1.5 rounded-full text-[11px] font-bold border border-[#4D4D4D] bg-[#242424] text-[#DEDEDE] hover:text-amber-300 transition-colors flex items-center gap-1"
+                  className="px-3 py-1.5 rounded-full text-[11px] font-bold border border-[#333333] bg-[#1A1A1A] text-[#DEDEDE] hover:text-[#D4D4D4] transition-colors flex items-center gap-1"
                 >
                   <Play className="w-3 h-3" /> Start
                 </button>
                 <button
                   onClick={() => updateTournamentStatus(t.id, 'finished')}
-                  className="px-3 py-1.5 rounded-full text-[11px] font-bold border border-[#4D4D4D] bg-[#242424] text-[#DEDEDE] hover:text-emerald-300 transition-colors flex items-center gap-1"
+                  className="px-3 py-1.5 rounded-full text-[11px] font-bold border border-[#333333] bg-[#1A1A1A] text-[#DEDEDE] hover:text-white transition-colors flex items-center gap-1"
                 >
                   <Flag className="w-3 h-3" /> Finish
                 </button>
                 <button
                   onClick={() => setRegisteringId(t.id)}
-                  className="px-3 py-1.5 rounded-full text-[11px] font-bold border border-[#F25623]/40 bg-[#F25623]/10 text-[#F25623] hover:bg-[#F25623]/20 transition-colors flex items-center gap-1 ml-auto"
+                  className="px-3 py-1.5 rounded-full text-[11px] font-bold border border-white/40 bg-white/5 text-black hover:bg-white/10 transition-colors flex items-center gap-1 ml-auto"
                 >
                   <Plus className="w-3 h-3" /> Register player
                 </button>
               </div>
 
-              <div className="pt-3 border-t border-[#4D4D4D]/50 space-y-1.5">
+              <div className="pt-3 border-t border-[#333333]/50 space-y-1.5">
                 <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#8C8C8C]">
                   <Users className="w-3.5 h-3.5" />
                   <span>{t.participants.length}{t.maxParticipants ? ` / ${t.maxParticipants}` : ''} players</span>
@@ -176,7 +176,7 @@ export const TournamentsAdminView: React.FC = () => {
                     {t.participants.map((p) => (
                       <div
                         key={p.id}
-                        className="flex items-center justify-between text-[11px] px-2.5 py-1.5 rounded-xl bg-[#242424] border border-[#4D4D4D]/50"
+                        className="flex items-center justify-between text-[11px] px-2.5 py-1.5 rounded-xl bg-[#1A1A1A] border border-[#333333]/50"
                       >
                         <span className="text-white font-medium">
                           {p.name}
@@ -184,7 +184,7 @@ export const TournamentsAdminView: React.FC = () => {
                         </span>
                         <button
                           onClick={() => removeTournamentParticipant(t.id, p.id)}
-                          className="text-[#8C8C8C] hover:text-rose-400"
+                          className="text-[#8C8C8C] hover:text-[#F87171]"
                           title="Remove player"
                         >
                           <Trash2 className="w-3 h-3" />
@@ -202,8 +202,8 @@ export const TournamentsAdminView: React.FC = () => {
       {/* CREATE */}
       {showCreate && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-md">
-          <div className="w-full max-w-md bg-[#1E1E1E] rounded-3xl border border-[#4D4D4D] shadow-2xl p-6 space-y-4 text-[#DEDEDE]">
-            <div className="flex items-center justify-between pb-3 border-b border-[#4D4D4D]/60">
+          <div className="w-full max-w-md bg-[#141414] rounded-3xl border border-[#333333] shadow-2xl p-6 space-y-4 text-[#DEDEDE]">
+            <div className="flex items-center justify-between pb-3 border-b border-[#333333]/60">
               <h3 className="text-base font-bold text-white">New Tournament</h3>
               <button onClick={() => setShowCreate(false)} className="text-[#8C8C8C] hover:text-white p-1">
                 ✕
@@ -219,7 +219,7 @@ export const TournamentsAdminView: React.FC = () => {
                   placeholder="e.g. EA FC 25 Ramadan Cup"
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  className="w-full p-2.5 rounded-xl bg-[#242424] border border-[#4D4D4D] text-white text-xs focus:outline-none focus:border-[#F25623]"
+                  className="w-full p-2.5 rounded-xl bg-[#1A1A1A] border border-[#333333] text-white text-xs focus:outline-none focus:border-white"
                 />
               </div>
 
@@ -231,7 +231,7 @@ export const TournamentsAdminView: React.FC = () => {
                     placeholder="EA FC 25"
                     value={game}
                     onChange={(e) => setGame(e.target.value)}
-                    className="w-full p-2.5 rounded-xl bg-[#242424] border border-[#4D4D4D] text-white text-xs focus:outline-none focus:border-[#F25623]"
+                    className="w-full p-2.5 rounded-xl bg-[#1A1A1A] border border-[#333333] text-white text-xs focus:outline-none focus:border-white"
                   />
                 </div>
                 <div>
@@ -241,7 +241,7 @@ export const TournamentsAdminView: React.FC = () => {
                     placeholder="Fri 8 PM"
                     value={date}
                     onChange={(e) => setDate(e.target.value)}
-                    className="w-full p-2.5 rounded-xl bg-[#242424] border border-[#4D4D4D] text-white text-xs focus:outline-none focus:border-[#F25623]"
+                    className="w-full p-2.5 rounded-xl bg-[#1A1A1A] border border-[#333333] text-white text-xs focus:outline-none focus:border-white"
                   />
                 </div>
               </div>
@@ -253,7 +253,7 @@ export const TournamentsAdminView: React.FC = () => {
                     min="0"
                     value={entryFee || ''}
                     onChange={(e) => setEntryFee(Number(e.target.value))}
-                    className="w-full p-2.5 rounded-xl bg-[#242424] border border-[#4D4D4D] text-white text-sm font-bold focus:outline-none focus:border-[#F25623]"
+                    className="w-full p-2.5 rounded-xl bg-[#1A1A1A] border border-[#333333] text-white text-sm font-bold focus:outline-none focus:border-white"
                   />
                 </div>
                 <div>
@@ -263,7 +263,7 @@ export const TournamentsAdminView: React.FC = () => {
                     placeholder="1000 EGP + trophy"
                     value={prizePool}
                     onChange={(e) => setPrizePool(e.target.value)}
-                    className="w-full p-2.5 rounded-xl bg-[#242424] border border-[#4D4D4D] text-white text-xs focus:outline-none focus:border-[#F25623]"
+                    className="w-full p-2.5 rounded-xl bg-[#1A1A1A] border border-[#333333] text-white text-xs focus:outline-none focus:border-white"
                   />
                 </div>
               </div>
@@ -275,7 +275,7 @@ export const TournamentsAdminView: React.FC = () => {
                   min="2"
                   value={maxPlayers || ''}
                   onChange={(e) => setMaxPlayers(Number(e.target.value))}
-                  className="w-full p-2.5 rounded-xl bg-[#242424] border border-[#4D4D4D] text-white text-sm font-bold focus:outline-none focus:border-[#F25623]"
+                  className="w-full p-2.5 rounded-xl bg-[#1A1A1A] border border-[#333333] text-white text-sm font-bold focus:outline-none focus:border-white"
                 />
               </div>
 
@@ -283,13 +283,13 @@ export const TournamentsAdminView: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setShowCreate(false)}
-                  className="flex-1 py-2.5 rounded-full border border-[#4D4D4D] bg-[#242424] text-[#8C8C8C] hover:text-white text-xs font-semibold"
+                  className="flex-1 py-2.5 rounded-full border border-[#333333] bg-[#1A1A1A] text-[#8C8C8C] hover:text-white text-xs font-semibold"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 py-2.5 rounded-full bg-[#F25623] hover:bg-[#E04816] text-white text-xs font-bold shadow-md shadow-[#F25623]/25"
+                  className="flex-1 py-2.5 rounded-full bg-white hover:bg-[#E5E5E5] text-black text-xs font-bold shadow-md shadow-black/30"
                 >
                   Create
                 </button>
@@ -302,8 +302,8 @@ export const TournamentsAdminView: React.FC = () => {
       {/* REGISTER PLAYER */}
       {registeringId && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-md">
-          <div className="w-full max-w-sm bg-[#1E1E1E] rounded-3xl border border-[#4D4D4D] shadow-2xl p-6 space-y-4 text-[#DEDEDE]">
-            <div className="flex items-center justify-between pb-3 border-b border-[#4D4D4D]/60">
+          <div className="w-full max-w-sm bg-[#141414] rounded-3xl border border-[#333333] shadow-2xl p-6 space-y-4 text-[#DEDEDE]">
+            <div className="flex items-center justify-between pb-3 border-b border-[#333333]/60">
               <h3 className="text-base font-bold text-white">Register Player</h3>
               <button onClick={() => setRegisteringId(null)} className="text-[#8C8C8C] hover:text-white p-1">
                 ✕
@@ -318,7 +318,7 @@ export const TournamentsAdminView: React.FC = () => {
                   required
                   value={playerName}
                   onChange={(e) => setPlayerName(e.target.value)}
-                  className="w-full p-2.5 rounded-xl bg-[#242424] border border-[#4D4D4D] text-white text-xs focus:outline-none focus:border-[#F25623]"
+                  className="w-full p-2.5 rounded-xl bg-[#1A1A1A] border border-[#333333] text-white text-xs focus:outline-none focus:border-white"
                 />
               </div>
               <div>
@@ -327,7 +327,7 @@ export const TournamentsAdminView: React.FC = () => {
                   type="tel"
                   value={playerPhone}
                   onChange={(e) => setPlayerPhone(e.target.value)}
-                  className="w-full p-2.5 rounded-xl bg-[#242424] border border-[#4D4D4D] text-white text-xs focus:outline-none focus:border-[#F25623]"
+                  className="w-full p-2.5 rounded-xl bg-[#1A1A1A] border border-[#333333] text-white text-xs focus:outline-none focus:border-white"
                 />
               </div>
 
@@ -335,13 +335,13 @@ export const TournamentsAdminView: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setRegisteringId(null)}
-                  className="flex-1 py-2.5 rounded-full border border-[#4D4D4D] bg-[#242424] text-[#8C8C8C] hover:text-white text-xs font-semibold"
+                  className="flex-1 py-2.5 rounded-full border border-[#333333] bg-[#1A1A1A] text-[#8C8C8C] hover:text-white text-xs font-semibold"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 py-2.5 rounded-full bg-[#F25623] hover:bg-[#E04816] text-white text-xs font-bold flex items-center justify-center gap-1"
+                  className="flex-1 py-2.5 rounded-full bg-white hover:bg-[#E5E5E5] text-black text-xs font-bold flex items-center justify-center gap-1"
                 >
                   <Check className="w-3.5 h-3.5" /> Add
                 </button>

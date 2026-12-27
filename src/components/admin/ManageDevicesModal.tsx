@@ -55,17 +55,17 @@ export const ManageDevicesModal: React.FC<ManageDevicesModalProps> = ({ onClose,
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-md animate-in fade-in duration-150">
-      <div className="w-full max-w-lg max-h-[85vh] flex flex-col bg-[#1E1E1E] rounded-3xl border border-[#4D4D4D] shadow-2xl overflow-hidden text-[#DEDEDE]">
+      <div className="w-full max-w-lg max-h-[85vh] flex flex-col bg-[#141414] rounded-3xl border border-[#333333] shadow-2xl overflow-hidden text-[#DEDEDE]">
         
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[#4D4D4D]/70 bg-[#242424]/60">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-[#333333]/70 bg-[#1A1A1A]/60">
           <div>
             <h2 className="text-base font-bold text-white">Manage Devices</h2>
             <p className="text-xs text-[#8C8C8C] mt-0.5">Add, edit, or remove consoles</p>
           </div>
           <button
             onClick={onClose}
-            className="text-[#DEDEDE] hover:text-white p-1.5 rounded-xl hover:bg-[#2A2A2A] transition-colors"
+            className="text-[#DEDEDE] hover:text-white p-1.5 rounded-xl hover:bg-[#1F1F1F] transition-colors"
           >
             <X className="w-4 h-4" />
           </button>
@@ -76,8 +76,8 @@ export const ManageDevicesModal: React.FC<ManageDevicesModalProps> = ({ onClose,
           
           {/* If Editing a Device */}
           {editingDevice ? (
-            <form onSubmit={handleSaveEdit} className="space-y-4 bg-[#242424] p-5 rounded-2xl border border-[#4D4D4D]">
-              <div className="flex items-center justify-between pb-2 border-b border-[#4D4D4D]/60">
+            <form onSubmit={handleSaveEdit} className="space-y-4 bg-[#1A1A1A] p-5 rounded-2xl border border-[#333333]">
+              <div className="flex items-center justify-between pb-2 border-b border-[#333333]/60">
                 <span className="text-xs font-bold text-white">Edit: {editingDevice.name}</span>
                 <button
                   type="button"
@@ -95,7 +95,7 @@ export const ManageDevicesModal: React.FC<ManageDevicesModalProps> = ({ onClose,
                   required
                   value={editName}
                   onChange={(e) => setEditName(e.target.value)}
-                  className="w-full p-2.5 rounded-xl bg-[#1E1E1E] border border-[#4D4D4D] text-white text-xs focus:outline-none focus:border-[#F25623]"
+                  className="w-full p-2.5 rounded-xl bg-[#141414] border border-[#333333] text-white text-xs focus:outline-none focus:border-white"
                 />
               </div>
 
@@ -105,7 +105,7 @@ export const ManageDevicesModal: React.FC<ManageDevicesModalProps> = ({ onClose,
                   <select
                     value={editType}
                     onChange={(e) => setEditType(e.target.value as ConsoleType)}
-                    className="w-full p-2.5 rounded-xl bg-[#1E1E1E] border border-[#4D4D4D] text-white text-xs focus:outline-none focus:border-[#F25623]"
+                    className="w-full p-2.5 rounded-xl bg-[#141414] border border-[#333333] text-white text-xs focus:outline-none focus:border-white"
                   >
                     <option value="PS5">PlayStation 5</option>
                     <option value="PS4">PlayStation 4</option>
@@ -119,7 +119,7 @@ export const ManageDevicesModal: React.FC<ManageDevicesModalProps> = ({ onClose,
                     <select
                       value={editVipConsoleType}
                       onChange={(e) => setEditVipConsoleType(e.target.value as 'PS5' | 'PS4')}
-                      className="w-full p-2.5 rounded-xl bg-[#1E1E1E] border border-[#4D4D4D] text-white text-xs focus:outline-none focus:border-[#F25623]"
+                      className="w-full p-2.5 rounded-xl bg-[#141414] border border-[#333333] text-white text-xs focus:outline-none focus:border-white"
                     >
                       <option value="PS5">PlayStation 5</option>
                       <option value="PS4">PlayStation 4</option>
@@ -133,7 +133,7 @@ export const ManageDevicesModal: React.FC<ManageDevicesModalProps> = ({ onClose,
                       placeholder="e.g. 55 inch TV"
                       value={editNotes}
                       onChange={(e) => setEditNotes(e.target.value)}
-                      className="w-full p-2.5 rounded-xl bg-[#1E1E1E] border border-[#4D4D4D] text-white text-xs focus:outline-none focus:border-[#F25623]"
+                      className="w-full p-2.5 rounded-xl bg-[#141414] border border-[#333333] text-white text-xs focus:outline-none focus:border-white"
                     />
                   </div>
                 )}
@@ -148,7 +148,7 @@ export const ManageDevicesModal: React.FC<ManageDevicesModalProps> = ({ onClose,
                     min="1"
                     value={editRateSingle}
                     onChange={(e) => setEditRateSingle(Number(e.target.value))}
-                    className="w-full p-2.5 rounded-xl bg-[#1E1E1E] border border-[#4D4D4D] text-white text-xs font-bold focus:outline-none focus:border-[#F25623]"
+                    className="w-full p-2.5 rounded-xl bg-[#141414] border border-[#333333] text-white text-xs font-bold focus:outline-none focus:border-white"
                   />
                 </div>
                 <div>
@@ -158,7 +158,7 @@ export const ManageDevicesModal: React.FC<ManageDevicesModalProps> = ({ onClose,
                     min="1"
                     value={editRateMulti}
                     onChange={(e) => setEditRateMulti(Number(e.target.value))}
-                    className="w-full p-2.5 rounded-xl bg-[#1E1E1E] border border-[#4D4D4D] text-white text-xs font-bold focus:outline-none focus:border-[#F25623]"
+                    className="w-full p-2.5 rounded-xl bg-[#141414] border border-[#333333] text-white text-xs font-bold focus:outline-none focus:border-white"
                   />
                 </div>
               </div>
@@ -169,7 +169,7 @@ export const ManageDevicesModal: React.FC<ManageDevicesModalProps> = ({ onClose,
                   type="text"
                   value={editNotes}
                   onChange={(e) => setEditNotes(e.target.value)}
-                  className="w-full p-2 rounded-xl bg-[#1E1E1E] border border-[#4D4D4D] text-white text-xs focus:outline-none focus:border-[#F25623]"
+                  className="w-full p-2 rounded-xl bg-[#141414] border border-[#333333] text-white text-xs focus:outline-none focus:border-white"
                 />
               </div>
 
@@ -183,7 +183,7 @@ export const ManageDevicesModal: React.FC<ManageDevicesModalProps> = ({ onClose,
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 py-2.5 rounded-full bg-[#F25623] hover:bg-[#E04816] text-white text-xs font-bold shadow-md shadow-[#F25623]/25"
+                  className="flex-1 py-2.5 rounded-full bg-white hover:bg-[#E5E5E5] text-black text-xs font-bold shadow-md shadow-black/30"
                 >
                   Save Changes
                 </button>
@@ -197,7 +197,7 @@ export const ManageDevicesModal: React.FC<ManageDevicesModalProps> = ({ onClose,
                   onClose();
                   onAddNew();
                 }}
-                className="w-full py-3 rounded-2xl bg-[#F25623] hover:bg-[#E04816] text-white text-xs font-bold flex items-center justify-center gap-2 shadow-lg shadow-[#F25623]/25 transition-all active:scale-[0.99]"
+                className="w-full py-3 rounded-2xl bg-white hover:bg-[#E5E5E5] text-black text-xs font-bold flex items-center justify-center gap-2 shadow-lg shadow-black/30 transition-all active:scale-[0.99]"
               >
                 <Plus className="w-4 h-4" />
                 <span>Add New Device</span>
@@ -211,16 +211,16 @@ export const ManageDevicesModal: React.FC<ManageDevicesModalProps> = ({ onClose,
                   return (
                     <div
                       key={device.id}
-                      className="p-3.5 rounded-2xl bg-[#242424] border border-[#4D4D4D] flex items-center justify-between gap-3"
+                      className="p-3.5 rounded-2xl bg-[#1A1A1A] border border-[#333333] flex items-center justify-between gap-3"
                     >
                       <div className="flex items-center gap-3 min-w-0">
                         <span
                           className={`w-2 h-2 rounded-full shrink-0 ${
                             device.status === 'busy'
-                              ? 'bg-[#F25623]'
+                              ? 'bg-white'
                               : device.status === 'maintenance'
-                              ? 'bg-amber-500'
-                              : 'bg-[#4D4D4D]'
+                              ? 'bg-white'
+                              : 'bg-[#333333]'
                           }`}
                         />
                         <div className="min-w-0">
@@ -233,7 +233,7 @@ export const ManageDevicesModal: React.FC<ManageDevicesModalProps> = ({ onClose,
                                 VIP {device.vipConsoleType ? `(${device.vipConsoleType})` : ''}
                               </span>
                             ) : (
-                              <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#2E2E2E] border border-[#4D4D4D]/60 text-[#DEDEDE] font-medium">
+                              <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#2E2E2E] border border-[#333333]/60 text-[#DEDEDE] font-medium">
                                 {device.type}
                               </span>
                             )}
@@ -274,12 +274,12 @@ export const ManageDevicesModal: React.FC<ManageDevicesModalProps> = ({ onClose,
                               className="p-2 rounded-xl text-[#DEDEDE] hover:text-white hover:bg-[#2E2E2E] transition-colors"
                               title="Edit Console"
                             >
-                              <Pencil className="w-3.5 h-3.5 text-[#F25623]" />
+                              <Pencil className="w-3.5 h-3.5 text-white" />
                             </button>
                             <button
                               type="button"
                               onClick={() => setDeleteConfirmId(device.id)}
-                              className="p-2 rounded-xl text-[#8C8C8C] hover:text-rose-400 hover:bg-rose-950/40 transition-colors"
+                              className="p-2 rounded-xl text-[#8C8C8C] hover:text-[#F87171] hover:bg-rose-950/40 transition-colors"
                               title="Delete Console"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
@@ -303,7 +303,7 @@ export const ManageDevicesModal: React.FC<ManageDevicesModalProps> = ({ onClose,
         </div>
 
         {/* Footer */}
-        <div className="px-6 py-3.5 border-t border-[#4D4D4D]/70 bg-[#242424]/40 flex justify-end">
+        <div className="px-6 py-3.5 border-t border-[#333333]/70 bg-[#1A1A1A]/40 flex justify-end">
           <button
             onClick={onClose}
             className="px-5 py-2 rounded-full bg-[#2E2E2E] hover:bg-[#383838] text-white text-xs font-semibold transition-colors"
