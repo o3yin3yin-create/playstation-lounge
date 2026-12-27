@@ -54,6 +54,60 @@ import os from 'os';
 
 const isServerless = !!process.env.VERCEL || !!process.env.AWS_LAMBDA_FUNCTION_NAME || !!process.env.LAMBDA_TASK_ROOT;
 const DATA_DIR = isServerless ? path.join(os.tmpdir(), 'playstation-data') : path.join(process.cwd(), 'data');
+/**
+ * A patch carries only what changed. Arrays are keyed by `id`; deletions must
+ * be listed explicitly so a merge can never resurrect a removed row.
+ */
+export interface StatePatch {
+  devices?: Device[];
+  games?: Game[];
+  menuItems?: MenuItem[];
+  sessions?: GameSession[];
+  expenses?: Expense[];
+  customers?: CustomerLoyalty[];
+  maintenance?: MaintenanceItem[];
+  tournaments?: Tournament[];
+  settings?: Partial<LoungeSettings>;
+  currentShift?: Partial<Shift>;
+  deleted?: Partial<Record<'devices' | 'games' | 'menuItems' | 'sessions' | 'expenses' | 'customers' | 'maintenance' | 'tournaments', string[]>>;
+}
+
+const KEYED_COLLECTIONS = [
+  'devices',
+  'games',
+  'menuItems',
+  'sessions',
+  'expenses',
+  'customers',
+  'maintenance',
+  'tournaments',
+] as const;
+
+function mergePatch(base: LoungeServerState, patch: StatePatch): LoungeServerState {
+  const merged: any = { ...base };
+
+  for (const key of KEYED_COLLECTIONS) {
+    const incoming = (patch as any)[key];
+    const deletedIds = new Set<string>((patch.deleted && (patch.deleted as any)[key]) || []);
+    if (!Array.isArray(incoming) && deletedIds.size === 0) continue;
+
+    const byId = new Map<string, any>();
+    for (const item of ((base as any)[key] || [])) {
+      if (!deletedIds.has(item.id)) byId.set(item.id, item);
+    }
+    for (const item of (incoming || [])) {
+      if (!item || !item.id || deletedIds.has(item.id)) continue;
+      byId.set(item.id, item);
+    }
+    merged[key] = Array.from(byId.values());
+  }
+
+  if (patch.settings) merged.settings = { ...base.settings, ...patch.settings };
+  if (patch.currentShift) merged.currentShift = { ...base.currentShift, ...patch.currentShift };
+
+  return merged as LoungeServerState;
+}
+
 const DB_FILE = path.join(DATA_DIR, 'lounge-db.json');
 const BACKUPS_DIR = path.join(DATA_DIR, 'backups');
 const ARCHIVES_DIR = path.join(DATA_DIR, 'archives');
@@ -447,6 +501,81 @@ class CentralLoungeStore {
         resolve();
       }, 100);
     });
+  }
+
+  private async readCloudState(): Promise<LoungeServerState | null> {
+    const supabase = getSupabase();
+    if (!supabase) return null;
+    const { data, error } = await supabase
+      .from('lounge_store')
+      .select('data, version')
+      .eq('key', 'main_state')
+      .maybeSingle();
+    if (error) throw new Error(error.message);
+    if (!data?.data) return null;
+    const state = this.hydrateState(data.data);
+    state.version = typeof data.version === 'number' ? data.version : (data.data.version || 1);
+    return state;
+  }
+
+  private async casWrite(state: LoungeServerState): Promise<boolean> {
+    const supabase = getSupabase();
+    if (!supabase) return false;
+    const version = state.version || 1;
+    const { data, error } = await supabase
+      .from('lounge_store')
+      .update({ data: state, version, updated_at: new Date().toISOString() })
+      .eq('key', 'main_state')
+      .lt('version', version)
+      .select('key, version');
+    if (error) throw new Error(error.message);
+    return Array.isArray(data) && data.length > 0;
+  }
+
+  /**
+   * Merge a patch onto the freshest cloud state and write it with a
+   * compare-and-set. On a version conflict the row is re-read and the patch is
+   * re-applied exactly once, so a concurrent write is merged, never clobbered.
+   */
+  public async applyPatch(patch: StatePatch): Promise<{ ok: boolean; error?: string; state?: LoungeServerState }> {
+    await this.ensureInitialized();
+
+    for (let attempt = 0; attempt < 2; attempt++) {
+      let base: LoungeServerState;
+      try {
+        base = (await this.readCloudState()) || this.state;
+      } catch (err: any) {
+        const message = err?.message || String(err);
+        console.error('[Patch] could not read the cloud row:', message);
+        return { ok: false, error: message };
+      }
+
+      const merged = mergePatch(base, patch);
+      merged.version = (base.version || 0) + 1;
+      merged.auth = base.auth;
+
+      if (!isSupabaseConfigured()) {
+        this.state = merged;
+        this.persist(merged);
+        return { ok: true, state: merged };
+      }
+
+      try {
+        const written = await this.casWrite(merged);
+        if (written) {
+          this.state = merged;
+          this.notify();
+          return { ok: true, state: merged };
+        }
+        console.warn('[Patch] version conflict, re-reading and re-applying once');
+      } catch (err: any) {
+        const message = err?.message || String(err);
+        console.error('[Patch] WRITE FAILED:', message);
+        return { ok: false, error: message };
+      }
+    }
+
+    return { ok: false, error: 'version conflict: patch rejected twice' };
   }
 
   /**

@@ -38,6 +38,24 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Invalid payload' }, { status: 400 });
     }
 
+    // Patch writes: only what changed is sent, so a second device editing a
+    // different field is merged instead of overwritten.
+    if (body.patch && typeof body.patch === 'object') {
+      const result = await centralStore.applyPatch(body.patch);
+      if (!result.ok) {
+        console.error('[API /api/lounge] patch rejected:', result.error);
+        return NextResponse.json(
+          { success: false, error: `State was not saved: ${result.error}` },
+          { status: 503, headers: NO_STORE_HEADERS }
+        );
+      }
+
+      return NextResponse.json(
+        { success: true, version: result.state?.version, state: result.state },
+        { headers: NO_STORE_HEADERS }
+      );
+    }
+
     await centralStore.ensureInitialized();
 
     // 2. Perform sanitized state update. The server recomputes every closed

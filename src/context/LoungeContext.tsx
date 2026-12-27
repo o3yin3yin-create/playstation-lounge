@@ -178,6 +178,10 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
   // Refs for race-condition prevention and stomping defense
   const isIncomingUpdate = useRef(false);
+  // Last state the server acknowledged, and the version it came with. Writes
+  // send only the difference, so two devices editing different fields both land.
+  const lastSyncedRef = useRef<any>(null);
+  const serverVersionRef = useRef(0);
   const broadcastChannelRef = useRef<BroadcastChannel | null>(null);
   const completedSessionsRef = useRef<Set<string>>(new Set());
   const hasPendingChangesRef = useRef(false);
@@ -324,6 +328,29 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   }, [devices, games, menuItems, sessions, expenses, customers, maintenance, tournaments, currentShift, settings]);
 
   // 5. Server Push Engine (With Retry & Offline Support)
+  const buildPatch = useCallback((prev: any, next: any) => {
+    const KEYED = ['devices', 'games', 'menuItems', 'sessions', 'expenses', 'customers', 'maintenance', 'tournaments'];
+    const patch: any = {};
+    const deleted: any = {};
+
+    for (const key of KEYED) {
+      const before: any[] = Array.isArray(prev?.[key]) ? prev[key] : [];
+      const after: any[] = Array.isArray(next?.[key]) ? next[key] : [];
+      const beforeMap = new Map(before.map((item: any) => [item.id, JSON.stringify(item)]));
+      const changed = after.filter((item: any) => beforeMap.get(item.id) !== JSON.stringify(item));
+      const afterIds = new Set(after.map((item: any) => item.id));
+      const removed = before.filter((item: any) => !afterIds.has(item.id)).map((item: any) => item.id);
+      if (changed.length) patch[key] = changed;
+      if (removed.length) deleted[key] = removed;
+    }
+
+    if (JSON.stringify(prev?.settings) !== JSON.stringify(next?.settings)) patch.settings = next?.settings;
+    if (JSON.stringify(prev?.currentShift) !== JSON.stringify(next?.currentShift)) patch.currentShift = next?.currentShift;
+    if (Object.keys(deleted).length) patch.deleted = deleted;
+
+    return patch;
+  }, []);
+
   const pushToServer = useCallback(async (customPayload?: any) => {
     const payload = customPayload || getCurrentPayload();
     if (!navigator.onLine) {
@@ -337,14 +364,28 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       const headers: Record<string, string> = { 'Content-Type': 'application/json' };
       if (token) headers['Authorization'] = `Bearer ${token}`;
 
+      const patch = buildPatch(lastSyncedRef.current, payload);
+
+      // Nothing actually changed (a re-render, a poll echo): do not write.
+      if (Object.keys(patch).length === 0) {
+        setSyncStatus('synced');
+        hasPendingChangesRef.current = false;
+        return;
+      }
+
       const res = await fetch('/api/lounge', {
         method: 'POST',
         headers,
         credentials: 'include',
-        body: JSON.stringify(payload),
+        body: JSON.stringify({ patch, baseVersion: serverVersionRef.current }),
       });
 
       if (res.ok) {
+        const body = await res.json().catch(() => null);
+        if (body && typeof body.version === 'number') {
+          serverVersionRef.current = body.version;
+        }
+        lastSyncedRef.current = payload;
         setSyncStatus('synced');
         hasPendingChangesRef.current = false;
       } else if (res.status === 409) {
@@ -371,7 +412,7 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     } catch {
       setSyncStatus('offline');
     }
-  }, [getCurrentPayload]);
+  }, [getCurrentPayload, buildPatch]);
 
   // 6. Debounced Push Worker (Batches multiple quick local mutations)
   const debouncedPushToServer = useCallback((customPayload?: any) => {
@@ -494,6 +535,22 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
     // Update local storage with safe merged state
     try {
+      lastSyncedRef.current = {
+        devices: incoming.devices || [],
+        games: incoming.games || [],
+        menuItems: incoming.menuItems || [],
+        sessions: incoming.sessions || [],
+        expenses: incoming.expenses || [],
+        customers: incoming.customers || [],
+        maintenance: incoming.maintenance || [],
+        tournaments: incoming.tournaments || [],
+        settings: incoming.settings || undefined,
+        currentShift: incoming.currentShift || undefined,
+      };
+      if (typeof incoming.version === 'number') {
+        serverVersionRef.current = Math.max(serverVersionRef.current, incoming.version);
+      }
+
       const mergedPayload = {
         devices: devicesRef.current,
         games: incoming.games || games,
