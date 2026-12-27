@@ -37,7 +37,7 @@ export const TournamentsView: React.FC = () => {
             PlayStation Leagues &amp; Tournaments
           </h1>
           <p className="text-xs md:text-sm text-[#8C8C8C] mt-1 max-w-xl">
-            Compete in EA FC 25, Tekken 8, and PES tournaments. Challenge the best players and win cash prizes!
+            نافس في بطولات EA FC 25 وTekken 8 وPES. تحدّى أحسن اللاعبين واكسب جوائز كاش!
           </p>
         </div>
       </div>
@@ -83,7 +83,7 @@ export const TournamentsView: React.FC = () => {
               <div className="p-3.5 rounded-2xl bg-[#1A1A1A] border border-[#333333] flex items-center justify-between text-xs">
                 <span className="text-white font-bold flex items-center gap-1.5">
                   <Sparkles className="w-4 h-4" />
-                  Prizes:
+                  الجوائز:
                 </span>
                 <span className="text-white font-extrabold">{t.prizePool}</span>
               </div>
@@ -93,7 +93,7 @@ export const TournamentsView: React.FC = () => {
                 <div className="flex items-center justify-between text-xs">
                   <span className="text-[#8C8C8C] flex items-center gap-1">
                     <Users className="w-3.5 h-3.5 text-[#8C8C8C]" />
-                    Registered Players:
+                    اللاعبين المسجلين:
                   </span>
                   <span className="text-white font-bold">{t.participants.length} players</span>
                 </div>
@@ -170,13 +170,13 @@ export const TournamentsView: React.FC = () => {
                   onClick={() => setSelectedTournament(null)}
                   className="flex-1 py-2.5 rounded-full bg-[#1A1A1A] border border-[#333333] text-[#8C8C8C] text-xs font-semibold hover:text-white"
                 >
-                  Cancel
+                  إلغاء
                 </button>
                 <button
                   type="submit"
                   className="flex-1 py-2.5 rounded-full bg-white hover:bg-[#E5E5E5] text-black text-xs font-bold shadow-md shadow-black/30"
                 >
-                  Confirm Registration
+                  تأكيد التسجيل
                 </button>
               </div>
             </form>

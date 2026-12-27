@@ -113,7 +113,7 @@ export const ITControlModal: React.FC<ITControlModalProps> = ({ onClose }) => {
                   className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full text-black badge-it"
                   style={{ backgroundColor: 'var(--clash-primary)' }}
                 >
-                  Super Admin
+                  سوبر أدمن
                 </span>
               </div>
               <p className="text-xs text-[#8C8C8C] mt-0.5">إدارة الأمان وكلمات السر والصلاحيات</p>
@@ -173,14 +173,14 @@ export const ITControlModal: React.FC<ITControlModalProps> = ({ onClose }) => {
             <div className="p-3.5 rounded-2xl bg-[#1A1A1A] border border-[#333333]/60">
               <span className="text-[11px] text-[#8C8C8C] block">كلمة سر الأدمن الحالية:</span>
               <span className="text-xs font-semibold text-white">
-                Stored as a salted hash on the server and never sent to any screen.
+                متخزنة مشفّرة على السيرفر ومش بتتبعت لأي شاشة.
               </span>
             </div>
 
             {/* Change Admin Password Form */}
             <form onSubmit={handleUpdateAdminPassword} className="space-y-4">
               <div className="text-xs text-[#8C8C8C]">
-                As IT, you can change the Admin/Cashier password here. The new password will take effect immediately across all lounge screens.
+                بصفتك IT، تقدر تغيّر كلمة سر الأدمن/الكاشير من هنا. الكلمة الجديدة بتشتغل فورًا على كل شاشات الصالة.
               </div>
 
               {adminPassMsg && (
@@ -228,7 +228,7 @@ export const ITControlModal: React.FC<ITControlModalProps> = ({ onClose }) => {
                 type="submit"
                 className="w-full py-3 rounded-full bg-white hover:bg-[#E5E5E5] text-black font-bold text-xs shadow-md shadow-black/30 transition-all active:scale-95"
               >
-                Save New Admin Password
+                احفظ كلمة سر الأدمن
               </button>
             </form>
           </div>
@@ -241,14 +241,14 @@ export const ITControlModal: React.FC<ITControlModalProps> = ({ onClose }) => {
             <div className="p-3.5 rounded-2xl bg-[#1A1A1A] border border-[#333333]/60">
               <span className="text-[11px] text-[#8C8C8C] block">كلمة سر IT الحالية:</span>
               <span className="text-xs font-semibold text-white">
-                Stored as a salted hash on the server and never sent to any screen.
+                متخزنة مشفّرة على السيرفر ومش بتتبعت لأي شاشة.
               </span>
             </div>
 
             {/* Change IT Password Form */}
             <form onSubmit={handleUpdateITPassword} className="space-y-4">
               <div className="text-xs text-[#8C8C8C]">
-                Change your IT Super Admin passcode. Make sure to keep it safe.
+                غيّر كلمة سر IT سوبر أدمن. خليها في مكان آمن.
               </div>
 
               {itPassMsg && (
@@ -296,7 +296,7 @@ export const ITControlModal: React.FC<ITControlModalProps> = ({ onClose }) => {
                 type="submit"
                 className="w-full py-3 rounded-full bg-white hover:bg-[#E5E5E5] text-black font-bold text-xs shadow-md shadow-black/30 transition-all active:scale-95"
               >
-                Save New IT Password
+                احفظ كلمة سر IT
               </button>
             </form>
           </div>
@@ -330,7 +330,7 @@ export const ITControlModal: React.FC<ITControlModalProps> = ({ onClose }) => {
                 onClick={onClose}
                 className="px-6 py-2.5 rounded-full border border-[#333333] bg-[#1A1A1A] hover:bg-[#1F1F1F] text-white font-semibold text-xs transition-colors"
               >
-                Done
+                تم
               </button>
             </div>
           </div>

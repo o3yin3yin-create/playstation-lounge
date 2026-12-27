@@ -49,7 +49,7 @@ export const MaintenanceView: React.FC = () => {
             <span className="text-xs font-bold text-[#8C8C8C] uppercase tracking-wider">صيانة</span>
           </div>
           <p className="text-xs text-[#8C8C8C] mt-1">
-            Log issues and track repair costs for controllers, consoles, and displays
+            سجّل الأعطال وتابع تكاليف إصلاح الديرات والأجهزة والشاشات
           </p>
         </div>
 
@@ -89,7 +89,7 @@ export const MaintenanceView: React.FC = () => {
 
         {pendingList.length === 0 ? (
           <div className="p-8 rounded-3xl bg-[#141414] border border-dashed border-[#333333] text-center text-xs text-[#8C8C8C]">
-            No maintenance issues currently recorded
+            مفيش أعطال مسجلة دلوقتي
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -205,13 +205,13 @@ export const MaintenanceView: React.FC = () => {
                   onClick={() => setShowModal(false)}
                   className="flex-1 py-2.5 rounded-full border border-[#333333] bg-[#1A1A1A] text-[#8C8C8C] hover:text-white text-xs font-semibold"
                 >
-                  Cancel
+                  إلغاء
                 </button>
                 <button
                   type="submit"
                   className="flex-1 py-2.5 rounded-full bg-white hover:bg-[#E5E5E5] text-black text-xs font-bold shadow-md shadow-black/30"
                 >
-                  Save Issue
+                  احفظ العطل
                 </button>
               </div>
             </form>

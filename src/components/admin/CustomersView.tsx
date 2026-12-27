@@ -91,7 +91,7 @@ export const CustomersView: React.FC = () => {
       {filtered.length === 0 ? (
         <div className="p-10 rounded-3xl bg-[#141414] border border-dashed border-[#333333] text-center text-xs text-[#8C8C8C]">
           <Users className="w-8 h-8 mx-auto mb-2 opacity-40" />
-          No customers yet. A customer is added automatically when a session with a phone number is closed.
+          مفيش عملاء لسه. العميل بيتضاف تلقائي لما تقفل جلسة برقم تليفون.
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
@@ -211,7 +211,7 @@ export const CustomersView: React.FC = () => {
                   onClick={() => setShowAdd(false)}
                   className="flex-1 py-2.5 rounded-full border border-[#333333] bg-[#1A1A1A] text-[#8C8C8C] hover:text-white text-xs font-semibold"
                 >
-                  Cancel
+                  إلغاء
                 </button>
                 <button
                   type="submit"

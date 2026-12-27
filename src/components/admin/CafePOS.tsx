@@ -90,7 +90,7 @@ export const CafePOS: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6 text-[#DEDEDE]">
+    <div className="space-y-6 pb-8 text-[#DEDEDE]">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#333333]/60">
         <div>
@@ -398,13 +398,13 @@ export const CafePOS: React.FC = () => {
                   onClick={() => setShowAddItemModal(false)}
                   className="flex-1 py-2.5 rounded-full border border-[#333333] bg-[#1A1A1A] text-[#8C8C8C] hover:text-white text-xs font-semibold cursor-pointer"
                 >
-                  Cancel
+                  إلغاء
                 </button>
                 <button
                   type="submit"
                   className="flex-1 py-2.5 rounded-full bg-white hover:bg-[#E5E5E5] text-black text-xs font-bold shadow-md shadow-black/30 cursor-pointer"
                 >
-                  Save Item
+                  احفظ الصنف
                 </button>
               </div>
             </form>

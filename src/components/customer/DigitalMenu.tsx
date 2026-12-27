@@ -34,7 +34,7 @@ export const DigitalMenu: React.FC = () => {
             <span className="text-xs font-bold text-[#8C8C8C] uppercase tracking-wider">منيو الكافيه</span>
           </div>
           <p className="text-xs text-[#8C8C8C] mt-1">
-            Hot and cold beverages, fresh juices, and snacks
+            مشروبات سخنة وباردة وعصاير وسناكس
           </p>
         </div>
       </div>

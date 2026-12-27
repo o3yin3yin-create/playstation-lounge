@@ -103,7 +103,7 @@ export const ExportReportsModal: React.FC<ExportReportsModalProps> = ({ onClose,
               </div>
               <div>
                 <div className="font-bold text-sm text-white group-hover:text-white transition-colors">
-                  Current Shift Summary
+                  ملخص الوردية الحالية
                 </div>
                 <div className="text-[11px] text-[#8C8C8C] mt-0.5">
                   Cashier, gross revenues, expenses & drawer cash
@@ -133,7 +133,7 @@ export const ExportReportsModal: React.FC<ExportReportsModalProps> = ({ onClose,
                   Expenses Log ({expenses.length})
                 </div>
                 <div className="text-[11px] text-[#8C8C8C] mt-0.5">
-                  Detailed ledger of recorded expenses and categories
+                  سجل مفصّل للمصاريف والأقسام
                 </div>
               </div>
             </div>
@@ -193,7 +193,7 @@ export const ExportReportsModal: React.FC<ExportReportsModalProps> = ({ onClose,
             onClick={onClose}
             className="w-full py-2.5 rounded-full border border-[#333333] bg-[#1A1A1A] hover:bg-[#1F1F1F] text-white text-xs font-bold transition-all"
           >
-            Close
+            إغلاق
           </button>
         </div>
 

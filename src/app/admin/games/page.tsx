@@ -48,7 +48,7 @@ export default function AdminGamesPage() {
             <span className="text-xs font-bold text-[#8C8C8C] uppercase tracking-wider">مكتبة الألعاب</span>
           </div>
           <p className="text-xs text-[#8C8C8C] mt-1">
-            Manage game library and console installations
+            إدارة مكتبة الألعاب وتسطيبها على الأجهزة
           </p>
         </div>
 
@@ -196,13 +196,13 @@ export default function AdminGamesPage() {
                   onClick={() => setShowAddModal(false)}
                   className="flex-1 py-2.5 rounded-full border border-[#333333] bg-[#1A1A1A] text-[#8C8C8C] hover:text-white text-xs font-semibold"
                 >
-                  Cancel
+                  إلغاء
                 </button>
                 <button
                   type="submit"
                   className="flex-1 py-2.5 rounded-full bg-white hover:bg-[#E5E5E5] text-black text-xs font-bold shadow-md shadow-black/30"
                 >
-                  Add Game
+                  إضافة لعبة
                 </button>
               </div>
             </form>

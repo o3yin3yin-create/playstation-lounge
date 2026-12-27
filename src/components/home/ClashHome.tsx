@@ -117,7 +117,7 @@ export const ClashHome: React.FC = () => {
                         )}
                       </div>
                       <div className="font-bold text-sm sm:text-base text-white">
-                        {stats.grandTotal.toFixed(0)} EGP
+                        {stats.grandTotal.toFixed(0)} ج.م
                       </div>
                     </div>
                   </div>
@@ -136,7 +136,7 @@ export const ClashHome: React.FC = () => {
                       )}
                     </div>
                     <span className="text-xs text-[#8C8C8C] font-medium shrink-0">
-                      Maintenance
+                      صيانة
                     </span>
                   </div>
                 ) : (
@@ -159,10 +159,10 @@ export const ClashHome: React.FC = () => {
                     <div className="flex items-center gap-2 shrink-0">
                       <span className="text-xs text-[#555555] group-hover:text-[#8C8C8C] font-medium transition-colors">
                         {device.hourlyRateSingle === device.hourlyRateMulti ? (
-                          `${device.hourlyRateSingle} EGP/h`
+                          `${device.hourlyRateSingle} ج.م/س`
                         ) : (
                           <>
-                            <span dir="ltr" className="inline-block"><span className="hidden sm:inline">Single: </span>{device.hourlyRateSingle} <span className="text-[#444444]">•</span> <span className="hidden sm:inline">Multi: </span>{device.hourlyRateMulti} EGP/h</span>
+                            <span dir="ltr" className="inline-block"><span className="hidden sm:inline">فردي: </span>{device.hourlyRateSingle} <span className="text-[#444444]">•</span> <span className="hidden sm:inline">مالتي: </span>{device.hourlyRateMulti} ج.م/س</span>
                           </>
                         )}
                       </span>
@@ -180,7 +180,7 @@ export const ClashHome: React.FC = () => {
                 onClick={() => setShowAddDeviceModal(true)}
                 className="px-4 py-2 rounded-full bg-white hover:bg-[#E5E5E5] text-black text-xs font-semibold"
               >
-                + Add Your First Console
+                + ضيف أول جهاز
               </button>
             </div>
           )}

@@ -106,7 +106,7 @@ export const TournamentsAdminView: React.FC = () => {
 
       {tournaments.length === 0 ? (
         <div className="p-10 rounded-3xl bg-[#141414] border border-dashed border-[#333333] text-center text-xs text-[#8C8C8C]">
-          No tournaments yet. Create the first one.
+          مفيش بطولات لسه. اعمل أول واحدة.
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
@@ -120,7 +120,7 @@ export const TournamentsAdminView: React.FC = () => {
                   </div>
                   <p className="text-[11px] text-[#8C8C8C] mt-1">
                     {t.game || 'أي لعبة'} · {fmtTournamentDate(t.date)} · الاشتراك {formatCurrency(t.entryFee)}
-                    {t.prizePool ? ` · جائزة ${t.prizePool}` : ''}
+                    {t.prizePool ? ` · جائزة ${String(t.prizePool).replace(/\s*EGP\s*/gi, ' ').trim()} ج.م` : ''}
                   </p>
                 </div>
 
@@ -261,7 +261,7 @@ export const TournamentsAdminView: React.FC = () => {
                   <label className="block text-xs font-semibold text-[#DEDEDE] mb-1">جائزة البطولة:</label>
                   <input
                     type="text"
-                    placeholder="1000 EGP + trophy"
+                    placeholder="1000 ج.م + كأس"
                     value={prizePool}
                     onChange={(e) => setPrizePool(e.target.value)}
                     className="w-full p-2.5 rounded-xl bg-[#1A1A1A] border border-[#333333] text-white text-xs focus:outline-none focus:border-white"
@@ -286,13 +286,13 @@ export const TournamentsAdminView: React.FC = () => {
                   onClick={() => setShowCreate(false)}
                   className="flex-1 py-2.5 rounded-full border border-[#333333] bg-[#1A1A1A] text-[#8C8C8C] hover:text-white text-xs font-semibold"
                 >
-                  Cancel
+                  إلغاء
                 </button>
                 <button
                   type="submit"
                   className="flex-1 py-2.5 rounded-full bg-white hover:bg-[#E5E5E5] text-black text-xs font-bold shadow-md shadow-black/30"
                 >
-                  Create
+                  اعمل
                 </button>
               </div>
             </form>
@@ -338,13 +338,13 @@ export const TournamentsAdminView: React.FC = () => {
                   onClick={() => setRegisteringId(null)}
                   className="flex-1 py-2.5 rounded-full border border-[#333333] bg-[#1A1A1A] text-[#8C8C8C] hover:text-white text-xs font-semibold"
                 >
-                  Cancel
+                  إلغاء
                 </button>
                 <button
                   type="submit"
                   className="flex-1 py-2.5 rounded-full bg-white hover:bg-[#E5E5E5] text-black text-xs font-bold flex items-center justify-center gap-1"
                 >
-                  <Check className="w-3.5 h-3.5" /> Add
+                  <Check className="w-3.5 h-3.5" /> إضافة
                 </button>
               </div>
             </form>

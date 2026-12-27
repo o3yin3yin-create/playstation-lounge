@@ -94,11 +94,11 @@ export const LoungeSettingsModal: React.FC<LoungeSettingsModalProps> = ({ onClos
                   onChange={(e) => setMinCharge(Number(e.target.value))}
                   className="w-20 p-1.5 rounded-lg bg-[#141414] border border-[#333333] text-white font-mono font-bold text-center text-sm focus:outline-none focus:border-white"
                 />
-                <span className="text-xs text-[#8C8C8C]">EGP</span>
+                <span className="text-xs text-[#8C8C8C]">ج.م</span>
               </div>
             </div>
             <p className="text-[11px] text-[#8C8C8C] leading-relaxed">
-              Minimum billing amount applied once the grace period passes, even if the calculated hourly fraction is lower.
+              أقل مبلغ بيتحسب بعد ما فترة السماح تخلص، حتى لو حساب الساعة أقل.
             </p>
           </div>
 
@@ -109,7 +109,7 @@ export const LoungeSettingsModal: React.FC<LoungeSettingsModalProps> = ({ onClos
               onClick={onClose}
               className="flex-1 py-2.5 rounded-full border border-[#333333] bg-[#1A1A1A] text-[#8C8C8C] hover:text-white text-xs font-semibold transition-all"
             >
-              Cancel
+              إلغاء
             </button>
             <button
               type="submit"

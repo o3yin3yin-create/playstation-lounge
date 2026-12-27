@@ -104,7 +104,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ session, onClose }
                   )}
                   {stats.appliedRule === 'minimum_charge' && (
                     <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-zinc-200 text-zinc-700">
-                      Min Fee Applied
+                      أقل حساب مطبّق
                     </span>
                   )}
                   <span>{formatCurrency(stats.timeCost)}</span>
@@ -174,7 +174,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ session, onClose }
                     }}
                     className="w-20 px-2.5 py-1 rounded-xl bg-[#141414] border border-[#333333] text-center text-xs font-bold text-white focus:outline-none focus:border-white"
                   />
-                  <span className="text-xs text-[#8C8C8C]">EGP</span>
+                  <span className="text-xs text-[#8C8C8C]">ج.م</span>
                 </div>
               </div>
 
@@ -203,7 +203,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ session, onClose }
                         : 'border-[#333333] bg-[#1A1A1A] text-[#8C8C8C] hover:text-white'
                     }`}
                   >
-                    Vodafone Cash
+                    فودافون كاش
                   </button>
 
                   <button
@@ -247,7 +247,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ session, onClose }
               onClick={onClose}
               className="py-2.5 px-6 rounded-full bg-white hover:bg-[#E5E5E5] text-black text-xs font-bold transition-colors"
             >
-              Close
+              إغلاق
             </button>
           )}
         </div>

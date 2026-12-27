@@ -268,7 +268,7 @@ export const FinancialDashboard: React.FC = () => {
           <div className="space-y-2 max-h-80 overflow-y-auto pr-1">
             {expenses.length === 0 ? (
               <div className="text-center py-8 text-xs text-[#8C8C8C] border border-dashed border-[#333333] rounded-2xl">
-                No expenses recorded today
+                مفيش مصاريف النهاردة
               </div>
             ) : (
               expenses.map((exp) => (
@@ -303,7 +303,7 @@ export const FinancialDashboard: React.FC = () => {
           <div className="space-y-2 max-h-80 overflow-y-auto pr-1">
             {completedSessions.length === 0 ? (
               <div className="text-center py-8 text-xs text-[#8C8C8C] border border-dashed border-[#333333] rounded-2xl">
-                No closed invoices yet
+                مفيش فواتير مقفولة لسه
               </div>
             ) : (
               completedSessions.map((sess) => (
@@ -417,13 +417,13 @@ export const FinancialDashboard: React.FC = () => {
                   onClick={() => setShowExpenseModal(false)}
                   className="flex-1 py-2.5 rounded-full border border-[#333333] bg-[#1A1A1A] text-[#8C8C8C] hover:text-white text-xs font-semibold"
                 >
-                  Cancel
+                  إلغاء
                 </button>
                 <button
                   type="submit"
                   className="flex-1 py-2.5 rounded-full bg-white hover:bg-[#E5E5E5] text-black text-xs font-bold shadow-md shadow-black/30"
                 >
-                  Save Expense
+                  احفظ المصروف
                 </button>
               </div>
             </form>
@@ -471,7 +471,7 @@ export const FinancialDashboard: React.FC = () => {
             <form onSubmit={handleCloseShiftSubmit} className="space-y-3">
               <div>
                 <label className="block text-xs font-semibold text-[#DEDEDE] mb-1">
-                  Actual Cash in Drawer:
+                  الكاش الفعلي في الدرج:
                 </label>
                 <input
                   type="number"
@@ -489,13 +489,13 @@ export const FinancialDashboard: React.FC = () => {
                   onClick={() => setShowShiftModal(false)}
                   className="flex-1 py-2.5 rounded-full border border-[#333333] bg-[#1A1A1A] text-[#8C8C8C] hover:text-white text-xs font-semibold"
                 >
-                  Cancel
+                  إلغاء
                 </button>
                 <button
                   type="submit"
                   className="flex-1 py-2.5 rounded-full bg-white hover:bg-[#E5E5E5] text-black text-xs font-bold shadow-md shadow-black/30"
                 >
-                  Confirm Close Shift
+                  تأكيد إغلاق الوردية
                 </button>
               </div>
             </form>
@@ -548,7 +548,7 @@ export const FinancialDashboard: React.FC = () => {
                   onClick={() => setShowNewShiftModal(false)}
                   className="flex-1 py-2.5 rounded-full border border-[#333333] bg-[#1A1A1A] text-[#8C8C8C] hover:text-white text-xs font-semibold"
                 >
-                  Cancel
+                  إلغاء
                 </button>
                 <button
                   type="submit"

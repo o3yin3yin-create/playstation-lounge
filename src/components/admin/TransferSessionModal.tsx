@@ -46,17 +46,17 @@ export const TransferSessionModal: React.FC<TransferSessionModalProps> = ({ sess
         {/* Form Body */}
         <form onSubmit={handleTransfer} className="p-6 space-y-4">
           <p className="text-xs text-[#8C8C8C]">
-            Select an available device to move the active timer and orders to.
+            اختار جهاز متاح تنقل عليه المؤقت والطلبات.
           </p>
 
           <div>
             <label className="block text-xs font-semibold text-[#DEDEDE] mb-2">
-              Available Devices:
+              الأجهزة المتاحة:
             </label>
 
             {availableDevices.length === 0 ? (
               <div className="p-4 rounded-2xl bg-[#1A1A1A] border border-[#333333] text-[#8C8C8C] text-xs text-center">
-                No other devices are currently available
+                مفيش أجهزة تانية متاحة دلوقتي
               </div>
             ) : (
               <div className="space-y-2 max-h-56 overflow-y-auto">
@@ -84,7 +84,7 @@ export const TransferSessionModal: React.FC<TransferSessionModalProps> = ({ sess
                       </div>
                     </div>
                     <div className="text-xs font-medium text-white">
-                      {session.mode === 'single' ? dev.hourlyRateSingle : dev.hourlyRateMulti} EGP/h
+                      {session.mode === 'single' ? dev.hourlyRateSingle : dev.hourlyRateMulti} ج.م/س
                     </div>
                   </label>
                 ))}

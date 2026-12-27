@@ -57,7 +57,7 @@ export const AuthLockScreen: React.FC = () => {
             Staff &amp; Operations Access
           </p>
           <p className="text-xs text-[#8C8C8C]/80 max-w-xs mx-auto">
-            Please enter your password to unlock Admin console controls and cashier POS
+            اكتب كلمة السر لفتح لوحة الإدارة والكاشير
           </p>
         </div>
 
@@ -127,7 +127,7 @@ export const AuthLockScreen: React.FC = () => {
         <div className="relative flex py-1 items-center">
           <div className="flex-grow border-t border-[#333333]/50" />
           <span className="flex-shrink mx-3 text-[11px] text-[#8C8C8C] uppercase font-bold tracking-wider">
-            Public Screen
+            شاشة اللاعبين
           </span>
           <div className="flex-grow border-t border-[#333333]/50" />
         </div>
@@ -142,7 +142,7 @@ export const AuthLockScreen: React.FC = () => {
             <span>دخول كلاعب (من غير كلمة سر)</span>
           </Link>
           <p className="text-[10px] text-[#8C8C8C] mt-2">
-            Customers can freely browse available consoles, games library, and cafe menu
+            تقدر تشوف الأجهزة المتاحة ومكتبة الألعاب ومنيو الكافيه
           </p>
         </div>
 

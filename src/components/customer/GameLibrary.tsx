@@ -24,7 +24,7 @@ export const GameLibrary: React.FC = () => {
             <span className="text-xs font-bold text-[#8C8C8C] uppercase tracking-wider">مكتبة الألعاب</span>
           </div>
           <p className="text-xs text-[#8C8C8C] mt-1">
-            Search games and see which consoles have them installed
+            دوّر على لعبة وشوف متسطّبة على أنهي أجهزة
           </p>
         </div>
 

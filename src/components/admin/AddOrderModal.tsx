@@ -265,7 +265,7 @@ export const AddOrderModal: React.FC<AddOrderModalProps> = ({ session, onClose }
               {totalOrdersCount > 0 ? (
                 <span className="text-white">{formatCurrency(totalOrdersCost)}</span>
               ) : (
-                <span className="text-[#8C8C8C]">0 EGP</span>
+                <span className="text-[#8C8C8C]">0 ج.م</span>
               )}
             </div>
           </div>

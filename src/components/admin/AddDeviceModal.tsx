@@ -229,7 +229,7 @@ export const AddDeviceModal: React.FC<AddDeviceModalProps> = ({ onClose }) => {
               onClick={onClose}
               className="flex-1 py-3 rounded-full border border-[#333333] bg-[#1A1A1A] text-[#8C8C8C] text-xs font-medium hover:text-white hover:bg-[#2E2E2E]"
             >
-              Cancel
+              إلغاء
             </button>
             <button
               type="submit"

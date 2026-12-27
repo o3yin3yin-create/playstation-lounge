@@ -81,7 +81,7 @@ export const CustomerDeviceGrid: React.FC = () => {
                     </div>
 
                     <span className="text-[11px] px-2.5 py-0.5 rounded-full border border-white/15 text-[#A8A8A8] font-medium shrink-0">
-                      In Session
+                      شغال دلوقتي
                     </span>
                   </div>
 
@@ -97,7 +97,7 @@ export const CustomerDeviceGrid: React.FC = () => {
                       )}
                     </div>
                     <span className="text-[11px] text-[#8C8C8C] group-hover:text-white transition-colors">
-                      View Games →
+                      شوف الألعاب ←
                     </span>
                   </div>
                 </div>
@@ -116,7 +116,7 @@ export const CustomerDeviceGrid: React.FC = () => {
                     )}
                   </div>
                   <span className="text-xs text-[#8C8C8C] font-medium shrink-0">
-                    Maintenance
+                    صيانة
                   </span>
                 </div>
               ) : (
@@ -139,10 +139,10 @@ export const CustomerDeviceGrid: React.FC = () => {
                   <div className="flex items-center gap-2 shrink-0">
                     <span className="text-xs text-[#555555] group-hover:text-[#8C8C8C] font-medium transition-colors">
                       {device.hourlyRateSingle === device.hourlyRateMulti ? (
-                        `${device.hourlyRateSingle} EGP/h`
+                        `${device.hourlyRateSingle} ج.م/س`
                       ) : (
                         <>
-                          <span dir="ltr" className="inline-block"><span className="hidden sm:inline">Single: </span>{device.hourlyRateSingle} <span className="text-[#444444]">•</span> <span className="hidden sm:inline">Multi: </span>{device.hourlyRateMulti} EGP/h</span>
+                          <span dir="ltr" className="inline-block"><span className="hidden sm:inline">فردي: </span>{device.hourlyRateSingle} <span className="text-[#444444]">•</span> <span className="hidden sm:inline">مالتي: </span>{device.hourlyRateMulti} ج.م/س</span>
                         </>
                       )}
                     </span>
@@ -186,13 +186,13 @@ export const CustomerDeviceGrid: React.FC = () => {
               <div className="p-3 rounded-2xl bg-[#1A1A1A] border border-[#333333]/60 text-center">
                 <span className="block text-[#8C8C8C] text-[11px] mb-0.5">فردي</span>
                 <span className="font-bold text-white text-sm">
-                  {selectedDeviceModal.hourlyRateSingle} <span className="text-[10px] font-normal text-[#8C8C8C]">EGP/h</span>
+                  {selectedDeviceModal.hourlyRateSingle} <span className="text-[10px] font-normal text-[#8C8C8C]">ج.م/س</span>
                 </span>
               </div>
               <div className="p-3 rounded-2xl bg-[#1A1A1A] border border-[#333333]/60 text-center">
                 <span className="block text-[#8C8C8C] text-[11px] mb-0.5">مالتي</span>
                 <span className="font-bold text-white text-sm">
-                  {selectedDeviceModal.hourlyRateMulti} <span className="text-[10px] font-normal text-[#8C8C8C]">EGP/h</span>
+                  {selectedDeviceModal.hourlyRateMulti} <span className="text-[10px] font-normal text-[#8C8C8C]">ج.م/س</span>
                 </span>
               </div>
             </div>
@@ -226,7 +226,7 @@ export const CustomerDeviceGrid: React.FC = () => {
               onClick={() => setSelectedDeviceModal(null)}
               className="w-full py-2.5 rounded-full bg-white hover:bg-[#E5E5E5] text-black text-xs font-bold shadow-md shadow-black/30 transition-all active:scale-95"
             >
-              Close
+              إغلاق
             </button>
           </div>
         </div>

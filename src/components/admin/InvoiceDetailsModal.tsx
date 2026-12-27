@@ -49,7 +49,7 @@ export const InvoiceDetailsModal: React.FC<InvoiceDetailsModalProps> = ({ sessio
                 <h2 className="text-base font-bold text-white">Invoice #{invoiceNumber}</h2>
                 <span className="text-[10px] px-2 py-0.5 rounded-full font-bold bg-white/5 text-black border border-emerald-500/20 flex items-center gap-1">
                   <CheckCircle2 className="w-3 h-3" />
-                  Paid
+                  مدفوع
                 </span>
               </div>
               <p className="text-xs text-[#8C8C8C] mt-0.5">
@@ -113,7 +113,7 @@ export const InvoiceDetailsModal: React.FC<InvoiceDetailsModalProps> = ({ sessio
                   </div>
                   <div className="flex justify-between">
                     <span className="text-zinc-600">سعر الساعة:</span>
-                    <span className="text-zinc-700">{session.hourlyRate} EGP/h</span>
+                    <span className="text-zinc-700">{session.hourlyRate} ج.م/س</span>
                   </div>
                   <div className="flex justify-between pt-1 font-bold text-black">
                     <span>حساب اللعب:</span>
@@ -188,7 +188,7 @@ export const InvoiceDetailsModal: React.FC<InvoiceDetailsModalProps> = ({ sessio
             onClick={onClose}
             className="flex-1 py-2.5 rounded-full bg-white hover:bg-[#E5E5E5] text-black text-xs font-bold shadow-md shadow-black/30 transition-all active:scale-95"
           >
-            Close
+            إغلاق
           </button>
         </div>
 

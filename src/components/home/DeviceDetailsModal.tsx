@@ -216,7 +216,7 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
                 type="submit"
                 className="w-full py-2.5 rounded-full bg-white hover:bg-[#E5E5E5] text-black text-xs font-semibold shadow-md shadow-black/30 transition-colors"
               >
-                Save Device Settings
+                احفظ إعدادات الجهاز
               </button>
 
               <div className="pt-2 border-t border-[#333333]/60">
@@ -226,7 +226,7 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
                     onClick={() => setConfirmDelete(true)}
                     className="w-full py-2 rounded-full border border-rose-900/60 bg-rose-950/30 text-[#F87171] hover:bg-rose-950/60 text-xs font-medium transition-colors"
                   >
-                    Delete Console
+                    حذف الجهاز
                   </button>
                 ) : (
                   <div className="p-3 rounded-2xl bg-rose-950/40 border border-rose-800/60 text-center space-y-2">
@@ -237,14 +237,14 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
                         onClick={() => setConfirmDelete(false)}
                         className="flex-1 py-1.5 rounded-full bg-[#1F1F1F] text-xs text-[#DEDEDE]"
                       >
-                        Cancel
+                        إلغاء
                       </button>
                       <button
                         type="button"
                         onClick={handleDeleteDevice}
                         className="flex-1 py-1.5 rounded-full bg-rose-600 hover:bg-rose-500 text-xs text-white font-semibold"
                       >
-                        Confirm Delete
+                        تأكيد الحذف
                       </button>
                     </div>
                   </div>
@@ -353,7 +353,7 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
                 >
                   <div className="text-xs font-bold">فردي</div>
                   <div className={`text-[11px] mt-0.5 ${mode === 'single' ? 'text-black/60' : 'text-[#8C8C8C]'}`}>
-                    {device.hourlyRateSingle} EGP/h
+                    {device.hourlyRateSingle} ج.م/س
                   </div>
                 </button>
 
@@ -368,7 +368,7 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
                 >
                   <div className="text-xs font-bold">مالتي</div>
                   <div className={`text-[11px] mt-0.5 ${mode === 'multi' ? 'text-black/60' : 'text-[#8C8C8C]'}`}>
-                    {device.hourlyRateMulti} EGP/h
+                    {device.hourlyRateMulti} ج.م/س
                   </div>
                 </button>
               </div>
@@ -384,7 +384,7 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
                       : 'bg-[#1A1A1A] border-[#333333] text-[#8C8C8C] hover:text-white'
                   }`}
                 >
-                  Open Time
+                  وقت مفتوح
                 </button>
 
                 <button
@@ -396,7 +396,7 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
                       : 'bg-[#1A1A1A] border-[#333333] text-[#8C8C8C] hover:text-white'
                   }`}
                 >
-                  Fixed Time
+                  وقت محدد
                 </button>
               </div>
 

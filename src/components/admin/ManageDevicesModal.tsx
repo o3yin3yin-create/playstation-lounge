@@ -84,7 +84,7 @@ export const ManageDevicesModal: React.FC<ManageDevicesModalProps> = ({ onClose,
                   onClick={() => setEditingDevice(null)}
                   className="text-xs text-[#8C8C8C] hover:text-white"
                 >
-                  Cancel
+                  إلغاء
                 </button>
               </div>
 
@@ -179,13 +179,13 @@ export const ManageDevicesModal: React.FC<ManageDevicesModalProps> = ({ onClose,
                   onClick={() => setEditingDevice(null)}
                   className="flex-1 py-2.5 rounded-full bg-[#2E2E2E] text-xs text-[#DEDEDE]"
                 >
-                  Cancel
+                  إلغاء
                 </button>
                 <button
                   type="submit"
                   className="flex-1 py-2.5 rounded-full bg-white hover:bg-[#E5E5E5] text-black text-xs font-bold shadow-md shadow-black/30"
                 >
-                  Save Changes
+                  احفظ التغييرات
                 </button>
               </div>
             </form>
@@ -239,7 +239,7 @@ export const ManageDevicesModal: React.FC<ManageDevicesModalProps> = ({ onClose,
                             )}
                           </div>
                           <div className="text-[11px] text-[#8C8C8C] mt-0.5">
-                            Single: {device.hourlyRateSingle} EGP • Multi: {device.hourlyRateMulti} EGP/h • {device.notes || 'جهاز'}
+                            Single: {device.hourlyRateSingle} ج.م • Multi: {device.hourlyRateMulti} ج.م/h • {device.notes || 'جهاز'}
                           </div>
                         </div>
                       </div>
@@ -256,14 +256,14 @@ export const ManageDevicesModal: React.FC<ManageDevicesModalProps> = ({ onClose,
                               }}
                               className="px-2.5 py-1 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-[11px] font-bold"
                             >
-                              Confirm
+                              تأكيد
                             </button>
                             <button
                               type="button"
                               onClick={() => setDeleteConfirmId(null)}
                               className="px-2 py-1 rounded-xl bg-[#2E2E2E] text-[#DEDEDE] text-[11px]"
                             >
-                              Cancel
+                              إلغاء
                             </button>
                           </div>
                         ) : (
@@ -293,7 +293,7 @@ export const ManageDevicesModal: React.FC<ManageDevicesModalProps> = ({ onClose,
 
                 {devices.length === 0 && (
                   <div className="text-center py-10 text-xs text-[#8C8C8C]">
-                    No devices currently configured.
+                    مفيش أجهزة متظبطة دلوقتي.
                   </div>
                 )}
               </div>
@@ -308,7 +308,7 @@ export const ManageDevicesModal: React.FC<ManageDevicesModalProps> = ({ onClose,
             onClick={onClose}
             className="px-5 py-2 rounded-full bg-[#2E2E2E] hover:bg-[#383838] text-white text-xs font-semibold transition-colors"
           >
-            Close
+            إغلاق
           </button>
         </div>
 
