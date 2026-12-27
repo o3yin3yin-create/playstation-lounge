@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { Search, Users } from 'lucide-react';
 import { useLounge } from '../../context/LoungeContext';
+import { formatGameCount } from '../../lib/calculations';
 
 export const GameLibrary: React.FC = () => {
   const { games, devices } = useLounge();
@@ -29,7 +30,7 @@ export const GameLibrary: React.FC = () => {
         </div>
 
         <span className="text-xs text-[#8C8C8C] font-bold bg-[#141414] border border-[#333333] px-3.5 py-1.5 rounded-full w-fit">
-          {filteredGames.length} games available
+          {formatGameCount(filteredGames.length)} متاحة
         </span>
       </div>
 

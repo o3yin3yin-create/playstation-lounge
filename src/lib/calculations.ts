@@ -59,6 +59,15 @@ export function formatItemCount(count: number): string {
   return `${count} عنصر`;
 }
 
+/** Arabic count phrasing for the games library (لعبة واحدة، لعبتين، ٥ ألعاب …). */
+export function formatGameCount(count: number): string {
+  if (count === 0) return 'مفيش ألعاب';
+  if (count === 1) return 'لعبة واحدة';
+  if (count === 2) return 'لعبتين';
+  if (count <= 10) return `${count} ألعاب`;
+  return `${count} لعبة`;
+}
+
 export function formatMinutesArabic(totalMinutes: number): string {
   if (totalMinutes < 0) totalMinutes = 0;
   const hours = Math.floor(totalMinutes / 60);
