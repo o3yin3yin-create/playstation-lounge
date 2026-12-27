@@ -186,7 +186,7 @@ export const AddDeviceModal: React.FC<AddDeviceModalProps> = ({ onClose }) => {
           <div>
             <div className="flex items-center justify-between mb-2">
               <label className="text-xs font-semibold text-[#DEDEDE]">
-                Installed Games ({selectedGames.length}):
+                الألعاب المثبتة ({selectedGames.length}):
               </label>
               <button
                 type="button"

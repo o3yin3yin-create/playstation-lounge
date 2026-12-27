@@ -201,7 +201,7 @@ export const CustomerDeviceGrid: React.FC = () => {
             <div className="space-y-1">
               <div className="text-xs font-semibold text-[#8C8C8C] mb-1 flex items-center gap-1.5">
                 <Gamepad2 className="w-3.5 h-3.5 text-white" />
-                <span>Installed Games ({selectedDeviceModal.games.length}):</span>
+                <span>الألعاب المثبتة ({selectedDeviceModal.games.length}):</span>
               </div>
               <div className="overflow-y-auto max-h-72 space-y-2 pr-1">
                 {games

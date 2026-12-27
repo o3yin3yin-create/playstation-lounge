@@ -178,7 +178,7 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
 
               <div>
                 <label className="block text-xs font-semibold text-[#DEDEDE] mb-2">
-                  Installed Games ({selectedGames.length}):
+                  الألعاب المثبتة ({selectedGames.length}):
                 </label>
                 <div className="space-y-1.5 max-h-40 overflow-y-auto border border-[#333333] rounded-2xl p-2 bg-[#1A1A1A]">
                   {games.map((g) => {

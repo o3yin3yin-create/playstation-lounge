@@ -125,3 +125,34 @@ html {
   overflow-y: auto;
   overscroll-behavior: contain;
 }
+
+/* ---------------------------------------------------------------------------
+   No zoom, anywhere.
+   iOS Safari ignores user-scalable=no, so field size is the real control: any
+   focused field under 16px makes the page magnify. Every control is pinned to
+   16px so focusing one never zooms, and touch targets use `manipulation` so a
+   double tap cannot zoom either. Pinch is blocked in NoZoom.tsx (iOS fires its
+   own gesture events) and by `pan-x pan-y` here for every other browser.
+--------------------------------------------------------------------------- */
+input,
+textarea,
+select {
+  font-size: 16px !important;
+  touch-action: manipulation;
+}
+
+button,
+a,
+label,
+summary,
+[role='button'],
+[data-modal-overlay] {
+  touch-action: manipulation;
+}
+
+html,
+body {
+  touch-action: pan-x pan-y;
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+}

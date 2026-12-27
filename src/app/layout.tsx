@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import { LoungeProvider } from '../context/LoungeContext';
 import { Navbar } from '../components/shared/Navbar';
+import { NoZoom } from '../components/shared/NoZoom';
 
 export const metadata: Metadata = {
   title: 'كلاش - صالة بلايستيشن وكافيه',
@@ -26,7 +27,11 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  maximumScale: 5,
+  // No zoom at all: the app is a fixed-layout lounge terminal, and a magnified
+  // page leaves the nav pill and sheets off screen. iOS Safari ignores these
+  // two values, so NoZoom + the 16px field rule in globals.css do the real work.
+  maximumScale: 1,
+  userScalable: false,
   viewportFit: 'cover',
   themeColor: '#0B0B0B',
 };
@@ -44,6 +49,7 @@ export default function RootLayout({
         <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet" />
       </head>
       <body className="min-h-dvh bg-[#0B0B0B] text-[#DEDEDE] antialiased selection:bg-white selection:text-black">
+        <NoZoom />
         <LoungeProvider>
           {children}
           <Navbar />
