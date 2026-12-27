@@ -5,6 +5,13 @@ import { Users, Plus, Search, Minus } from 'lucide-react';
 import { useLounge } from '../../context/LoungeContext';
 import { formatCurrency } from '../../lib/calculations';
 
+const fmtStamp = (value?: string) => {
+  if (!value) return '—';
+  const d = new Date(value);
+  if (isNaN(d.getTime())) return value;
+  return d.toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+};
+
 export const CustomersView: React.FC = () => {
   const { customers, sessions, addCustomer, adjustCustomerPoints } = useLounge();
   const [query, setQuery] = useState('');
@@ -93,7 +100,7 @@ export const CustomersView: React.FC = () => {
                 <div>
                   <h3 className="font-bold text-sm text-white">{c.name}</h3>
                   <p className="text-[11px] text-[#8C8C8C] mt-0.5">
-                    {c.phone} · last visit {c.lastVisit}
+                    {c.phone} · last visit {fmtStamp(c.lastVisit)}
                   </p>
                 </div>
                 <span className="text-xs font-black text-[#F25623] bg-[#F25623]/10 border border-[#F25623]/25 px-2.5 py-1 rounded-full">

@@ -18,6 +18,13 @@ const STATUS_CLASS: Record<Tournament['status'], string> = {
   finished: 'bg-zinc-800/80 border-zinc-600/60 text-zinc-300',
 };
 
+const fmtTournamentDate = (value?: string) => {
+  if (!value) return 'Date TBD';
+  const d = new Date(value);
+  if (isNaN(d.getTime())) return value;
+  return d.toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+};
+
 export const TournamentsAdminView: React.FC = () => {
   const {
     tournaments,
@@ -111,7 +118,7 @@ export const TournamentsAdminView: React.FC = () => {
                     <h3 className="font-bold text-base text-white">{t.title}</h3>
                   </div>
                   <p className="text-[11px] text-[#8C8C8C] mt-1">
-                    {t.game || 'Any game'} · {t.date || 'Date TBD'} · entry {formatCurrency(t.entryFee)}
+                    {t.game || 'Any game'} · {fmtTournamentDate(t.date)} · entry {formatCurrency(t.entryFee)}
                     {t.prizePool ? ` · prize ${t.prizePool}` : ''}
                   </p>
                 </div>

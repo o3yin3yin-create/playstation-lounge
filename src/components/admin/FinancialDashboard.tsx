@@ -124,11 +124,11 @@ export const FinancialDashboard: React.FC = () => {
           </p>
         </div>
 
-        <div className="flex items-center flex-wrap gap-2">
+        <div className="grid grid-cols-2 gap-2">
           {currentShift.status === 'open' ? (
             <button
               onClick={() => setShowShiftModal(true)}
-              className="px-4 py-2.5 rounded-full border border-amber-500/40 bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 font-bold text-xs flex items-center gap-1.5 transition-all active:scale-95"
+              className="justify-center px-4 py-2.5 rounded-full border border-amber-500/40 bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 font-bold text-xs flex items-center gap-1.5 transition-all active:scale-95"
               title="Close the cashier shift and count the drawer"
             >
               <Wallet className="w-4 h-4" />
@@ -137,7 +137,7 @@ export const FinancialDashboard: React.FC = () => {
           ) : (
             <button
               onClick={() => setShowNewShiftModal(true)}
-              className="px-4 py-2.5 rounded-full border border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 font-bold text-xs flex items-center gap-1.5 transition-all active:scale-95"
+              className="justify-center px-4 py-2.5 rounded-full border border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 font-bold text-xs flex items-center gap-1.5 transition-all active:scale-95"
               title="Open a new cashier shift"
             >
               <Wallet className="w-4 h-4" />
@@ -147,7 +147,7 @@ export const FinancialDashboard: React.FC = () => {
 
           <button
             onClick={() => setShowExportModal(true)}
-            className="px-4 py-2.5 rounded-full border border-[#4D4D4D] bg-[#242424] hover:bg-[#2A2A2A] text-[#DEDEDE] hover:text-white font-bold text-xs flex items-center gap-1.5 transition-all active:scale-95"
+            className="justify-center px-4 py-2.5 rounded-full border border-[#4D4D4D] bg-[#242424] hover:bg-[#2A2A2A] text-[#DEDEDE] hover:text-white font-bold text-xs flex items-center gap-1.5 transition-all active:scale-95"
             title="Export Excel & CSV Reports"
           >
             <FileSpreadsheet className="w-4 h-4 text-[#F25623]" />
@@ -156,7 +156,7 @@ export const FinancialDashboard: React.FC = () => {
 
           <button
             onClick={() => setShowSettingsModal(true)}
-            className="px-4 py-2.5 rounded-full border border-[#4D4D4D] bg-[#242424] hover:bg-[#2A2A2A] text-[#DEDEDE] hover:text-white font-bold text-xs flex items-center gap-1.5 transition-all active:scale-95"
+            className="justify-center px-4 py-2.5 rounded-full border border-[#4D4D4D] bg-[#242424] hover:bg-[#2A2A2A] text-[#DEDEDE] hover:text-white font-bold text-xs flex items-center gap-1.5 transition-all active:scale-95"
             title="Configure Grace Period and Minimum Fee"
           >
             <Sliders className="w-4 h-4 text-[#F25623]" />
@@ -165,7 +165,7 @@ export const FinancialDashboard: React.FC = () => {
 
           <button
             onClick={() => setShowThemeModal(true)}
-            className="px-4 py-2.5 rounded-full border border-[#4D4D4D] bg-[#242424] hover:bg-[#2A2A2A] text-[#DEDEDE] hover:text-white font-bold text-xs flex items-center gap-1.5 transition-all active:scale-95"
+            className="justify-center px-4 py-2.5 rounded-full border border-[#4D4D4D] bg-[#242424] hover:bg-[#2A2A2A] text-[#DEDEDE] hover:text-white font-bold text-xs flex items-center gap-1.5 transition-all active:scale-95"
             title="Customize System Colors & Theme"
           >
             <Palette className="w-4 h-4 text-[#F25623]" />
@@ -174,7 +174,7 @@ export const FinancialDashboard: React.FC = () => {
 
           <button
             onClick={() => setShowExpenseModal(true)}
-            className="px-4 py-2.5 rounded-full border border-[#4D4D4D] bg-[#242424] hover:bg-[#2A2A2A] text-[#DEDEDE] hover:text-white font-bold text-xs flex items-center gap-1.5 transition-all active:scale-95"
+            className="col-span-2 justify-center px-4 py-2.5 rounded-full border border-[#4D4D4D] bg-[#242424] hover:bg-[#2A2A2A] text-[#DEDEDE] hover:text-white font-bold text-xs flex items-center gap-1.5 transition-all active:scale-95"
           >
             <Plus className="w-4 h-4 text-[#F25623]" />
             <span>Record Expense</span>
@@ -183,10 +183,10 @@ export const FinancialDashboard: React.FC = () => {
       </div>
 
       {/* KPI Cards Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         
         {/* Net Profit */}
-        <div className="p-5 rounded-3xl bg-[#1E1E1E] border border-[#4D4D4D] shadow-xl">
+        <div className="p-4 rounded-3xl bg-[#1E1E1E] border border-[#4D4D4D] shadow-xl">
           <div className={`text-xs font-bold mb-1 ${netProfit < 0 ? 'text-rose-400' : 'text-emerald-400'}`}>
             {netProfit < 0 ? 'Net Loss' : 'Net Profit'}
           </div>
@@ -197,21 +197,21 @@ export const FinancialDashboard: React.FC = () => {
         </div>
 
         {/* Total Revenues */}
-        <div className="p-5 rounded-3xl bg-[#1E1E1E] border border-[#4D4D4D] shadow-xl">
+        <div className="p-4 rounded-3xl bg-[#1E1E1E] border border-[#4D4D4D] shadow-xl">
           <div className="text-xs font-bold text-[#F25623] mb-1">Total Revenue</div>
           <div className="text-2xl font-black text-white">{formatCurrency(totalGrossRevenue)}</div>
           <p className="text-[11px] text-[#8C8C8C] mt-2">Gaming: {formatCurrency(totalTimeRevenue)} • Cafe: {formatCurrency(totalCafeRevenue)}</p>
         </div>
 
         {/* Cafe Sales */}
-        <div className="p-5 rounded-3xl bg-[#1E1E1E] border border-[#4D4D4D] shadow-xl">
+        <div className="p-4 rounded-3xl bg-[#1E1E1E] border border-[#4D4D4D] shadow-xl">
           <div className="text-xs font-bold text-[#DEDEDE] mb-1">Cafe Sales</div>
           <div className="text-2xl font-black text-white">{formatCurrency(totalCafeRevenue)}</div>
           <p className="text-[11px] text-[#8C8C8C] mt-2">Drinks &amp; Snacks</p>
         </div>
 
         {/* Expenses */}
-        <div className="p-5 rounded-3xl bg-[#1E1E1E] border border-[#4D4D4D] shadow-xl">
+        <div className="p-4 rounded-3xl bg-[#1E1E1E] border border-[#4D4D4D] shadow-xl">
           <div className="text-xs font-bold text-rose-400 mb-1">Total Expenses</div>
           <div className="text-2xl font-black text-white">{formatCurrency(totalExpenses)}</div>
           <p className="text-[11px] text-[#8C8C8C] mt-2">Inventory, maintenance &amp; utilities</p>

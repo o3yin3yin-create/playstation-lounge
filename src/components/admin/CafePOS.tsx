@@ -132,7 +132,7 @@ export const CafePOS: React.FC = () => {
               />
             </div>
 
-            <div className="flex gap-1.5 overflow-x-auto text-xs pb-1">
+            <div className="flex flex-wrap gap-1.5 text-xs pb-1">
               {categories.map((c) => (
                 <button
                   key={c.id}

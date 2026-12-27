@@ -29,59 +29,59 @@
 }
 
 /* Dynamic Global Theme System Overrides */
-[class*="text-[#F25623]"],
-[class*="text-clash-orange"] {
+[class~="text-[#F25623]"],
+[class~="text-clash-orange"] {
   color: var(--clash-primary) !important;
 }
 
-[class*="bg-[#F25623]"],
-[class*="bg-clash-orange"] {
+[class~="bg-[#F25623]"],
+[class~="bg-clash-orange"] {
   background-color: var(--clash-primary) !important;
 }
 
-[class*="border-[#F25623]"],
-[class*="border-clash-orange"] {
+[class~="border-[#F25623]"],
+[class~="border-clash-orange"] {
   border-color: var(--clash-primary) !important;
 }
 
-[class*="hover:bg-[#E04816]"]:hover,
-[class*="hover:bg-clash-orange-hover"]:hover {
+[class~="hover:bg-[#E04816]"]:hover,
+[class~="hover:bg-clash-orange-hover"]:hover {
   filter: brightness(0.9);
 }
 
-[class*="hover:text-[#F25623]"]:hover {
+[class~="hover:text-[#F25623]"]:hover {
   color: var(--clash-primary) !important;
 }
 
-[class*="hover:border-[#F25623]"]:hover {
+[class~="hover:border-[#F25623]"]:hover {
   border-color: var(--clash-primary) !important;
 }
 
-[class*="focus:border-[#F25623]"]:focus {
+[class~="focus:border-[#F25623]"]:focus {
   border-color: var(--clash-primary) !important;
 }
 
-[class*="bg-[#171717]"],
-[class*="bg-clash-black"] {
+[class~="bg-[#171717]"],
+[class~="bg-clash-black"] {
   background-color: var(--clash-bg) !important;
 }
 
-[class*="bg-[#1E1E1E]"],
-[class*="bg-clash-surface"] {
+[class~="bg-[#1E1E1E]"],
+[class~="bg-clash-surface"] {
   background-color: var(--clash-surface) !important;
 }
 
-[class*="bg-[#242424]"],
-[class*="bg-clash-card"] {
+[class~="bg-[#242424]"],
+[class~="bg-clash-card"] {
   background-color: var(--clash-card) !important;
 }
 
-[class*="border-[#4D4D4D]"],
-[class*="border-clash-border"] {
+[class~="border-[#4D4D4D]"],
+[class~="border-clash-border"] {
   border-color: var(--clash-border) !important;
 }
 
-[class*="shadow-[#F25623]"] {
+[class~="shadow-[#F25623]"] {
   box-shadow: 0 10px 25px -5px var(--clash-primary-glow) !important;
 }
 
@@ -94,11 +94,11 @@
   box-shadow: 0 0 14px var(--clash-primary-glow) !important;
 }
 
-[class*="border-[#FFA07A]"] {
+[class~="border-[#FFA07A]"] {
   border-color: rgba(255, 255, 255, 0.4) !important;
 }
 
-[class*="shadow-[0_0_8px_#F25623]"] {
+[class~="shadow-[0_0_8px_#F25623]"] {
   box-shadow: 0 0 8px var(--clash-primary) !important;
 }
 
@@ -156,6 +156,9 @@ body {
    and every option keeps the iPhone home indicator clear. */
 :root {
   --clash-nav-h: 84px;
+  /* Notch / dynamic island inset, exposed as a variable so layouts can add
+     their own breathing room on top of it (and so it can be simulated). */
+  --safe-top: env(safe-area-inset-top);
 }
 
 @media (min-width: 768px) {
@@ -170,6 +173,6 @@ html {
 
 .app-shell {
   min-height: 100dvh;
-  padding-top: max(1rem, env(safe-area-inset-top));
-  padding-bottom: calc(var(--clash-nav-h) + env(safe-area-inset-bottom) + 1rem);
+  padding-top: calc(var(--safe-top) + 0.75rem);
+  padding-bottom: calc(var(--clash-nav-h) + env(safe-area-inset-bottom) + 1.5rem);
 }
