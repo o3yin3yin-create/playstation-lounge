@@ -188,7 +188,10 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   // Highest state version we have seen, and the version the current theme came from.
   // A stale serverless instance must never repaint an older theme over a newer one.
   const serverVersionRef = useRef(0);
+  // Always-current theme, so a background write can never persist a stale copy.
+  const themeRef = useRef<ThemeSettings>(theme);
   const themeVersionRef = useRef(0);
+  useEffect(() => { themeRef.current = theme; }, [theme]);
   const broadcastChannelRef = useRef<BroadcastChannel | null>(null);
   const completedSessionsRef = useRef<Set<string>>(new Set());
   const hasPendingChangesRef = useRef(false);
@@ -410,7 +413,7 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   }, [pushToServer]);
 
   // 8. Smart Server State Merger (Never stomps on local mutations)
-  const applyServerState = useCallback((incoming: any, authoritativeSessionIds?: string[]) => {
+  const applyServerState = useCallback((incoming: any, authoritativeSessionIds?: string[], opts?: { allowTheme?: boolean }) => {
     if (!incoming || typeof incoming !== 'object') return;
 
     // Protection: If local changes happened within 10 seconds and have not synced, do not overwrite sessions!
@@ -516,7 +519,8 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       // Single source of truth: the highest version wins. Without this, a poll
       // answered by another serverless instance that still holds the previous
       // theme repaints the app and the colours oscillate.
-      if (incoming.theme && incomingVersion >= themeVersionRef.current) {
+      const allowTheme = opts?.allowTheme !== false;
+      if (allowTheme && incoming.theme && incomingVersion >= themeVersionRef.current) {
         themeVersionRef.current = incomingVersion;
         setTheme(incoming.theme);
         applyThemeToDocument(incoming.theme);
@@ -539,7 +543,7 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         currentShift: incoming.currentShift || currentShift,
         settings: incoming.settings || settings,
         auth: undefined,
-        theme: incoming.theme || theme,
+        theme: themeRef.current,
         _updatedAt: Date.now(),
       };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(mergedPayload));
@@ -591,7 +595,11 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       fetch('/api/lounge')
         .then((res) => res.json())
         .then((data) => {
-          applyServerState(data);
+          // The theme is not live data: a poll answered by a different
+          // serverless instance may still hold the previous colours, so the
+          // heartbeat is never allowed to repaint it. Only a real change
+          // (push/SSE or the first load) may.
+          applyServerState(data, undefined, { allowTheme: false });
         })
         .catch(() => {
           setSyncStatus('offline');
