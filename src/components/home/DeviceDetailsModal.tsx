@@ -110,7 +110,7 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
   const devGames = games.filter((g) => device.games.includes(g.id));
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-md animate-in fade-in duration-150">
+    <div data-modal-overlay className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-md animate-in fade-in duration-150">
       <div className="w-full max-w-md max-h-[85vh] flex flex-col bg-[#141414] border border-[#333333] rounded-3xl shadow-2xl overflow-hidden text-[#DEDEDE]">
         
         {/* Header */}
@@ -122,7 +122,7 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
                 {device.type === 'VIP_ROOM' ? (device.vipConsoleType ? `VIP • ${device.vipConsoleType}` : 'VIP') : device.type}
               </span>
             </div>
-            <p className="text-xs text-[#8C8C8C] mt-0.5">{device.notes || 'جهاز ألعاب'}</p>
+            <p dir="ltr" className="text-xs text-[#8C8C8C] mt-0.5 text-right">{device.notes || 'جهاز ألعاب'}</p>
           </div>
 
           <div className="flex items-center gap-1.5">
@@ -266,7 +266,7 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
                     {session.mode === 'multi' ? 'مالتي' : 'لاعب واحد'}
                   </span>
                   <span className="px-2.5 py-0.5 rounded-full bg-[#2E2E2E] text-[#DEDEDE] font-medium text-[11px] border border-[#333333]/60">
-                    {session.sessionType === 'fixed' ? `${session.plannedMinutes}m` : 'مفتوحة'}
+                    {session.sessionType === 'fixed' ? `${session.plannedMinutes} د` : 'مفتوحة'}
                   </span>
                 </div>
               </div>
@@ -286,7 +286,7 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
                 </div>
                 {session.sessionType === 'fixed' && (
                   <span className="text-[11px] text-[#8C8C8C] block pt-1">
-                    Elapsed: {formatMinutes(stats.exactMinutes)} / {session.plannedMinutes}m
+                    عدّى: {formatMinutes(stats.exactMinutes)} / {session.plannedMinutes} د
                   </span>
                 )}
               </div>
