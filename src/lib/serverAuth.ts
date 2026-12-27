@@ -1,32 +1,89 @@
 import crypto from 'crypto';
-import fs from 'fs';
-import path from 'path';
 import { UserRole } from '../types';
 
-// Persistent server secret for HMAC signing
-const SECRET_FILE = path.join(process.cwd(), 'data', '.security-secret');
+/**
+ * Server-only authentication helpers.
+ *
+ * Secrets come from the environment. Nothing in this file may contain a usable
+ * credential or signing key, because the repository is public.
+ */
 
-function getOrCreateSecret(): string {
+const MIN_SECRET_LENGTH = 32;
+
+/**
+ * Resolve the HMAC key used to sign session cookies.
+ *
+ * 1. AUTH_SIGNING_SECRET (preferred, set it on Vercel).
+ * 2. A key derived from SUPABASE_SERVICE_ROLE_KEY, so multi-instance deploys
+ *    still validate each other's tokens without an extra variable.
+ * 3. An ephemeral random key: everything still works, but every restart and
+ *    every serverless instance signs its own tokens, so admins get logged out.
+ */
+function resolveSigningSecret(): { secret: string; source: 'env' | 'service-role' | 'ephemeral' } {
+  const fromEnv = (process.env.AUTH_SIGNING_SECRET || '').trim();
+  if (fromEnv.length >= MIN_SECRET_LENGTH) {
+    return { secret: fromEnv, source: 'env' };
+  }
+  if (fromEnv.length > 0) {
+    console.warn(
+      `[auth] AUTH_SIGNING_SECRET is set but shorter than ${MIN_SECRET_LENGTH} characters; ignoring it.`
+    );
+  }
+
+  const serviceRoleKey = (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
+  if (serviceRoleKey.length >= MIN_SECRET_LENGTH) {
+    return {
+      secret: crypto.createHmac('sha256', serviceRoleKey).update('clash-session-signing').digest('hex'),
+      source: 'service-role',
+    };
+  }
+
+  console.warn(
+    '[auth] AUTH_SIGNING_SECRET is not set. Using an ephemeral signing key: sessions will not survive a restart. Set AUTH_SIGNING_SECRET on Vercel.'
+  );
+  return { secret: crypto.randomBytes(48).toString('hex'), source: 'ephemeral' };
+}
+
+const signing = resolveSigningSecret();
+const SERVER_SECRET = signing.secret;
+
+export const signingSecretSource = signing.source;
+
+// ---------------------------------------------------------------------------
+// Password hashing (scrypt, salted, never reversible)
+// ---------------------------------------------------------------------------
+
+const SCRYPT_KEYLEN = 64;
+
+export function hashPassword(password: string): string {
+  const salt = crypto.randomBytes(16).toString('hex');
+  const derived = crypto.scryptSync(password, salt, SCRYPT_KEYLEN).toString('hex');
+  return `scrypt$${salt}$${derived}`;
+}
+
+export function isPasswordHash(value: string | undefined | null): boolean {
+  return typeof value === 'string' && value.startsWith('scrypt$') && value.split('$').length === 3;
+}
+
+export function verifyPasswordHash(password: string, storedHash: string | undefined | null): boolean {
+  if (!password || !isPasswordHash(storedHash)) return false;
+  const [, salt, expectedHex] = (storedHash as string).split('$');
+  if (!salt || !expectedHex) return false;
+
   try {
-    const dir = path.dirname(SECRET_FILE);
-    if (!fs.existsSync(dir)) {
-      fs.mkdirSync(dir, { recursive: true });
-    }
-    if (fs.existsSync(SECRET_FILE)) {
-      const secret = fs.readFileSync(SECRET_FILE, 'utf-8').trim();
-      if (secret.length >= 32) return secret;
-    }
-    const newSecret = crypto.randomBytes(48).toString('hex');
-    fs.writeFileSync(SECRET_FILE, newSecret, { mode: 0o600 });
-    return newSecret;
+    const candidate = crypto.scryptSync(password, salt, SCRYPT_KEYLEN);
+    const expected = Buffer.from(expectedHex, 'hex');
+    if (expected.length !== candidate.length) return false;
+    return crypto.timingSafeEqual(candidate, expected);
   } catch {
-    return 'fallback-clash-lounge-super-secret-key-salt-987123456';
+    return false;
   }
 }
 
-const SERVER_SECRET = getOrCreateSecret();
+// ---------------------------------------------------------------------------
+// In-memory rate limiting for login attempts
+// ---------------------------------------------------------------------------
 
-// In-Memory Rate Limiting for Login Attempts
 interface RateLimitRecord {
   attempts: number;
   firstAttempt: number;
@@ -38,7 +95,11 @@ const MAX_ATTEMPTS = 5;
 const WINDOW_MS = 60 * 1000; // 1 minute window
 const BLOCK_DURATION_MS = 2 * 60 * 1000; // 2 minutes block after 5 failed attempts
 
-export function checkRateLimit(ipOrIdentifier: string): { allowed: boolean; remainingAttempts: number; retryAfterSeconds?: number } {
+export function checkRateLimit(ipOrIdentifier: string): {
+  allowed: boolean;
+  remainingAttempts: number;
+  retryAfterSeconds?: number;
+} {
   const now = Date.now();
   const record = rateLimitMap.get(ipOrIdentifier);
 
@@ -46,13 +107,11 @@ export function checkRateLimit(ipOrIdentifier: string): { allowed: boolean; rema
     return { allowed: true, remainingAttempts: MAX_ATTEMPTS };
   }
 
-  // Check if blocked
   if (record.blockedUntil > now) {
     const retryAfter = Math.ceil((record.blockedUntil - now) / 1000);
     return { allowed: false, remainingAttempts: 0, retryAfterSeconds: retryAfter };
   }
 
-  // Check if window has expired
   if (now - record.firstAttempt > WINDOW_MS) {
     rateLimitMap.delete(ipOrIdentifier);
     return { allowed: true, remainingAttempts: MAX_ATTEMPTS };
@@ -89,7 +148,10 @@ export function clearRateLimit(ipOrIdentifier: string): void {
   rateLimitMap.delete(ipOrIdentifier);
 }
 
-// Cryptographic Session Token Generation & Verification
+// ---------------------------------------------------------------------------
+// Session tokens (HMAC signed, stateless)
+// ---------------------------------------------------------------------------
+
 const TOKEN_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
 
 export function createSessionToken(role: 'admin' | 'it'): string {
@@ -97,11 +159,8 @@ export function createSessionToken(role: 'admin' | 'it'): string {
   const expiresAt = issuedAt + TOKEN_TTL_MS;
   const nonce = crypto.randomBytes(16).toString('hex');
   const payload = `${role}:${issuedAt}:${expiresAt}:${nonce}`;
-  
-  const signature = crypto
-    .createHmac('sha256', SERVER_SECRET)
-    .update(payload)
-    .digest('hex');
+
+  const signature = crypto.createHmac('sha256', SERVER_SECRET).update(payload).digest('hex');
 
   return Buffer.from(`${payload}:${signature}`).toString('base64url');
 }
@@ -129,10 +188,7 @@ export function verifySessionToken(token: string): { valid: boolean; role: 'admi
     }
 
     const payload = `${role}:${issuedAtStr}:${expiresAtStr}:${nonce}`;
-    const expectedSignature = crypto
-      .createHmac('sha256', SERVER_SECRET)
-      .update(payload)
-      .digest('hex');
+    const expectedSignature = crypto.createHmac('sha256', SERVER_SECRET).update(payload).digest('hex');
 
     const expectedBuf = Buffer.from(expectedSignature, 'hex');
     const actualBuf = Buffer.from(signature, 'hex');

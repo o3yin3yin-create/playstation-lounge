@@ -13,6 +13,7 @@ import {
   LoungeSettings,
   AuthSettings,
   ThemeSettings,
+  SessionOrderItem,
   UserRole
 } from '../types';
 import {
@@ -26,9 +27,15 @@ import {
   initialTournaments,
   initialShift
 } from './mockData';
-import { defaultLoungeSettings, defaultAuthSettings, defaultThemeSettings } from './calculations';
-import { sanitizeMoney } from './financialSecurity';
+import {
+  defaultLoungeSettings,
+  defaultAuthSettings,
+  defaultThemeSettings,
+  finalizeSessionTotals,
+} from './calculations';
+import { sanitizeMoney, sanitizeQuantity, sanitizeText } from './financialSecurity';
 import { getSupabase, isSupabaseConfigured } from './supabaseClient';
+import { hashPassword, verifyPasswordHash, isPasswordHash } from './serverAuth';
 
 export interface LoungeServerState {
   devices: Device[];
@@ -195,6 +202,99 @@ function archiveAndPruneOldData(state: LoungeServerState): {
   };
 }
 
+// ---------------------------------------------------------------------------
+// Credentials
+// ---------------------------------------------------------------------------
+
+// These two are only a compatibility fallback so an existing deployment does
+// not lock itself out before ADMIN_PASSWORD / IT_PASSWORD are set on the host.
+// They are published in git history, so treat them as compromised.
+const LEGACY_ADMIN_PASSWORD = 'admin123';
+const LEGACY_IT_PASSWORD = '3Yin-3Yin';
+
+/**
+ * Turn whatever credentials were stored before into salted scrypt hashes,
+ * preferring the environment so rotating a passcode is a host-side change.
+ */
+function normalizeCredentials(stored: any): AuthSettings {
+  const envAdmin = (process.env.ADMIN_PASSWORD || '').trim();
+  const envIt = (process.env.IT_PASSWORD || '').trim();
+
+  let adminHash: string;
+  let itHash: string;
+
+  if (envAdmin) {
+    adminHash = hashPassword(envAdmin);
+  } else if (stored && typeof stored.adminPassword === 'string' && stored.adminPassword) {
+    adminHash = isPasswordHash(stored.adminPassword)
+      ? stored.adminPassword
+      : hashPassword(stored.adminPassword);
+  } else {
+    adminHash = hashPassword(LEGACY_ADMIN_PASSWORD);
+  }
+
+  if (envIt) {
+    itHash = hashPassword(envIt);
+  } else if (stored && typeof stored.itPassword === 'string' && stored.itPassword) {
+    itHash = isPasswordHash(stored.itPassword) ? stored.itPassword : hashPassword(stored.itPassword);
+  } else {
+    itHash = hashPassword(LEGACY_IT_PASSWORD);
+  }
+
+  if (!envAdmin || !envIt) {
+    console.warn(
+      '[auth] ADMIN_PASSWORD / IT_PASSWORD are not both set. The published default passcodes are still accepted until you set them on the host and rotate.'
+    );
+  }
+
+  return { adminPassword: adminHash, itPassword: itHash };
+}
+
+/**
+ * Guests (the customer-facing screens) get the venue status, not the books:
+ * no customer names or phone numbers, no expenses, no cashier details.
+ */
+function scrubForGuest(state: LoungeServerState): LoungeServerState {
+  return {
+    ...state,
+    sessions: (state.sessions || []).map((s) => ({
+      ...s,
+      orders: [],
+      discount: 0,
+      customerName: undefined,
+      customerPhone: undefined,
+      totalTimeCost: undefined,
+      totalOrdersCost: undefined,
+      grandTotal: undefined,
+      paymentMethod: undefined,
+    })),
+    expenses: [],
+    customers: [],
+    maintenance: [],
+    tournaments: (state.tournaments || []).map((t) => ({
+      ...t,
+      participants: (t.participants || []).map((p) => ({
+        id: p.id,
+        name: p.name,
+        phone: '',
+        score: p.score,
+      })),
+    })),
+    currentShift: {
+      ...state.currentShift,
+      cashierName: '',
+      startingCash: 0,
+      actualClosingCash: undefined,
+      expectedCash: undefined,
+      cashDifference: undefined,
+    },
+  };
+}
+
+// A bill may differ from the server's recomputation by rounding cents only;
+// anything larger is a client bug or a tampered payload.
+const TOTAL_TOLERANCE_EGP = 2;
+
 class CentralLoungeStore {
   private state: LoungeServerState;
   private subscribers: Set<(state: LoungeServerState) => void> = new Set();
@@ -228,7 +328,7 @@ class CentralLoungeStore {
       tournaments: Array.isArray(parsed.tournaments) ? parsed.tournaments : initialTournaments,
       currentShift: parsed.currentShift || initialShift,
       settings: parsed.settings || defaultLoungeSettings,
-      auth: parsed.auth || defaultAuthSettings,
+      auth: normalizeCredentials(parsed.auth),
       theme: parsed.theme || defaultThemeSettings,
       version: parsed.version || 1
     };
@@ -408,16 +508,16 @@ class CentralLoungeStore {
   }
 
   /**
-   * Sanitized public state: NEVER leaks passwords to guests or unauthorized callers.
+   * Public state. Credentials never leave the server in any role: the IT panel
+   * can set a passcode but cannot read one back. Guests get a scrubbed copy
+   * without customer contact details or money records.
    */
   public getState(role: UserRole = 'guest'): LoungeServerState {
-    return {
+    const sanitized: LoungeServerState = {
       ...this.state,
-      auth: {
-        adminPassword: role === 'it' ? this.state.auth.adminPassword : '',
-        itPassword: role === 'it' ? this.state.auth.itPassword : '',
-      }
+      auth: { adminPassword: '', itPassword: '' },
     };
+    return role === 'admin' || role === 'it' ? sanitized : scrubForGuest(sanitized);
   }
 
   /**
@@ -429,16 +529,24 @@ class CentralLoungeStore {
     }
     const clean = password.trim();
 
+    if (verifyPasswordHash(clean, this.state.auth.itPassword)) {
+      return { valid: true, role: 'it' };
+    }
+
+    // The old default passcode is sometimes typed with an underscore instead of
+    // the dash. Only tolerated while that default is still in use.
     if (
-      clean === this.state.auth.itPassword ||
-      clean.toLowerCase() === this.state.auth.itPassword.toLowerCase() ||
-      (this.state.auth.itPassword === '3Yin-3Yin' && (clean === '3Yin_3Yin' || clean.toLowerCase() === '3yin_3yin'))
+      !process.env.IT_PASSWORD &&
+      (clean === '3Yin_3Yin' || clean.toLowerCase() === '3yin_3yin') &&
+      verifyPasswordHash(LEGACY_IT_PASSWORD, this.state.auth.itPassword)
     ) {
       return { valid: true, role: 'it' };
     }
-    if (clean === this.state.auth.adminPassword) {
+
+    if (verifyPasswordHash(clean, this.state.auth.adminPassword)) {
       return { valid: true, role: 'admin' };
     }
+
     return { valid: false, role: 'guest' };
   }
 
@@ -449,11 +557,20 @@ class CentralLoungeStore {
     if (!newPassword || newPassword.trim().length < 3) {
       return false;
     }
-    const clean = newPassword.trim();
+
+    const pinned = (target === 'admin' ? process.env.ADMIN_PASSWORD : process.env.IT_PASSWORD) || '';
+    if (pinned.trim()) {
+      console.warn(
+        `[auth] Refusing to change the ${target} passcode: it is pinned by an environment variable. Change it on the host instead.`
+      );
+      return false;
+    }
+
+    const hash = hashPassword(newPassword.trim());
     if (target === 'admin') {
-      this.state.auth = { ...this.state.auth, adminPassword: clean };
+      this.state.auth = { ...this.state.auth, adminPassword: hash };
     } else if (target === 'it') {
-      this.state.auth = { ...this.state.auth, itPassword: clean };
+      this.state.auth = { ...this.state.auth, itPassword: hash };
     }
 
     this.state.version = (this.state.version || 0) + 1;
@@ -465,15 +582,34 @@ class CentralLoungeStore {
   /**
    * Sanitized state update with anti-wipe protection & financial defense
    */
-  public updateState(updates: Partial<Omit<LoungeServerState, 'version' | 'auth'>>): LoungeServerState {
-    // 1. Defend against Prototype Pollution
+  public updateState(
+    updates: Partial<Omit<LoungeServerState, 'version' | 'auth'>>
+  ): { correctedSessionIds: string[] } {
+    // 1. Only known top-level collections may be written, which blocks prototype
+    // pollution and stops a client from inventing new keys in the store.
+    const ALLOWED_KEYS = [
+      'devices',
+      'games',
+      'menuItems',
+      'sessions',
+      'expenses',
+      'customers',
+      'maintenance',
+      'tournaments',
+      'currentShift',
+      'settings',
+      'theme',
+    ];
+
     const safeUpdates: Record<string, any> = {};
-    for (const key of Object.keys(updates)) {
-      if (key === '__proto__' || key === 'constructor' || key === 'prototype' || key === 'auth') {
+    for (const key of Object.keys(updates || {})) {
+      if (!ALLOWED_KEYS.includes(key)) {
         continue;
       }
       safeUpdates[key] = (updates as any)[key];
     }
+
+    const correctedSessionIds: string[] = [];
 
     // 2. Anti-Wipe Protection: Never allow client to wipe populated devices
     if (this.state.devices && this.state.devices.length > 0 && Array.isArray(safeUpdates.devices) && safeUpdates.devices.length === 0) {
@@ -497,14 +633,77 @@ class CentralLoungeStore {
       }));
     }
 
-    // 5. Financial integrity validation on incoming sessions
+    // 5. Sessions: re-price every order from the menu, and recompute the bill on
+    // the server with the same function the cashier's device used. The client's
+    // total is never trusted; a mismatch is reported back and corrected.
     if (Array.isArray(safeUpdates.sessions)) {
-      safeUpdates.sessions = safeUpdates.sessions.map((s: GameSession) => ({
-        ...s,
-        discount: sanitizeMoney(s.discount, 0, 50_000),
-        grandTotal: sanitizeMoney(s.grandTotal, 0, 100_000),
-        hourlyRate: sanitizeMoney(s.hourlyRate, 0, 50_000),
-      }));
+      const menuItems: MenuItem[] = Array.isArray(safeUpdates.menuItems)
+        ? safeUpdates.menuItems
+        : this.state.menuItems;
+      const settings: LoungeSettings = safeUpdates.settings || this.state.settings;
+      const existingSessions = new Map(this.state.sessions.map((s) => [s.id, s]));
+
+      safeUpdates.sessions = safeUpdates.sessions.map((raw: GameSession) => {
+        const orders: SessionOrderItem[] = Array.isArray(raw.orders)
+          ? raw.orders.map((order) => {
+              const menuItem = menuItems.find((m) => m.id === order.menuItemId);
+              return {
+                ...order,
+                name: sanitizeText(order.name, 80),
+                price: menuItem
+                  ? sanitizeMoney(menuItem.price, 0, 50_000)
+                  : sanitizeMoney(order.price, 0, 50_000),
+                quantity: sanitizeQuantity(order.quantity, 50),
+              };
+            })
+          : [];
+
+        const session: GameSession = {
+          ...raw,
+          deviceName: sanitizeText(raw.deviceName, 60),
+          customerName: raw.customerName ? sanitizeText(raw.customerName, 60) : undefined,
+          customerPhone: raw.customerPhone ? sanitizeText(raw.customerPhone, 20) : undefined,
+          hourlyRate: sanitizeMoney(raw.hourlyRate, 0, 50_000),
+          discount: sanitizeMoney(raw.discount, 0, 50_000),
+          orders,
+        };
+
+        if (session.status !== 'completed' || !session.endTime) {
+          return session;
+        }
+
+        const previous = existingSessions.get(session.id);
+        const alreadyBooked =
+          previous &&
+          previous.status === 'completed' &&
+          previous.endTime === session.endTime;
+
+        if (alreadyBooked) {
+          // Historical invoice: keep the recorded figures instead of rewriting them.
+          return {
+            ...session,
+            discount: previous.discount,
+            totalTimeMinutes: previous.totalTimeMinutes,
+            totalTimeCost: previous.totalTimeCost,
+            totalOrdersCost: previous.totalOrdersCost,
+            grandTotal: previous.grandTotal,
+          };
+        }
+
+        const totals = finalizeSessionTotals(session, settings);
+        const claimedTotal = Number(session.grandTotal);
+        if (
+          Number.isFinite(claimedTotal) &&
+          Math.abs(claimedTotal - totals.grandTotal) > TOTAL_TOLERANCE_EGP
+        ) {
+          console.warn(
+            `[finance] Session ${session.id} claimed ${claimedTotal} EGP but the server computed ${totals.grandTotal} EGP. Stored value corrected.`
+          );
+          correctedSessionIds.push(session.id);
+        }
+
+        return { ...session, ...totals };
+      });
 
       // Synchronize device status with sessions: free devices whose sessions are closed
       const activeDeviceIds = new Set(
@@ -547,7 +746,7 @@ class CentralLoungeStore {
 
     this.persist(this.state);
     this.notify();
-    return this.getState();
+    return { correctedSessionIds };
   }
 
   public subscribe(listener: (state: LoungeServerState) => void): () => void {

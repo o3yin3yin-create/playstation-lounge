@@ -4,19 +4,19 @@ import { authenticateRequest } from '../../../lib/serverAuth';
 
 export const dynamic = 'force-dynamic';
 
+const NO_STORE_HEADERS = {
+  'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
+  'Pragma': 'no-cache',
+  'Expires': '0',
+};
+
 export async function GET(req: Request) {
   try {
     const auth = authenticateRequest(req);
     await centralStore.ensureInitialized();
     const state = centralStore.getState(auth.role);
 
-    return NextResponse.json(state, {
-      headers: {
-        'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
-        'Pragma': 'no-cache',
-        'Expires': '0',
-      }
-    });
+    return NextResponse.json(state, { headers: NO_STORE_HEADERS });
   } catch (error) {
     return NextResponse.json({ error: 'Failed to retrieve state' }, { status: 500 });
   }
@@ -39,9 +39,28 @@ export async function POST(req: Request) {
     }
 
     await centralStore.ensureInitialized();
-    // 2. Perform sanitized state update
-    const updated = centralStore.updateState(body);
-    return NextResponse.json({ success: true, state: centralStore.getState(auth.role) });
+
+    // 2. Perform sanitized state update. The server recomputes every closed
+    //    bill itself, so the totals that arrive from the browser are never
+    //    taken on trust.
+    const { correctedSessionIds } = centralStore.updateState(body);
+    const state = centralStore.getState(auth.role);
+
+    if (correctedSessionIds.length > 0) {
+      // The record is stored with the server's figures; the caller is told that
+      // its number was rejected so it can adopt the corrected state.
+      return NextResponse.json(
+        {
+          success: false,
+          code: 'TOTAL_MISMATCH_CORRECTED',
+          correctedSessionIds,
+          state,
+        },
+        { status: 409, headers: NO_STORE_HEADERS }
+      );
+    }
+
+    return NextResponse.json({ success: true, state }, { headers: NO_STORE_HEADERS });
   } catch (error) {
     return NextResponse.json({ error: 'Failed to update state' }, { status: 500 });
   }

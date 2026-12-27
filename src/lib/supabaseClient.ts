@@ -1,17 +1,38 @@
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 
-const supabaseUrl =
+/**
+ * Server-side Supabase client.
+ *
+ * No project URL or key is hard-coded: the repository is public, so both come
+ * from the environment. Only server code imports this module, which is why the
+ * service role key can be used here without ever reaching the browser.
+ */
+
+const supabaseUrl = (
   process.env.SUPABASE_URL ||
   process.env.NEXT_PUBLIC_SUPABASE_URL ||
-  'https://kvsfmhdscjavckvgmpvs.supabase.co';
+  ''
+).trim();
 
-const supabaseKey =
-  process.env.SUPABASE_SERVICE_ROLE_KEY ||
+const serviceRoleKey = (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
+
+const fallbackKey = (
   process.env.SUPABASE_KEY ||
+  process.env.SUPABASE_PUBLISHABLE_KEY ||
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
   process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
-  process.env.SUPABASE_PUBLISHABLE_KEY ||
-  'sb_publishable_G_uaxxLCaxXDuRUeRuQVRQ_0VIlE71J';
+  ''
+).trim();
+
+const supabaseKey = serviceRoleKey || fallbackKey;
+
+export const usingServiceRoleKey = !!serviceRoleKey;
+
+if (supabaseUrl && supabaseKey && !serviceRoleKey) {
+  console.warn(
+    '[supabase] No SUPABASE_SERVICE_ROLE_KEY set; falling back to a publishable key. The cloud database only works this way while the tables are open to the anon role. Set SUPABASE_SERVICE_ROLE_KEY before locking down RLS.'
+  );
+}
 
 let client: SupabaseClient | null = null;
 

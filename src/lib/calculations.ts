@@ -5,9 +5,11 @@ export const defaultLoungeSettings: LoungeSettings = {
   minimumCharge: 15,
 };
 
+// Passwords are never shipped in the bundle. The server stores salted scrypt
+// hashes here and seeds them from ADMIN_PASSWORD / IT_PASSWORD.
 export const defaultAuthSettings: AuthSettings = {
-  adminPassword: 'admin123',
-  itPassword: '3Yin-3Yin',
+  adminPassword: '',
+  itPassword: '',
 };
 
 export const defaultThemeSettings: ThemeSettings = {
@@ -245,6 +247,51 @@ export function calculateSessionLiveStats(
     appliedRule,
     ordersCost,
     grandTotal: Math.round(grandTotal),
+  };
+}
+
+/**
+ * The single source of truth for closing a session's bill.
+ *
+ * This runs on the cashier's device (so a session can always be closed while
+ * offline) and again on the server (so a tampered total is caught). Both sides
+ * feed the same inputs into the same function, so the numbers agree.
+ */
+export interface SessionTotals {
+  totalTimeMinutes: number;
+  totalTimeCost: number;
+  totalOrdersCost: number;
+  discount: number;
+  grandTotal: number;
+}
+
+export function finalizeSessionTotals(
+  session: Pick<
+    GameSession,
+    'startTime' | 'endTime' | 'hourlyRate' | 'orders' | 'discount' | 'sessionType' | 'plannedMinutes'
+  >,
+  settings: LoungeSettings = defaultLoungeSettings
+): SessionTotals {
+  const stats = calculateSessionLiveStats(
+    { ...(session as GameSession), discount: 0 },
+    undefined,
+    settings
+  );
+
+  const totalTimeCost = Math.round(stats.timeCost);
+  const totalOrdersCost = Math.round(stats.ordersCost);
+  const subtotal = totalTimeCost + totalOrdersCost;
+  const rawDiscount = Number(session.discount);
+  const safeDiscount = Number.isFinite(rawDiscount)
+    ? Math.max(0, Math.min(Math.round(rawDiscount * 100) / 100, subtotal))
+    : 0;
+
+  return {
+    totalTimeMinutes: stats.exactMinutes,
+    totalTimeCost,
+    totalOrdersCost,
+    discount: safeDiscount,
+    grandTotal: Math.max(0, subtotal - safeDiscount),
   };
 }
 

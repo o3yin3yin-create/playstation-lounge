@@ -36,7 +36,8 @@ import {
   defaultLoungeSettings, 
   defaultAuthSettings,
   defaultThemeSettings,
-  applyThemeToDocument
+  applyThemeToDocument,
+  finalizeSessionTotals
 } from '../lib/calculations';
 import {
   sanitizeMoney,
@@ -79,6 +80,7 @@ interface LoungeContextType {
   syncStatus: SyncStatus;
   isOnline: boolean;
   forceSync: () => Promise<void>;
+  syncWarning: string | null;
 
   // Actions
   startSession: (params: {
@@ -159,6 +161,7 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   // Sync state & network status
   const [syncStatus, setSyncStatus] = useState<SyncStatus>('synced');
   const [isOnline, setIsOnline] = useState<boolean>(true);
+  const [syncWarning, setSyncWarning] = useState<string | null>(null);
 
   // Refs for race-condition prevention and stomping defense
   const isIncomingUpdate = useRef(false);
@@ -312,11 +315,10 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       tournaments,
       currentShift,
       settings,
-      auth: authSettings,
       theme,
       _updatedAt: Date.now(),
     };
-  }, [devices, games, menuItems, sessions, expenses, customers, maintenance, tournaments, currentShift, settings, authSettings, theme]);
+  }, [devices, games, menuItems, sessions, expenses, customers, maintenance, tournaments, currentShift, settings, theme]);
 
   // 5. Server Push Engine (With Retry & Offline Support)
   const pushToServer = useCallback(async (customPayload?: any) => {
@@ -342,6 +344,21 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       if (res.ok) {
         setSyncStatus('synced');
         hasPendingChangesRef.current = false;
+      } else if (res.status === 409) {
+        // The server recomputed a closed bill and did not accept the total that
+        // was sent. The record is saved with the server's figures, so adopt them
+        // instead of pushing the same numbers again.
+        const data = await res.json().catch(() => null);
+        if (data && data.code === 'TOTAL_MISMATCH_CORRECTED' && data.state) {
+          applyServerState(data.state, data.correctedSessionIds || []);
+          setSyncWarning(
+            'Server recalculated one or more closed invoices and corrected the total. Check the latest invoices in Finance.'
+          );
+          setSyncStatus('synced');
+          hasPendingChangesRef.current = false;
+          return;
+        }
+        setSyncStatus('offline');
       } else if (res.status === 401) {
         // Staff credentials needed or expired; keep local data safe
         setSyncStatus('offline');
@@ -369,7 +386,7 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   }, [pushToServer]);
 
   // 8. Smart Server State Merger (Never stomps on local mutations)
-  const applyServerState = useCallback((incoming: any) => {
+  const applyServerState = useCallback((incoming: any, authoritativeSessionIds?: string[]) => {
     if (!incoming || typeof incoming !== 'object') return;
 
     // Protection: If local changes happened within 10 seconds and have not synced, do not overwrite sessions!
@@ -394,6 +411,12 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
       // Integrate server sessions
       incoming.sessions.forEach((srvSession: GameSession) => {
+        // A session the server had to correct wins over the local copy.
+        if (authoritativeSessionIds && authoritativeSessionIds.includes(srvSession.id)) {
+          mergedMap.set(srvSession.id, srvSession);
+          return;
+        }
+
         const locSession = localMap.get(srvSession.id);
         const isLocallyCompleted = completedSessionsRef.current.has(srvSession.id) || (locSession && locSession.status === 'completed');
 
@@ -483,7 +506,7 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         tournaments: incoming.tournaments || tournaments,
         currentShift: incoming.currentShift || currentShift,
         settings: incoming.settings || settings,
-        auth: authSettings,
+        auth: undefined,
         theme: incoming.theme || theme,
         _updatedAt: Date.now(),
       };
@@ -656,24 +679,20 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
     const endTime = new Date().toISOString();
 
-    // 1. Calculate live totals
-    const tempUndiscounted = { ...session, endTime, discount: 0 };
-    const rawStats = calculateSessionLiveStats(tempUndiscounted, undefined, settings);
-    const subtotal = rawStats.timeCost + rawStats.ordersCost;
-
-    const safeDiscount = sanitizeDiscount(discount, subtotal);
-    const tempSessionWithEnd = { ...session, endTime, discount: safeDiscount };
-    const stats = calculateSessionLiveStats(tempSessionWithEnd, undefined, settings);
+    // 1. Close the bill with the same function the server re-runs later, so a
+    //    cashier can close a session with no network at all and the numbers
+    //    still match when the sync goes through.
+    const totals = finalizeSessionTotals({ ...session, endTime, discount }, settings);
 
     const completedSession: GameSession = {
-      ...tempSessionWithEnd,
+      ...session,
       endTime,
-      discount: safeDiscount,
       status: 'completed',
-      totalTimeMinutes: stats.exactMinutes,
-      totalTimeCost: stats.timeCost,
-      totalOrdersCost: stats.ordersCost,
-      grandTotal: Math.max(0, stats.grandTotal),
+      discount: totals.discount,
+      totalTimeMinutes: totals.totalTimeMinutes,
+      totalTimeCost: totals.totalTimeCost,
+      totalOrdersCost: totals.totalOrdersCost,
+      grandTotal: totals.grandTotal,
       paymentMethod,
     };
 
@@ -698,7 +717,7 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
     // 5. Loyalty points
     if (session.customerPhone) {
-      const hoursPlayed = Math.max(1, Math.round(stats.exactMinutes / 60));
+      const hoursPlayed = Math.max(1, Math.round(totals.totalTimeMinutes / 60));
       const earnedPoints = hoursPlayed * 10;
       setCustomers((prev) => {
         const existing = prev.find((c) => c.phone === session.customerPhone);
@@ -709,7 +728,7 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
                   ...c,
                   points: c.points + earnedPoints,
                   totalHours: c.totalHours + hoursPlayed,
-                  totalSpent: c.totalSpent + stats.grandTotal,
+                  totalSpent: c.totalSpent + totals.grandTotal,
                   lastVisit: 'Today',
                 }
               : c
@@ -723,7 +742,7 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
               phone: session.customerPhone!,
               points: earnedPoints,
               totalHours: hoursPlayed,
-              totalSpent: stats.grandTotal,
+              totalSpent: totals.grandTotal,
               lastVisit: 'Today',
             },
           ];
@@ -1187,6 +1206,7 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         syncStatus,
         isOnline,
         forceSync,
+        syncWarning,
         startSession,
         endSession,
         addOrderToSession,

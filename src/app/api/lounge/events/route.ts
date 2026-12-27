@@ -1,4 +1,4 @@
-import { centralStore, LoungeServerState } from '../../../../lib/serverStore';
+import { centralStore } from '../../../../lib/serverStore';
 import { authenticateRequest } from '../../../../lib/serverAuth';
 
 export const dynamic = 'force-dynamic';
@@ -13,17 +13,10 @@ export async function GET(req: Request) {
       const currentState = centralStore.getState(auth.role);
       controller.enqueue(encoder.encode(`data: ${JSON.stringify(currentState)}\n\n`));
 
-      // 2. Subscribe to store changes (Emits sanitized state)
-      const unsubscribe = centralStore.subscribe((newState: LoungeServerState) => {
+      // 2. Subscribe to store changes (Emits state projected for this role)
+      const unsubscribe = centralStore.subscribe(() => {
         try {
-          // Deliver state sanitized according to the connection's verified role
-          const safeState = {
-            ...newState,
-            auth: {
-              adminPassword: auth.role === 'it' ? newState.auth.adminPassword : '',
-              itPassword: auth.role === 'it' ? newState.auth.itPassword : '',
-            }
-          };
+          const safeState = centralStore.getState(auth.role);
           controller.enqueue(encoder.encode(`data: ${JSON.stringify(safeState)}\n\n`));
         } catch {
           // Stream closed

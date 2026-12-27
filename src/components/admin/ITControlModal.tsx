@@ -170,21 +170,11 @@ export const ITControlModal: React.FC<ITControlModalProps> = ({ onClose }) => {
         {activeTab === 'admin_pass' && (
           <div className="p-6 space-y-5">
             {/* Current Admin Password Banner */}
-            <div className="p-3.5 rounded-2xl bg-[#242424] border border-[#4D4D4D]/60 flex items-center justify-between">
-              <div>
-                <span className="text-[11px] text-[#8C8C8C] block">Current Admin Passcode:</span>
-                <span className="text-sm font-mono font-bold text-white tracking-wider">
-                  {showAdminCurrent ? authSettings.adminPassword : '••••••••'}
-                </span>
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowAdminCurrent(!showAdminCurrent)}
-                className="p-1.5 rounded-lg text-[#8C8C8C] hover:text-white hover:bg-[#2E2E2E]"
-                title={showAdminCurrent ? 'Hide' : 'Reveal'}
-              >
-                {showAdminCurrent ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-              </button>
+            <div className="p-3.5 rounded-2xl bg-[#242424] border border-[#4D4D4D]/60">
+              <span className="text-[11px] text-[#8C8C8C] block">Current Admin Passcode:</span>
+              <span className="text-xs font-semibold text-white">
+                Stored as a salted hash on the server and never sent to any screen.
+              </span>
             </div>
 
             {/* Change Admin Password Form */}
@@ -248,21 +238,11 @@ export const ITControlModal: React.FC<ITControlModalProps> = ({ onClose }) => {
         {activeTab === 'it_pass' && (
           <div className="p-6 space-y-5">
             {/* Current IT Password Banner */}
-            <div className="p-3.5 rounded-2xl bg-[#242424] border border-[#4D4D4D]/60 flex items-center justify-between">
-              <div>
-                <span className="text-[11px] text-[#8C8C8C] block">Current IT Master Passcode:</span>
-                <span className="text-sm font-mono font-bold text-[#F25623] tracking-wider">
-                  {showITCurrent ? authSettings.itPassword : '••••••••'}
-                </span>
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowITCurrent(!showITCurrent)}
-                className="p-1.5 rounded-lg text-[#8C8C8C] hover:text-white hover:bg-[#2E2E2E]"
-                title={showITCurrent ? 'Hide' : 'Reveal'}
-              >
-                {showITCurrent ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-              </button>
+            <div className="p-3.5 rounded-2xl bg-[#242424] border border-[#4D4D4D]/60">
+              <span className="text-[11px] text-[#8C8C8C] block">Current IT Master Passcode:</span>
+              <span className="text-xs font-semibold text-[#F25623]">
+                Stored as a salted hash on the server and never sent to any screen.
+              </span>
             </div>
 
             {/* Change IT Password Form */}
