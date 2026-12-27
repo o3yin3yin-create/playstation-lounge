@@ -82,8 +82,8 @@ export const TournamentsAdminView: React.FC = () => {
 
   return (
     <div className="space-y-6 text-[#DEDEDE]">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#333333]/60">
-        <div>
+      <div dir="ltr" className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#333333]/60">
+        <div dir="ltr" className="text-left">
           <div className="flex items-baseline gap-2">
             <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white flex items-baseline">
               <span dir="ltr" className="inline-block">Clash<span className="text-white">.</span></span>

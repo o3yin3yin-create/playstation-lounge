@@ -42,7 +42,7 @@ export const ClashHome: React.FC = () => {
         
         {/* Top Header Bar: big bold "Clash." wordmark and the devices editor.
             Role, cloud sync, theme and lock controls live in the admin bar above. */}
-        <div className="flex items-center justify-between px-2 py-1">
+        <div dir="ltr" className="flex items-center justify-between px-2 py-1">
           <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-white select-none flex items-baseline">
             <span dir="ltr" className="inline-block">Clash<span className="text-white ms-0.5">.</span></span>
           </h1>

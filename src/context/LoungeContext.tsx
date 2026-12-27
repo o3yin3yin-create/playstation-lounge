@@ -97,6 +97,8 @@ interface LoungeContextType {
   removeOrderFromSession: (sessionId: string, orderItemId: string) => void;
   
   transferSession: (sessionId: string, targetDeviceId: string) => void;
+  /** Adds minutes to a fixed session at the rate already locked on it. */
+  extendSession: (sessionId: string, minutes: number) => void;
   
   // Quick Cafe Sale (Takeaway)
   quickCafeSale: (
@@ -873,6 +875,18 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     );
   };
 
+
+  const extendSession = (sessionId: string, minutes: number) => {
+    const extra = Math.round(sanitizeMoney(minutes, 1, 600));
+    setSessions((prev) =>
+      prev.map((s) => {
+        if (s.id !== sessionId || s.status !== 'active') return s;
+        if (s.sessionType !== 'fixed') return s;
+        return { ...s, plannedMinutes: (s.plannedMinutes || 0) + extra };
+      })
+    );
+  };
+
   const transferSession = (sessionId: string, targetDeviceId: string) => {
     const targetDev = devices.find((d) => d.id === targetDeviceId);
     const session = sessions.find((s) => s.id === sessionId);
@@ -1384,6 +1398,7 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         addOrderToSession,
         removeOrderFromSession,
         transferSession,
+        extendSession,
         quickCafeSale,
         addExpense,
         updateDeviceRates,

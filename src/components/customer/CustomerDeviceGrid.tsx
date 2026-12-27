@@ -33,7 +33,7 @@ export const CustomerDeviceGrid: React.FC = () => {
     <div className="w-full max-w-lg mx-auto flex flex-col space-y-4 text-[#DEDEDE]">
       
       {/* Top Header Bar: Big bold "Clash." in white with orange dot */}
-      <div className="flex items-center justify-between px-2 py-1">
+      <div dir="ltr" className="flex items-center justify-between px-2 py-1">
         <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-white select-none flex items-baseline">
           <span dir="ltr" className="inline-block">Clash<span className="text-white ms-0.5">.</span></span>
         </h1>
