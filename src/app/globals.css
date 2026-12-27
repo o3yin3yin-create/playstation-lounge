@@ -108,30 +108,9 @@ html {
 }
 
 .app-shell {
-  height: 100dvh;
-  max-height: 100dvh;
-  overflow: hidden;
+  min-height: 100dvh;
   padding-top: calc(var(--safe-top) + 0.75rem);
-  padding-bottom: calc(var(--clash-nav-h) + env(safe-area-inset-bottom) + 0.75rem);
-}
-
-/* The page scrolls inside the shell, so content can never slide under the
-   floating navigation pill: the scroll area ends above it. */
-.app-shell > main {
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow-y: auto;
-  overscroll-behavior-y: contain;
-  -webkit-overflow-scrolling: touch;
-}
-
-/* Every modal sheet opens clear of the notch and the floating nav pill.
-   Without this the sheet centres in the raw viewport and its bottom button
-   ends up underneath the pill on a real iPhone. */
-[data-modal-overlay] {
-  align-items: center;
-  padding-top: calc(var(--safe-top) + 0.5rem);
-  padding-bottom: calc(var(--clash-nav-h) + env(safe-area-inset-bottom) + 0.5rem);
+  padding-bottom: calc(var(--clash-nav-h) + env(safe-area-inset-bottom) + 1rem);
 }
 
 @media (min-width: 640px) {

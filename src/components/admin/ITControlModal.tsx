@@ -27,6 +27,13 @@ export const ITControlModal: React.FC<ITControlModalProps> = ({ onClose }) => {
 
   const [activeTab, setActiveTab] = useState<'admin_pass' | 'it_pass' | 'system'>('admin_pass');
 
+  // Destructive reset (IT only)
+  const [resetMode, setResetMode] = useState<'operational' | 'full' | null>(null);
+  const [resetPassword, setResetPassword] = useState('');
+  const [resetConfirm, setResetConfirm] = useState('');
+  const [resetBusy, setResetBusy] = useState(false);
+  const [resetMsg, setResetMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+
   // Admin password change form
   const [newAdminPass, setNewAdminPass] = useState('');
   const [confirmAdminPass, setConfirmAdminPass] = useState('');
@@ -86,6 +93,55 @@ export const ITControlModal: React.FC<ITControlModalProps> = ({ onClose }) => {
       setConfirmITPass('');
     } else {
       setITPassMsg({ type: 'error', text: 'فشل تحديث كلمة سر IT على السيرفر.' });
+    }
+  };
+
+
+  const runReset = async () => {
+    if (!resetMode) return;
+    setResetBusy(true);
+    setResetMsg(null);
+    try {
+      const res = await fetch('/api/admin/reset', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ mode: resetMode, password: resetPassword, confirm: resetConfirm }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        setResetMsg({ type: 'error', text: data?.error || 'التصفير فشل.' });
+        return;
+      }
+      // Save the pre-wipe snapshot locally before anything else.
+      try {
+        const blob = new Blob([JSON.stringify(data.backup, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `clash-backup-before-reset-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      } catch {
+        /* download blocked: the reset already ran */
+      }
+      setResetMsg({
+        type: 'success',
+        text:
+          resetMode === 'full'
+            ? 'الداتا بيز اتمسحت بالكامل والموقع رجع لحالته الأولى. الباك أب نزل على الجهاز.'
+            : 'التصفير تم: الجلسات والفواتير والمصاريف والصيانة والبطولات والعملاء اتمسحوا، والمنيو والأجهزة والألعاب والإعدادات فضلوا. الباك أب نزل على الجهاز.',
+      });
+      setResetPassword('');
+      setResetConfirm('');
+      setResetMode(null);
+      setTimeout(() => window.location.reload(), 2500);
+    } catch {
+      setResetMsg({ type: 'error', text: 'مشكلة اتصال بالسيرفر.' });
+    } finally {
+      setResetBusy(false);
     }
   };
 
@@ -323,6 +379,84 @@ export const ITControlModal: React.FC<ITControlModalProps> = ({ onClose }) => {
                 <span className="text-[#8C8C8C]">المزامنة اللحظية:</span>
                 <span className="font-bold text-white">شغالة SSE + BroadcastChannel</span>
               </div>
+            </div>
+
+
+            <div className="mt-2 p-4 rounded-2xl border border-[#F87171]/40 bg-[#F87171]/5 space-y-3">
+              <div className="flex items-center gap-2 text-[#F87171]">
+                <AlertCircle className="w-4 h-4" />
+                <span className="text-xs font-bold">منطقة الخطر — مش بترجع</span>
+              </div>
+              <p className="text-[11px] text-[#D4D4D4] leading-relaxed">
+                التصفير بيمسح بيانات نهائيًا ومش ممكن التراجع عنه. بننزّل نسخة JSON من الحالة الحالية على جهازك
+                تلقائيًا قبل التنفيذ.
+              </p>
+
+              <div className="grid grid-cols-1 gap-2">
+                <button
+                  type="button"
+                  onClick={() => { setResetMode('operational'); setResetMsg(null); }}
+                  className={`py-2.5 rounded-full border text-xs font-bold transition-colors ${
+                    resetMode === 'operational'
+                      ? 'border-[#F87171] bg-[#F87171] text-black'
+                      : 'border-[#F87171]/40 bg-[#1A1A1A] text-[#F87171] hover:bg-[#F87171]/10'
+                  }`}
+                >
+                  تصفير الحركة (جلسات، فواتير، مصاريف، صيانة، بطولات، عملاء)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => { setResetMode('full'); setResetMsg(null); }}
+                  className={`py-2.5 rounded-full border text-xs font-bold transition-colors ${
+                    resetMode === 'full'
+                      ? 'border-[#F87171] bg-[#F87171] text-black'
+                      : 'border-[#F87171]/40 bg-[#1A1A1A] text-[#F87171] hover:bg-[#F87171]/10'
+                  }`}
+                >
+                  مسح الداتا بيز بالكامل (الموقع يرجع لحالته الأولى)
+                </button>
+              </div>
+
+              {resetMode && (
+                <div className="space-y-2 pt-1">
+                  <input
+                    type="password"
+                    value={resetPassword}
+                    onChange={(e) => setResetPassword(e.target.value)}
+                    placeholder="كلمة سر التصفير"
+                    className="w-full px-4 py-2.5 rounded-xl bg-[#1A1A1A] border border-[#333333] text-xs text-white focus:outline-none focus:border-[#F87171]"
+                  />
+                  <input
+                    type="text"
+                    value={resetConfirm}
+                    onChange={(e) => setResetConfirm(e.target.value)}
+                    placeholder="اكتب: امسح"
+                    className="w-full px-4 py-2.5 rounded-xl bg-[#1A1A1A] border border-[#333333] text-xs text-white focus:outline-none focus:border-[#F87171]"
+                  />
+                  <button
+                    type="button"
+                    disabled={resetBusy || resetConfirm.trim() !== 'امسح' || !resetPassword}
+                    onClick={runReset}
+                    className={`w-full py-3 rounded-full text-xs font-bold transition-colors ${
+                      resetBusy || resetConfirm.trim() !== 'امسح' || !resetPassword
+                        ? 'bg-[#1A1A1A] text-[#8C8C8C] cursor-not-allowed border border-[#333333]/60'
+                        : 'bg-[#F87171] text-black hover:bg-[#EF4444]'
+                    }`}
+                  >
+                    {resetBusy ? 'بينفّذ...' : resetMode === 'full' ? 'امسح الداتا بيز نهائيًا' : 'نفّذ التصفير'}
+                  </button>
+                </div>
+              )}
+
+              {resetMsg && (
+                <div
+                  className={`text-[11px] rounded-xl px-3 py-2 ${
+                    resetMsg.type === 'success' ? 'bg-emerald-500/10 text-emerald-300' : 'bg-[#F87171]/10 text-[#F87171]'
+                  }`}
+                >
+                  {resetMsg.text}
+                </div>
+              )}
             </div>
 
             <div className="pt-2 text-center">

@@ -972,6 +972,51 @@ class CentralLoungeStore {
   /**
    * Sanitized state update with anti-wipe protection & financial defense
    */
+  /**
+   * IT-only destructive reset. Returns the state as it was before the wipe so
+   * the caller can hand the operator a JSON backup before anything is lost.
+   */
+  public resetData(mode: 'operational' | 'full'): { snapshot: LoungeServerState; state: LoungeServerState } {
+    const snapshot = JSON.parse(JSON.stringify(this.state)) as LoungeServerState;
+    const auth = this.state.auth;
+    const closedShift = { ...initialShift, status: 'closed' as const } as LoungeServerState['currentShift'];
+    let next: LoungeServerState;
+
+    if (mode === 'full') {
+      next = {
+        devices: initialDevices,
+        games: initialGames,
+        menuItems: initialMenuItems,
+        sessions: [],
+        expenses: [],
+        customers: [],
+        maintenance: [],
+        tournaments: [],
+        currentShift: closedShift,
+        settings: defaultLoungeSettings,
+        auth,
+        version: this.state.version + 1,
+      };
+    } else {
+      next = {
+        ...this.state,
+        sessions: [],
+        expenses: [],
+        customers: [],
+        maintenance: [],
+        tournaments: [],
+        currentShift: closedShift,
+        devices: this.state.devices.map((d) => ({ ...d, status: 'available' as const })),
+        version: this.state.version + 1,
+      };
+    }
+
+    this.state = next;
+    this.persist(next);
+    this.notify();
+    return { snapshot, state: next };
+  }
+
   public updateState(
     updates: Partial<Omit<LoungeServerState, 'version' | 'auth'>>
   ): { correctedSessionIds: string[] } {
