@@ -219,7 +219,7 @@ export const CafePOS: React.FC = () => {
                         ) : (
                           <button
                             onClick={() => addToCart(item.id)}
-                            className="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-colors bg-[#1A1A1A] hover:bg-white hover:text-white text-[#DEDEDE] border border-[#333333] cursor-pointer flex items-center gap-1"
+                            className="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-colors bg-[#1A1A1A] hover:bg-white hover:text-black text-[#DEDEDE] border border-[#333333] cursor-pointer flex items-center gap-1"
                           >
                             <Plus className="w-3 h-3" />
                             <span>Add to Order</span>
