@@ -1,4 +1,15 @@
 import { GameSession, Shift, Expense } from '../types';
+import { formatArabicDate, formatArabicTime, formatPaymentMethod } from './calculations';
+
+/** Arabic labels for the exported reports, matching the wording on screen. */
+const EXPENSE_CATEGORY_AR: Record<string, string> = {
+  rent: 'إيجار',
+  electricity: 'كهرباء',
+  maintenance: 'صيانة',
+  supplies: 'بضاعة ومستلزمات',
+  salaries: 'رواتب',
+  other: 'أخرى',
+};
 
 /**
  * Escapes a cell value for standard CSV format
@@ -33,28 +44,28 @@ export function downloadCSV(filename: string, csvContent: string) {
 export function exportInvoicesToCSV(sessions: GameSession[]) {
   const completed = sessions.filter((s) => s.status === 'completed');
   const headers = [
-    'Invoice ID',
-    'Date',
-    'Time',
-    'Console / Device',
-    'Customer Name',
-    'Phone Number',
-    'Play Mode',
-    'Duration (Minutes)',
-    'Hourly Rate (EGP)',
-    'Gaming Charge (EGP)',
-    'Cafe Orders Total (EGP)',
-    'Discount (EGP)',
-    'Grand Total (EGP)',
-    'Payment Method',
-    'Orders Breakdown'
+    'رقم الفاتورة',
+    'التاريخ',
+    'الوقت',
+    'الجهاز',
+    'اسم العميل',
+    'رقم الموبايل',
+    'نوع اللعب',
+    'المدة (دقيقة)',
+    'سعر الساعة (ج.م)',
+    'قيمة اللعب (ج.م)',
+    'طلبات الكافيه (ج.م)',
+    'الخصم (ج.م)',
+    'الإجمالي (ج.م)',
+    'طريقة الدفع',
+    'تفاصيل الطلبات'
   ];
 
   const rows = completed.map((sess) => {
     const invId = sess.id.replace('sess-', '').replace('takeaway-', '').slice(-6).toUpperCase();
     const dateObj = sess.endTime ? new Date(sess.endTime) : new Date(sess.startTime);
-    const dateStr = dateObj.toLocaleDateString();
-    const timeStr = dateObj.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    const dateStr = formatArabicDate(dateObj);
+    const timeStr = formatArabicTime(dateObj);
     
     const ordersSummary = (sess.orders || [])
       .map((o) => `${o.name} (x${o.quantity})`)
@@ -65,7 +76,7 @@ export function exportInvoicesToCSV(sessions: GameSession[]) {
       escapeCSV(dateStr),
       escapeCSV(timeStr),
       escapeCSV(sess.deviceName),
-      escapeCSV(sess.customerName || 'Walk-in'),
+      escapeCSV(sess.customerName || 'عميل بدون اسم'),
       escapeCSV(sess.customerPhone || '-'),
       escapeCSV(sess.mode === 'multi' ? 'مالتي' : 'فردي'),
       escapeCSV(sess.totalTimeMinutes || 0),
@@ -74,8 +85,8 @@ export function exportInvoicesToCSV(sessions: GameSession[]) {
       escapeCSV(sess.totalOrdersCost || 0),
       escapeCSV(sess.discount || 0),
       escapeCSV(sess.grandTotal || 0),
-      escapeCSV(sess.paymentMethod ? sess.paymentMethod.replace('_', ' ').toUpperCase() : 'CASH'),
-      escapeCSV(ordersSummary || 'None')
+      escapeCSV(formatPaymentMethod(sess.paymentMethod)),
+      escapeCSV(ordersSummary || 'لا يوجد')
     ].join(',');
   });
 
@@ -107,26 +118,26 @@ export function exportShiftSummaryToCSV(
         (shift.cashExpenses !== undefined ? shift.cashExpenses : stats.totalExpenses);
 
   const rows = [
-    ['METRIC', 'VALUE'],
-    ['Report Title', 'Clash PlayStation Lounge - Shift Financial Summary'],
-    ['Generated Date', new Date().toLocaleString()],
-    ['Shift Cashier', shift.cashierName],
-    ['Shift Opened At', new Date(shift.openedAt).toLocaleString()],
-    ['Shift Status', shift.status.toUpperCase()],
-    ['Starting Cash in Drawer', `${shift.startingCash} EGP`],
-    ['Total Closed Invoices', stats.completedInvoicesCount.toString()],
-    ['Gaming Revenues', `${stats.totalTimeRevenue} EGP`],
-    ['Cafe Revenues', `${stats.totalCafeRevenue} EGP`],
-    ['Cash Sales (drawer)', `${shift.cashRevenue ?? 0} EGP`],
-    ['Card Sales', `${shift.cardRevenue ?? 0} EGP`],
-    ['Vodafone Cash Sales', `${shift.vodafoneCashRevenue ?? 0} EGP`],
-    ['Cash Expenses', `${shift.cashExpenses ?? stats.totalExpenses} EGP`],
-    ['Total Gross Revenue', `${stats.totalGrossRevenue} EGP`],
-    ['Total Recorded Expenses', `${stats.totalExpenses} EGP`],
-    ['Net Profit / Loss', `${stats.netProfit} EGP`],
-    ['Expected Cash in Drawer', `${expectedCash} EGP`],
-    ['Actual Counted Cash', shift.actualClosingCash !== undefined ? `${shift.actualClosingCash} EGP` : 'Not closed yet'],
-    ['Cash Difference', shift.actualClosingCash !== undefined ? `${shift.actualClosingCash - expectedCash} EGP` : '-']
+    ['البند', 'القيمة'],
+    ['التقرير', 'كلاش - ملخص مالي للوردية'],
+    ['تاريخ التصدير', formatArabicDate(new Date())],
+    ['الكاشير', shift.cashierName],
+    ['بداية الوردية', formatArabicDate(shift.openedAt) + ' - ' + formatArabicTime(shift.openedAt)],
+    ['حالة الوردية', shift.status === 'open' ? 'مفتوحة' : 'مقفولة'],
+    ['النقدية الافتتاحية في الدرج', `${shift.startingCash} ج.م`],
+    ['عدد الفواتير المقفولة', stats.completedInvoicesCount.toString()],
+    ['إيراد اللعب', `${stats.totalTimeRevenue} ج.م`],
+    ['إيراد الكافيه', `${stats.totalCafeRevenue} ج.م`],
+    ['مبيعات كاش (الدرج)', `${shift.cashRevenue ?? 0} ج.م`],
+    ['مبيعات كارت', `${shift.cardRevenue ?? 0} ج.م`],
+    ['مبيعات فودافون كاش', `${shift.vodafoneCashRevenue ?? 0} ج.م`],
+    ['مصاريف كاش', `${shift.cashExpenses ?? stats.totalExpenses} ج.م`],
+    ['إجمالي الإيراد', `${stats.totalGrossRevenue} ج.م`],
+    ['إجمالي المصاريف المسجلة', `${stats.totalExpenses} ج.م`],
+    ['صافي الربح / الخسارة', `${stats.netProfit} ج.م`],
+    ['المتوقع في الدرج', `${expectedCash} ج.م`],
+    ['النقدية المعدودة فعليًا', shift.actualClosingCash !== undefined ? `${shift.actualClosingCash} ج.م` : 'لسه مقفولتش'],
+    ['الفرق في الدرج', shift.actualClosingCash !== undefined ? `${shift.actualClosingCash - expectedCash} ج.م` : '-']
   ];
 
   const csv = rows.map((r) => r.map(escapeCSV).join(',')).join('\n');
@@ -138,22 +149,22 @@ export function exportShiftSummaryToCSV(
  */
 export function exportExpensesToCSV(expenses: Expense[]) {
   const headers = [
-    'Expense ID',
-    'Date',
-    'Description',
-    'Category',
-    'Amount (EGP)',
-    'Recorded By',
-    'Notes'
+    'رقم المصروف',
+    'التاريخ',
+    'البيان',
+    'التصنيف',
+    'المبلغ (ج.م)',
+    'سجّله',
+    'ملاحظات'
   ];
 
   const rows = expenses.map((exp) => [
     escapeCSV(exp.id),
-    escapeCSV(new Date(exp.date).toLocaleDateString()),
+    escapeCSV(formatArabicDate(exp.date)),
     escapeCSV(exp.title),
-    escapeCSV(exp.category.toUpperCase()),
+    escapeCSV(EXPENSE_CATEGORY_AR[exp.category] || exp.category),
     escapeCSV(exp.amount),
-    escapeCSV(exp.recordedBy || 'Admin'),
+    escapeCSV(exp.recordedBy || 'أدمن'),
     escapeCSV(exp.notes || '-')
   ].join(','));
 

@@ -76,7 +76,7 @@ export const ExportReportsModal: React.FC<ExportReportsModalProps> = ({ onClose,
               </div>
               <div>
                 <div className="font-bold text-sm text-white group-hover:text-white transition-colors">
-                  Closed Invoices ({sessions.filter((s) => s.status === 'completed').length})
+                  الفواتير المقفولة ({sessions.filter((s) => s.status === 'completed').length})
                 </div>
                 <div className="text-[11px] text-[#8C8C8C] mt-0.5">
                   كل الفواتير المقفولة وتفاصيل الطلبات والأسعار والإجماليات
@@ -130,7 +130,7 @@ export const ExportReportsModal: React.FC<ExportReportsModalProps> = ({ onClose,
               </div>
               <div>
                 <div className="font-bold text-sm text-white group-hover:text-[#D4D4D4] transition-colors">
-                  Expenses Log ({expenses.length})
+                  سجل المصاريف ({expenses.length})
                 </div>
                 <div className="text-[11px] text-[#8C8C8C] mt-0.5">
                   سجل مفصّل للمصاريف والأقسام
