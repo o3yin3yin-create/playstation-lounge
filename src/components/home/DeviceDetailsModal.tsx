@@ -352,7 +352,7 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
                   }`}
                 >
                   <div className="text-xs font-bold">فردي</div>
-                  <div className={`text-[11px] mt-0.5 ${mode === 'single' ? 'text-white/80' : 'text-[#8C8C8C]'}`}>
+                  <div className={`text-[11px] mt-0.5 ${mode === 'single' ? 'text-black/60' : 'text-[#8C8C8C]'}`}>
                     {device.hourlyRateSingle} EGP/h
                   </div>
                 </button>
@@ -367,7 +367,7 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
                   }`}
                 >
                   <div className="text-xs font-bold">مالتي</div>
-                  <div className={`text-[11px] mt-0.5 ${mode === 'multi' ? 'text-white/80' : 'text-[#8C8C8C]'}`}>
+                  <div className={`text-[11px] mt-0.5 ${mode === 'multi' ? 'text-black/60' : 'text-[#8C8C8C]'}`}>
                     {device.hourlyRateMulti} EGP/h
                   </div>
                 </button>

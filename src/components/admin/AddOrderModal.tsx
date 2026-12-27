@@ -235,7 +235,7 @@ export const AddOrderModal: React.FC<AddOrderModalProps> = ({ session, onClose }
                       className={`px-4 py-2 rounded-2xl text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
                         isJustAdded
                           ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/30'
-                          : 'bg-[#1A1A1A] hover:bg-white hover:text-white text-[#DEDEDE] border border-[#333333]'
+                          : 'bg-[#1A1A1A] hover:bg-white hover:text-black text-[#DEDEDE] border border-[#333333]'
                       }`}
                     >
                       {isJustAdded ? (
