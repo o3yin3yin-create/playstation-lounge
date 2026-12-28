@@ -1,42 +1,86 @@
 import { Device, Game, MenuItem, GameSession, Expense, Shift, CustomerLoyalty, MaintenanceItem, Tournament } from '../types';
 
-export const initialGames: Game[] = [];
+/**
+ * The games installed on the lounge's consoles. Titles stay in English exactly
+ * as they are printed on the machines, and every console's `games` list points
+ * at these ids, so renaming a title never breaks a device.
+ */
+export const initialGames: Game[] = [
+  { id: 'game-pes-19', title: 'PES 19', genre: '', image: '', psVersion: 'Both', playersCount: '1 - 4 لاعبين' },
+  { id: 'game-pes-2021', title: 'PES 2021', genre: '', image: '', psVersion: 'Both', playersCount: '1 - 4 لاعبين' },
+  { id: 'game-pes-27', title: 'PES 27', genre: '', image: '', psVersion: 'Both', playersCount: '1 - 4 لاعبين' },
+  { id: 'game-fc-24', title: 'FC 24', genre: '', image: '', psVersion: 'Both', playersCount: '1 - 4 لاعبين' },
+  { id: 'game-fc-26', title: 'FC 26', genre: '', image: '', psVersion: 'Both', playersCount: '1 - 4 لاعبين' },
+  { id: 'game-fc-27', title: 'FC 27', genre: '', image: '', psVersion: 'Both', playersCount: '1 - 4 لاعبين' },
+  { id: 'game-gta-5', title: 'GTA 5', genre: '', image: '', psVersion: 'Both', playersCount: '1 - 4 لاعبين' },
+  { id: 'game-crash', title: 'Crash', genre: '', image: '', psVersion: 'Both', playersCount: '1 - 4 لاعبين' },
+  { id: 'game-tekken-7', title: 'Tekken 7', genre: '', image: '', psVersion: 'Both', playersCount: '1 - 4 لاعبين' },
+  { id: 'game-call-of-duty', title: 'Call of Duty', genre: '', image: '', psVersion: 'Both', playersCount: '1 - 4 لاعبين' },
+  { id: 'game-god-of-war', title: 'God of War', genre: '', image: '', psVersion: 'Both', playersCount: '1 - 4 لاعبين' },
+  { id: 'game-it-takes-two', title: 'It Takes Two', genre: '', image: '', psVersion: 'Both', playersCount: '1 - 4 لاعبين' },
+];
 
+/**
+ * Five consoles: 1-3 are the regular screens, 4 and 5 are the VIP ones. Rates
+ * are per hour in EGP: regular 20 single / 30 multi, VIP 30 single / 40 multi.
+ */
 export const initialDevices: Device[] = [
   {
     id: "dev-1789767509526",
-    name: "screen 1",
+    name: "جهاز 1",
     type: "PS4",
-    games: [],
+    games: ['game-pes-19', 'game-gta-5', 'game-fc-26', 'game-pes-27', 'game-crash', 'game-pes-2021', 'game-tekken-7'],
     notes: "55 inch",
     status: "available",
-    hourlyRateMulti: 35,
+    hourlyRateMulti: 30,
     controllersCount: 2,
-    hourlyRateSingle: 25
+    hourlyRateSingle: 20
   },
   {
     id: "dev-1789767546092",
-    name: "screen 2",
-    type: "VIP_ROOM",
-    games: [],
+    name: "جهاز 2",
+    type: "PS4",
+    games: ['game-pes-19', 'game-gta-5', 'game-crash', 'game-fc-27', 'game-pes-2021'],
     notes: "70 inch",
     status: "available",
-    vipConsoleType: "PS4",
-    hourlyRateMulti: 50,
+    hourlyRateMulti: 30,
     controllersCount: 2,
-    hourlyRateSingle: 35
+    hourlyRateSingle: 20
   },
   {
     id: "dev-1789768860803",
-    name: "screen3",
-    type: "VIP_ROOM",
-    games: [],
+    name: "جهاز 3",
+    type: "PS4",
+    games: ['game-pes-19', 'game-crash', 'game-fc-26', 'game-pes-2021', 'game-pes-27'],
     notes: "55",
     status: "available",
-    vipConsoleType: "PS4",
-    hourlyRateMulti: 50,
+    hourlyRateMulti: 30,
     controllersCount: 2,
-    hourlyRateSingle: 35
+    hourlyRateSingle: 20
+  },
+  {
+    id: "dev-1798512000001",
+    name: "جهاز 4",
+    type: "VIP_ROOM",
+    games: ['game-pes-19', 'game-call-of-duty', 'game-fc-26', 'game-pes-2021', 'game-crash', 'game-tekken-7', 'game-gta-5'],
+    notes: "",
+    status: "available",
+    vipConsoleType: "PS4",
+    hourlyRateMulti: 40,
+    controllersCount: 2,
+    hourlyRateSingle: 30
+  },
+  {
+    id: "dev-1798512000002",
+    name: "جهاز 5",
+    type: "VIP_ROOM",
+    games: ['game-pes-19', 'game-gta-5', 'game-fc-24', 'game-crash', 'game-god-of-war', 'game-it-takes-two', 'game-pes-2021', 'game-call-of-duty'],
+    notes: "",
+    status: "available",
+    vipConsoleType: "PS4",
+    hourlyRateMulti: 40,
+    controllersCount: 2,
+    hourlyRateSingle: 30
   }
 ];
 
