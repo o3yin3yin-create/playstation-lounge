@@ -250,6 +250,70 @@ export function isStaleClientVersion(clientVersion: unknown, serverVersion: numb
   return clientVersion < server;
 }
 
+/** One audit row: what happened, to which record, for how much. */
+export interface AuditRecord {
+  action: 'create' | 'delete';
+  entity: 'expense' | 'invoice';
+  entityId: string;
+  label: string;
+  amount: number;
+}
+
+/**
+ * What a write created or deleted among the money records.
+ *
+ * The server computes this itself from the state before and after the write, so
+ * the log does not depend on the browser telling the truth about what it did.
+ * A closed session is the invoice the cashier hands the customer.
+ */
+export function diffAuditEntries(before: LoungeServerState, after: LoungeServerState): AuditRecord[] {
+  const out: AuditRecord[] = [];
+
+  const collect = (
+    key: 'expenses' | 'sessions',
+    entity: 'expense' | 'invoice',
+    label: (row: any) => string,
+    amount: (row: any) => number,
+    keep: (row: any) => boolean
+  ) => {
+    const prev = new Map<string, any>();
+    for (const row of (((before as any)[key] || []) as any[])) {
+      if (row && row.id && keep(row)) prev.set(row.id, row);
+    }
+    const next = new Map<string, any>();
+    for (const row of (((after as any)[key] || []) as any[])) {
+      if (row && row.id && keep(row)) next.set(row.id, row);
+    }
+    for (const [id, row] of Array.from(next)) {
+      if (!prev.has(id)) {
+        out.push({ action: 'create', entity, entityId: id, label: label(row), amount: amount(row) });
+      }
+    }
+    for (const [id, row] of Array.from(prev)) {
+      if (!next.has(id)) {
+        out.push({ action: 'delete', entity, entityId: id, label: label(row), amount: amount(row) });
+      }
+    }
+  };
+
+  collect(
+    'expenses',
+    'expense',
+    (e) => String(e.title || 'مصروف'),
+    (e) => Number(e.amount) || 0,
+    () => true
+  );
+  collect(
+    'sessions',
+    'invoice',
+    (s) => `${s.deviceName || 'جهاز'} • ${s.customerName || 'عميل'}`,
+    (s) => Number(s.grandTotal) || 0,
+    (s) => s.status === 'completed'
+  );
+
+  return out;
+}
+
 const DB_FILE = path.join(DATA_DIR, 'lounge-db.json');
 const BACKUPS_DIR = path.join(DATA_DIR, 'backups');
 const ARCHIVES_DIR = path.join(DATA_DIR, 'archives');
@@ -993,6 +1057,53 @@ class CentralLoungeStore {
       error: 'another device saved a newer version; this one is out of date',
       state,
     };
+  }
+
+  /**
+   * Append the audit rows for a write that just landed. The table is
+   * append-only in the database itself, so this is the only way to touch it.
+   */
+  public async appendAudit(records: AuditRecord[], actor: { name: string; role: string }): Promise<void> {
+    if (!records.length) return;
+    const supabase = getSupabase();
+    if (!supabase) return;
+    const rows = records.map((r) => ({
+      action: r.action,
+      entity: r.entity,
+      entity_id: r.entityId,
+      label: r.label,
+      amount: r.amount,
+      user_name: actor.name,
+      user_role: actor.role,
+    }));
+    const { error } = await supabase.from('lounge_audit').insert(rows);
+    if (error) console.error('[Audit] write failed:', error.message);
+  }
+
+  /** Log whatever a successful write created or deleted among money records. */
+  public async logStateChange(before: LoungeServerState | null, after: LoungeServerState, role: UserRole): Promise<void> {
+    if (!before || !after) return;
+    const records = diffAuditEntries(before, after);
+    if (!records.length) return;
+    const cashier = String((after.currentShift && (after.currentShift as any).cashierName) || '').trim();
+    const actor = { name: cashier || (role === 'it' ? 'IT' : 'Admin'), role };
+    await this.appendAudit(records, actor);
+  }
+
+  /** Newest first. Read-only: nothing in the app updates or deletes these rows. */
+  public async listAudit(limit = 200): Promise<any[]> {
+    const supabase = getSupabase();
+    if (!supabase) return [];
+    const { data, error } = await supabase
+      .from('lounge_audit')
+      .select('id, created_at, action, entity, entity_id, label, amount, user_name, user_role')
+      .order('created_at', { ascending: false })
+      .limit(limit);
+    if (error) {
+      console.error('[Audit] read failed:', error.message);
+      return [];
+    }
+    return data || [];
   }
 
   /** The version the store is at right now, read from the cloud row first. */

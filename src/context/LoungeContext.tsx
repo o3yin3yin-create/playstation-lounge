@@ -109,6 +109,10 @@ interface LoungeContextType {
 
   // Management
   addExpense: (expense: Omit<Expense, 'id' | 'date'>) => void;
+  /** Remove a logged expense. The server records the deletion in the audit log. */
+  deleteExpense: (expenseId: string) => void;
+  /** Remove a closed invoice. The server records the deletion in the audit log. */
+  deleteInvoice: (sessionId: string) => void;
   updateDeviceRates: (deviceId: string, single: number, multi: number) => void;
   updateDeviceGames: (deviceId: string, gameIds: string[]) => void;
   addDevice: (device: Omit<Device, 'id' | 'status'>) => void;
@@ -1166,6 +1170,14 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     setExpenses((prev) => [newExp, ...prev]);
   };
 
+  const deleteExpense = (expenseId: string) => {
+    setExpenses((prev) => prev.filter((e) => e.id !== expenseId));
+  };
+
+  const deleteInvoice = (sessionId: string) => {
+    setSessions((prev) => prev.filter((s) => s.id !== sessionId));
+  };
+
   const updateDeviceRates = (deviceId: string, single: number, multi: number) => {
     const safeSingle = sanitizeMoney(single, 0, 50_000);
     const safeMulti = sanitizeMoney(multi, 0, 50_000);
@@ -1586,6 +1598,8 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         extendSession,
         quickCafeSale,
         addExpense,
+        deleteExpense,
+        deleteInvoice,
         updateDeviceRates,
         updateDeviceGames,
         addDevice,

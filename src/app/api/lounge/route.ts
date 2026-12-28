@@ -49,6 +49,10 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Invalid payload' }, { status: 400 });
     }
 
+    // The audit log is computed from the state before and after the write, so a
+    // browser never decides what gets recorded.
+    const beforeState = await centralStore.getFreshState('it').catch(() => null);
+
     // Patch writes: only what changed is sent, so a second device editing a
     // different field is merged instead of overwritten.
     if (body.patch && typeof body.patch === 'object') {
@@ -83,6 +87,10 @@ export async function POST(req: Request) {
           { success: false, error: `State was not saved: ${result.error}` },
           { status: 503, headers: NO_STORE_HEADERS }
         );
+      }
+
+      if (result.state) {
+        await centralStore.logStateChange(beforeState, result.state, auth.role);
       }
 
       return NextResponse.json(
@@ -140,6 +148,7 @@ export async function POST(req: Request) {
     }
 
     const state = centralStore.getState(auth.role);
+    await centralStore.logStateChange(beforeState, centralStore.getState('it'), auth.role);
 
     if (correctedSessionIds.length > 0) {
       // The record is stored with the server's figures; the caller is told that

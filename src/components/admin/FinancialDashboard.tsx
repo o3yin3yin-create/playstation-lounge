@@ -9,7 +9,8 @@ import {
   FileText,
   Receipt,
   Sliders,
-  FileSpreadsheet
+  FileSpreadsheet,
+  Trash2
 } from 'lucide-react';
 import { useLounge } from '../../context/LoungeContext';
 import { formatCurrency, formatMinutes, computeShiftTotals, formatPaymentMethod, EXPENSE_CATEGORY_LABELS } from '../../lib/calculations';
@@ -28,6 +29,34 @@ export const FinancialDashboard: React.FC = () => {
     closeShift,
     openNewShift,
   } = useLounge();
+
+  // Deletions are confirmed in place: the row asks first, then the record goes.
+  const { deleteExpense, deleteInvoice } = useLounge();
+  const [pendingDelete, setPendingDelete] = useState<string | null>(null);
+  const [auditEntries, setAuditEntries] = useState<any[]>([]);
+  const [auditError, setAuditError] = useState<string | null>(null);
+
+  const loadAudit = React.useCallback(async () => {
+    try {
+      const token = typeof window !== 'undefined' ? localStorage.getItem('clash_auth_token') : null;
+      const headers: Record<string, string> = {};
+      if (token) headers['Authorization'] = `Bearer ${token}`;
+      const res = await fetch('/api/admin/audit?limit=200', { headers, credentials: 'include', cache: 'no-store' });
+      if (!res.ok) {
+        setAuditError('سجل التدقيق متاح للإدارة بس.');
+        return;
+      }
+      const data = await res.json();
+      setAuditEntries(Array.isArray(data.entries) ? data.entries : []);
+      setAuditError(null);
+    } catch {
+      setAuditError('تعذّر تحميل سجل التدقيق.');
+    }
+  }, []);
+
+  React.useEffect(() => {
+    loadAudit();
+  }, [loadAudit]);
 
   const [showExpenseModal, setShowExpenseModal] = useState(false);
   const [expenseTitle, setExpenseTitle] = useState('');
@@ -306,8 +335,40 @@ export const FinancialDashboard: React.FC = () => {
                       {exp.notes || EXPENSE_CATEGORY_LABELS[exp.category] || 'مصروف'}
                     </div>
                   </div>
-                  <div className="font-black text-[#D4D4D4]">
-                    -{formatCurrency(exp.amount)}
+                  <div className="flex items-center gap-2">
+                    <div className="font-black text-[#D4D4D4]">-{formatCurrency(exp.amount)}</div>
+                    {pendingDelete === exp.id ? (
+                      <div className="flex items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            deleteExpense(exp.id);
+                            setPendingDelete(null);
+                            setTimeout(loadAudit, 1200);
+                          }}
+                          className="px-2 py-1 rounded-lg bg-red-500/90 hover:bg-red-500 text-white text-[10px] font-bold"
+                        >
+                          امسح
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setPendingDelete(null)}
+                          className="px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[#DEDEDE] text-[10px] font-bold"
+                        >
+                          إلغاء
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setPendingDelete(exp.id)}
+                        title="مسح المصروف"
+                        aria-label="مسح المصروف"
+                        className="p-1.5 rounded-lg text-[#8C8C8C] hover:text-red-400 hover:bg-red-500/10 transition-colors"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    )}
                   </div>
                 </div>
               ))
@@ -349,13 +410,52 @@ export const FinancialDashboard: React.FC = () => {
                       </div>
                     </div>
                   </div>
-                  <div className="text-start">
-                    <div className="font-black text-white">
-                      {formatCurrency(sess.grandTotal || 0)}
+                  <div className="flex items-center gap-2">
+                    <div className="text-start">
+                      <div className="font-black text-white">{formatCurrency(sess.grandTotal || 0)}</div>
+                      <div className="text-[10px] text-[#8C8C8C] group-hover:text-[#DEDEDE] mt-0.5 capitalize">
+                        {formatPaymentMethod(sess.paymentMethod)} • عرض
+                      </div>
                     </div>
-                    <div className="text-[10px] text-[#8C8C8C] group-hover:text-[#DEDEDE] mt-0.5 capitalize">
-                      {formatPaymentMethod(sess.paymentMethod)} • عرض
-                    </div>
+                    {pendingDelete === sess.id ? (
+                      <div className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            deleteInvoice(sess.id);
+                            setPendingDelete(null);
+                            setTimeout(loadAudit, 1200);
+                          }}
+                          className="px-2 py-1 rounded-lg bg-red-500/90 hover:bg-red-500 text-white text-[10px] font-bold"
+                        >
+                          امسح
+                        </button>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setPendingDelete(null);
+                          }}
+                          className="px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[#DEDEDE] text-[10px] font-bold"
+                        >
+                          إلغاء
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setPendingDelete(sess.id);
+                        }}
+                        title="مسح الفاتورة"
+                        aria-label="مسح الفاتورة"
+                        className="p-1.5 rounded-lg text-[#8C8C8C] hover:text-red-400 hover:bg-red-500/10 transition-colors"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    )}
                   </div>
                 </div>
               ))
@@ -363,6 +463,63 @@ export const FinancialDashboard: React.FC = () => {
           </div>
         </div>
 
+      </div>
+
+      {/* AUDIT LOG: append-only, survives every reset */}
+      <div className="p-6 rounded-3xl bg-[#141414] border border-[#333333] shadow-xl space-y-4">
+        <div className="flex items-center justify-between pb-3 border-b border-[#333333]/60">
+          <div>
+            <h3 className="text-sm font-bold text-white">سجل التدقيق</h3>
+            <p className="text-[11px] text-[#8C8C8C] mt-1">كل إنشاء ومسح للمصاريف والفواتير، بالسجل الثابت اللي مبيتمسحش.</p>
+          </div>
+          <button
+            type="button"
+            onClick={loadAudit}
+            className="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-[11px] font-bold text-[#DEDEDE]"
+          >
+            تحديث
+          </button>
+        </div>
+
+        <div className="space-y-1.5 max-h-96 overflow-y-auto pr-1">
+          {auditError ? (
+            <div className="text-center py-6 text-xs text-[#8C8C8C] border border-dashed border-[#333333] rounded-2xl">
+              {auditError}
+            </div>
+          ) : auditEntries.length === 0 ? (
+            <div className="text-center py-6 text-xs text-[#8C8C8C] border border-dashed border-[#333333] rounded-2xl">
+              السجل فاضي لسه
+            </div>
+          ) : (
+            auditEntries.map((entry) => (
+              <div
+                key={entry.id}
+                className="p-2.5 rounded-xl bg-[#1A1A1A] border border-[#333333]/60 flex items-center justify-between gap-2 text-[11px]"
+              >
+                <div className="flex items-center gap-2 min-w-0">
+                  <span
+                    className={`shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                      entry.action === 'delete'
+                        ? 'bg-red-500/15 text-red-300 border border-red-500/30'
+                        : 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
+                    }`}
+                  >
+                    {entry.action === 'delete' ? 'مسح' : 'إنشاء'}
+                  </span>
+                  <span className="text-[#8C8C8C] shrink-0">
+                    {entry.entity === 'invoice' ? 'فاتورة' : 'مصروف'}
+                  </span>
+                  <span className="font-bold text-white truncate">{entry.label}</span>
+                  <span className="text-[#D4D4D4] shrink-0">{formatCurrency(Number(entry.amount) || 0)}</span>
+                </div>
+                <div className="text-[10px] text-[#8C8C8C] text-start shrink-0">
+                  <div>{entry.user_name || '—'}</div>
+                  <div>{new Date(entry.created_at).toLocaleString('ar-EG')}</div>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
       </div>
 
       {/* MODAL: EXPENSE */}
