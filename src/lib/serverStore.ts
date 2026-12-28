@@ -205,6 +205,28 @@ export function buildResetState(base: LoungeServerState, mode: 'operational' | '
 }
 
 /**
+ * A browser that has not finished loading the state yet still holds an empty
+ * cache, and a diff computed against the real state then looks like "the user
+ * deleted everything". Wiping a whole collection that way is never an ordinary
+ * edit: the menu, the consoles and the games are only ever emptied on purpose,
+ * through the IT reset, which does not go through a patch.
+ */
+const PROTECTED_COLLECTIONS = ['devices', 'games', 'menuItems'] as const;
+
+export function dropCollectionWipes(base: LoungeServerState, merged: LoungeServerState): string[] {
+  const blocked: string[] = [];
+  for (const key of PROTECTED_COLLECTIONS) {
+    const before = (base as any)[key];
+    const after = (merged as any)[key];
+    if (Array.isArray(before) && before.length > 0 && Array.isArray(after) && after.length === 0) {
+      (merged as any)[key] = before;
+      blocked.push(key);
+    }
+  }
+  return blocked;
+}
+
+/**
  * A browser whose reset epoch is behind the server's is holding rows that a
  * reset already deleted. Its writes must not be merged, or the wipe comes back.
  */
@@ -500,6 +522,7 @@ class CentralLoungeStore {
   private menuSeeded = false;
   private pendingWrite: Promise<void> | null = null;
   private initPromise: Promise<void> | null = null;
+  private lastCloudReadAt = 0;
 
   constructor() {
     this.state = this.loadInitial();
@@ -541,6 +564,37 @@ class CentralLoungeStore {
       this.menuSeeded = false;
       console.error('[MenuSeed] failed:', err?.message || String(err));
     }
+  }
+
+  /**
+   * Re-read the cloud row and adopt it when it is newer than the copy in this
+   * process's memory.
+   *
+   * Every serverless instance keeps its own `this.state`. Without this, the
+   * instance that did not handle a write keeps answering GETs with the state it
+   * was started with - the reset (or any other change) simply never shows up
+   * on a screen served by that instance.
+   */
+  public async refreshFromCloud(maxAgeMs = 0): Promise<void> {
+    if (!isSupabaseConfigured()) return;
+    if (maxAgeMs > 0 && Date.now() - this.lastCloudReadAt < maxAgeMs) return;
+    this.lastCloudReadAt = Date.now();
+    try {
+      const fresh = await this.readCloudState();
+      if (!fresh) return;
+      if ((fresh.version || 0) >= (this.state.version || 0)) {
+        this.state = fresh;
+      }
+    } catch (err: any) {
+      console.error('[Supabase Sync] refresh failed:', err?.message || String(err));
+    }
+  }
+
+  /** State for a request, read from the cloud first so every instance agrees. */
+  public async getFreshState(role: UserRole = 'guest'): Promise<LoungeServerState> {
+    await this.ensureInitialized();
+    await this.refreshFromCloud(0);
+    return this.getState(role);
   }
 
   private hydrateState(parsed: any): LoungeServerState {
@@ -847,6 +901,7 @@ class CentralLoungeStore {
       const merged = mergePatch(base, patch);
       merged.version = (base.version || 0) + 1;
       merged.auth = base.auth;
+      dropCollectionWipes(base, merged);
 
       // Retention runs on every write path, not only the legacy full-state one:
       // records past the window move to lounge_archives first and are pruned

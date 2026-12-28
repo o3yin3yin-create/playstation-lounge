@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { buildResetState, isStaleClientEpoch, mergePatch } from '../src/lib/serverStore';
+import { buildResetState, dropCollectionWipes, isStaleClientEpoch, mergePatch } from '../src/lib/serverStore';
 import type { LoungeServerState } from '../src/lib/serverStore';
 import { defaultLoungeSettings } from '../src/lib/calculations';
 
@@ -111,5 +111,34 @@ describe('reset epoch guard', () => {
     expect(merged.expenses.map((e) => e.id)).toEqual(['exp-2']);
     expect(merged.sessions).toEqual([]);
     expect(merged.resetEpoch).toBe(wiped.resetEpoch);
+  });
+});
+
+describe('collection wipe guard', () => {
+  it('refuses a patch that empties the menu, consoles or games', () => {
+    const base = baseState();
+    const wiped = { ...base, menuItems: [], devices: [], games: [] } as LoungeServerState;
+    const blocked = dropCollectionWipes(base, wiped);
+    expect(blocked.sort()).toEqual(['devices', 'games', 'menuItems']);
+    expect(wiped.menuItems).toEqual(base.menuItems);
+    expect(wiped.devices).toEqual(base.devices);
+    expect(wiped.games).toEqual(base.games);
+  });
+
+  it('still lets an ordinary edit through', () => {
+    const base = baseState();
+    base.menuItems = [
+      { id: 'menu-1', name: 'بيبسي', price: 20, category: 'drinks' } as any,
+      { id: 'menu-2', name: 'شاي', price: 10, category: 'hot' } as any,
+    ];
+    const edited = { ...base, menuItems: base.menuItems.slice(1) } as LoungeServerState;
+    expect(dropCollectionWipes(base, edited)).toEqual([]);
+    expect(edited.menuItems.map((m) => m.id)).toEqual(['menu-2']);
+  });
+
+  it('lets the reset empty everything, because the reset does not use a patch', () => {
+    const wiped = buildResetState(baseState(), 'full');
+    expect(wiped.sessions).toEqual([]);
+    expect(wiped.expenses).toEqual([]);
   });
 });

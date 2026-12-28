@@ -7,10 +7,13 @@ export async function GET(req: Request) {
   const encoder = new TextEncoder();
   const auth = authenticateRequest(req);
 
+  // The opening frame comes from the cloud, not from this instance's memory.
+  const openingState = await centralStore.getFreshState(auth.role);
+
   const stream = new ReadableStream({
     start(controller) {
       // 1. Send immediate sanitized state upon connection (Passwords stripped for guests)
-      const currentState = centralStore.getState(auth.role);
+      const currentState = openingState;
       controller.enqueue(encoder.encode(`data: ${JSON.stringify(currentState)}\n\n`));
 
       // 2. Subscribe to store changes (Emits state projected for this role)

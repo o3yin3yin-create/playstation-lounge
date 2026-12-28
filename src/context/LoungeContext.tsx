@@ -264,6 +264,23 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
           if (parsed.currentShift) setCurrentShift(parsed.currentShift);
           if (parsed.settings) setSettings(parsed.settings);
           if (parsed.auth) setAuthSettings(parsed.auth);
+
+          // The cache is the baseline for the first diff. Without this, the
+          // render that loads the cache is compared against a newer server
+          // snapshot, and everything the cache is missing (a whole menu that
+          // had not loaded yet) is sent to the server as a deletion.
+          lastSyncedRef.current = {
+            devices: parsed.devices || [],
+            games: parsed.games || [],
+            menuItems: parsed.menuItems || [],
+            sessions: parsed.sessions || [],
+            expenses: parsed.expenses || [],
+            customers: parsed.customers || [],
+            maintenance: parsed.maintenance || [],
+            tournaments: parsed.tournaments || [],
+            settings: parsed.settings,
+            currentShift: parsed.currentShift,
+          };
         }
       }
     } catch (e) {
@@ -394,6 +411,16 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       if (token) headers['Authorization'] = `Bearer ${token}`;
 
       const patch = buildPatch(lastSyncedRef.current, payload);
+
+      // Never send deletions for a collection this browser has not loaded yet:
+      // an empty list here means "not synced", not "the owner deleted it".
+      if (patch.deleted) {
+        for (const key of Object.keys(patch.deleted)) {
+          const localCount = Array.isArray((payload as any)[key]) ? (payload as any)[key].length : 0;
+          if (localCount === 0) delete (patch.deleted as any)[key];
+        }
+        if (Object.keys(patch.deleted).length === 0) delete patch.deleted;
+      }
 
       // Nothing actually changed (a re-render, a poll echo): do not write.
       if (Object.keys(patch).length === 0) {

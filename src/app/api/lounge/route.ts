@@ -13,8 +13,9 @@ const NO_STORE_HEADERS = {
 export async function GET(req: Request) {
   try {
     const auth = authenticateRequest(req);
-    await centralStore.ensureInitialized();
-    const state = centralStore.getState(auth.role);
+    // Read the cloud row first: a warm instance must not answer with the state
+    // it happened to start with, or a reset made elsewhere never shows up here.
+    const state = await centralStore.getFreshState(auth.role);
 
     return NextResponse.json(state, { headers: NO_STORE_HEADERS });
   } catch (error) {
