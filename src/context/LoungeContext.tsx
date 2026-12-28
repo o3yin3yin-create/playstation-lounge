@@ -644,7 +644,13 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
           // Session in both
           if (isLocallyCompleted) {
             // Keep local completed session! Do NOT resurrect as active!
-            mergedMap.set(srvSession.id, locSession);
+            // The console's name comes from the server: a screen renamed to
+            // Arabic must read the same in the history on every device, while
+            // the local completion still stands.
+            mergedMap.set(srvSession.id, {
+              ...locSession,
+              deviceName: srvSession.deviceName || locSession.deviceName,
+            });
           } else if (srvSession.status === 'completed') {
             // Server completed it, accept completed
             mergedMap.set(srvSession.id, srvSession);
