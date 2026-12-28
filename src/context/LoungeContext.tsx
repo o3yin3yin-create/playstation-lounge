@@ -513,7 +513,7 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
           // This device was holding rows the reset deleted. Drop them and adopt
           // the server state instead of pushing the old numbers again.
           hasPendingChangesRef.current = false;
-          if (data.state) applyServerState(data.state);
+          if (data.state) applyServerStateRef.current(data.state);
           setSyncStatus('synced');
           return;
         }
@@ -522,7 +522,7 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
           // older than the store. The write was refused outright: adopt the
           // newer state and say so, instead of pushing the old rows again.
           hasPendingChangesRef.current = false;
-          if (data.state) applyServerState(data.state);
+          if (data.state) applyServerStateRef.current(data.state);
           setSyncWarning(
             'حد تاني حفظ نسخة أحدث على السيرفر، فآخر تعديل من الجهاز ده ما اتحفظش. البيانات اتحدّثت للنسخة الأحدث — راجع التغيير وكرره.'
           );
@@ -530,7 +530,7 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
           return;
         }
         if (data && data.code === 'TOTAL_MISMATCH_CORRECTED' && data.state) {
-          applyServerState(data.state, data.correctedSessionIds || []);
+          applyServerStateRef.current(data.state, data.correctedSessionIds || []);
           setSyncWarning(
             'السيرفر أعاد حساب فواتير مقفولة وصحّح الإجمالي. راجع آخر الفواتير في الحسابات.'
           );
@@ -822,7 +822,7 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         const bc = new BroadcastChannel('clash_realtime_sync');
         bc.onmessage = (event) => {
           if (event.data) {
-            applyServerState(event.data);
+            applyServerStateRef.current(event.data);
           }
         };
         broadcastChannelRef.current = bc;
@@ -836,7 +836,7 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     fetch('/api/lounge', { credentials: 'include', cache: 'no-store', signal: bootController.signal })
       .then((res) => res.json())
       .then((data) => {
-        applyServerState(data);
+        applyServerStateRef.current(data);
       })
       .catch(() => {
         // The server could not be reached: the cashier keeps working on the
@@ -853,7 +853,7 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       eventSource.onmessage = (event) => {
         try {
           const parsed = JSON.parse(event.data);
-          applyServerState(parsed);
+          applyServerStateRef.current(parsed);
         } catch {}
       };
     } catch {}
@@ -863,7 +863,7 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       fetch('/api/lounge')
         .then((res) => res.json())
         .then((data) => {
-          applyServerState(data);
+          applyServerStateRef.current(data);
         })
         .catch(() => {
           setSyncStatus('offline');
@@ -878,7 +878,11 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         broadcastChannelRef.current = null;
       }
     };
-  }, [applyServerState]);
+    // Runs once. It used to depend on the snapshot applier, whose identity
+    // changes whenever a snapshot lands, so every snapshot tore down the poll
+    // and the stream and fetched again: a request every few hundred
+    // milliseconds, and a local edit overwritten before it could be sent.
+  }, []);
 
   // 10. Local Mutation Observer (Synchronous Local Persistence + Cross-tab Broadcast + Debounced Server Sync)
   useEffect(() => {

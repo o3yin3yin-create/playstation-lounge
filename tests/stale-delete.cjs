@@ -143,7 +143,8 @@ async function deleteExpense(page, title) {
 
     // Both tabs see this expense before tab A goes stale.
     await addExpense(B, 'مصروف للاختبار', 7);
-    await sleep(2500);
+    // Tab A learns about it on its own poll, which is once every 12 seconds.
+    await sleep(13000);
     report.shared = { version: (await state(B)).version, aSeesIt: await A.evaluate(() => document.body.innerText.includes('مصروف للاختبار')) };
 
     // Tab A stops receiving updates, then tab B writes again.
