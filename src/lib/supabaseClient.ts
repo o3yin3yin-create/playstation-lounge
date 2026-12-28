@@ -40,6 +40,14 @@ if (supabaseUrl && supabaseKey) {
   try {
     client = createClient(supabaseUrl, supabaseKey, {
       auth: { persistSession: false },
+      // The framework caches GET fetches by URL, which froze a table read at the
+      // rows it had the first time it was asked: new audit rows existed in the
+      // database and never appeared in the app. Every database call here is a
+      // live read, so none of them may be served from a cache.
+      global: {
+        fetch: (input: any, init?: any) =>
+          fetch(input, { ...(init || {}), cache: 'no-store' }),
+      },
     });
   } catch (err) {
     console.error('Failed to initialize Supabase client:', err);
