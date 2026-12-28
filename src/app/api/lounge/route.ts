@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { centralStore, isStaleClientEpoch, isStaleClientVersion } from '../../../lib/serverStore';
+import { centralStore, isStaleClientEpoch, isStaleClientVersion, normalizeDeviceNames } from '../../../lib/serverStore';
 import type { LoungeServerState } from '../../../lib/serverStore';
 import { authenticateRequest } from '../../../lib/serverAuth';
 
@@ -17,7 +17,7 @@ const NO_STORE_HEADERS = {
  */
 function browserState(state?: LoungeServerState | null) {
   if (!state) return state;
-  return { ...state, auth: { adminPassword: '', itPassword: '' } };
+  return normalizeDeviceNames({ ...state, auth: { adminPassword: '', itPassword: '' } });
 }
 
 export async function GET(req: Request) {

@@ -10,7 +10,8 @@ import {
   Receipt,
   Sliders,
   FileSpreadsheet,
-  Trash2
+  Trash2,
+  History
 } from 'lucide-react';
 import { useLounge } from '../../context/LoungeContext';
 import { formatCurrency, formatMinutes, computeShiftTotals, formatPaymentMethod, EXPENSE_CATEGORY_LABELS } from '../../lib/calculations';
@@ -35,6 +36,7 @@ export const FinancialDashboard: React.FC = () => {
   const [pendingDelete, setPendingDelete] = useState<string | null>(null);
   const [auditEntries, setAuditEntries] = useState<any[]>([]);
   const [auditError, setAuditError] = useState<string | null>(null);
+  const [showAuditModal, setShowAuditModal] = useState(false);
 
   const loadAudit = React.useCallback(async () => {
     try {
@@ -55,8 +57,8 @@ export const FinancialDashboard: React.FC = () => {
   }, []);
 
   React.useEffect(() => {
-    loadAudit();
-  }, [loadAudit]);
+    if (showAuditModal) loadAudit();
+  }, [showAuditModal, loadAudit]);
 
   const [showExpenseModal, setShowExpenseModal] = useState(false);
   const [expenseTitle, setExpenseTitle] = useState('');
@@ -189,6 +191,15 @@ export const FinancialDashboard: React.FC = () => {
           >
             <Sliders className="w-4 h-4 text-white" />
             <span>قواعد الحساب</span>
+          </button>
+
+          <button
+            onClick={() => setShowAuditModal(true)}
+            className="justify-center px-4 py-2.5 rounded-full border border-[#333333] bg-[#1A1A1A] hover:bg-[#1F1F1F] text-[#DEDEDE] hover:text-white font-bold text-xs flex items-center gap-1.5 transition-all active:scale-95"
+            title="سجل التدقيق — كل إنشاء ومسح"
+          >
+            <History className="w-4 h-4 text-white" />
+            <span>سجل التدقيق</span>
           </button>
 
           <button
@@ -465,62 +476,76 @@ export const FinancialDashboard: React.FC = () => {
 
       </div>
 
-      {/* AUDIT LOG: append-only, survives every reset */}
-      <div className="p-6 rounded-3xl bg-[#141414] border border-[#333333] shadow-xl space-y-4">
-        <div className="flex items-center justify-between pb-3 border-b border-[#333333]/60">
-          <div>
-            <h3 className="text-sm font-bold text-white">سجل التدقيق</h3>
-            <p className="text-[11px] text-[#8C8C8C] mt-1">كل إنشاء ومسح للمصاريف والفواتير، بالسجل الثابت اللي مبيتمسحش.</p>
-          </div>
-          <button
-            type="button"
-            onClick={loadAudit}
-            className="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-[11px] font-bold text-[#DEDEDE]"
-          >
-            تحديث
-          </button>
-        </div>
-
-        <div className="space-y-1.5 max-h-96 overflow-y-auto pr-1">
-          {auditError ? (
-            <div className="text-center py-6 text-xs text-[#8C8C8C] border border-dashed border-[#333333] rounded-2xl">
-              {auditError}
-            </div>
-          ) : auditEntries.length === 0 ? (
-            <div className="text-center py-6 text-xs text-[#8C8C8C] border border-dashed border-[#333333] rounded-2xl">
-              السجل فاضي لسه
-            </div>
-          ) : (
-            auditEntries.map((entry) => (
-              <div
-                key={entry.id}
-                className="p-2.5 rounded-xl bg-[#1A1A1A] border border-[#333333]/60 flex items-center justify-between gap-2 text-[11px]"
-              >
-                <div className="flex items-center gap-2 min-w-0">
-                  <span
-                    className={`shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                      entry.action === 'delete'
-                        ? 'bg-red-500/15 text-red-300 border border-red-500/30'
-                        : 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
-                    }`}
-                  >
-                    {entry.action === 'delete' ? 'مسح' : 'إنشاء'}
-                  </span>
-                  <span className="text-[#8C8C8C] shrink-0">
-                    {entry.entity === 'invoice' ? 'فاتورة' : 'مصروف'}
-                  </span>
-                  <span className="font-bold text-white truncate">{entry.label}</span>
-                  <span className="text-[#D4D4D4] shrink-0">{formatCurrency(Number(entry.amount) || 0)}</span>
-                </div>
-                <div className="text-[10px] text-[#8C8C8C] text-start shrink-0">
-                  <div>{entry.user_name || '—'}</div>
-                  <div>{new Date(entry.created_at).toLocaleString('ar-EG')}</div>
-                </div>
+      {/* MODAL: AUDIT LOG — append-only, survives every reset */}
+      {showAuditModal && (
+        <div data-modal-overlay className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-md animate-in fade-in duration-150">
+          <div className="w-full max-w-lg max-h-[85vh] flex flex-col bg-[#141414] rounded-3xl border border-[#333333] shadow-2xl overflow-hidden text-[#DEDEDE]">
+            <div className="flex items-center justify-between px-5 py-3.5 border-b border-[#333333]/70 bg-[#1A1A1A]/60">
+              <div>
+                <h3 className="text-sm font-bold text-white">سجل التدقيق</h3>
+                <p className="text-[11px] text-[#8C8C8C] mt-0.5">كل إنشاء ومسح للمصاريف والفواتير — سجل ثابت مبيتمسحش.</p>
               </div>
-            ))
-          )}
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={loadAudit}
+                  className="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/15 text-[11px] font-bold text-[#DEDEDE]"
+                >
+                  تحديث
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowAuditModal(false)}
+                  className="text-[#8C8C8C] hover:text-white p-1"
+                >
+                  ✕
+                </button>
+              </div>
+            </div>
+
+            <div className="p-4 space-y-1.5 overflow-y-auto">
+              {auditError ? (
+                <div className="text-center py-8 text-xs text-[#8C8C8C] border border-dashed border-[#333333] rounded-2xl">
+                  {auditError}
+                </div>
+              ) : auditEntries.length === 0 ? (
+                <div className="text-center py-8 text-xs text-[#8C8C8C] border border-dashed border-[#333333] rounded-2xl">
+                  السجل فاضي لسه
+                </div>
+              ) : (
+                auditEntries.map((entry) => (
+                  <div
+                    key={entry.id}
+                    className="p-2.5 rounded-xl bg-[#1A1A1A] border border-[#333333]/60 text-[11px] space-y-1"
+                  >
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span
+                        className={`shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                          entry.action === 'delete'
+                            ? 'bg-red-500/15 text-red-300 border border-red-500/30'
+                            : 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
+                        }`}
+                      >
+                        {entry.action === 'delete' ? 'مسح' : 'إنشاء'}
+                      </span>
+                      <span className="text-[#8C8C8C] shrink-0">
+                        {entry.entity === 'invoice' ? 'فاتورة' : 'مصروف'}
+                      </span>
+                      <span className="font-bold text-white">{entry.label}</span>
+                      <span className="text-[#D4D4D4] font-bold">{formatCurrency(Number(entry.amount) || 0)}</span>
+                    </div>
+                    <div className="flex items-center gap-2 text-[10px] text-[#8C8C8C] flex-wrap">
+                      <span className="text-[#DEDEDE] font-semibold">{entry.user_name || '—'}</span>
+                      <span>·</span>
+                      <span>{new Date(entry.created_at).toLocaleString('ar-EG')}</span>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
         </div>
-      </div>
+      )}
 
       {/* MODAL: EXPENSE */}
       {showExpenseModal && (

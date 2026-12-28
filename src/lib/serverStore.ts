@@ -250,6 +250,36 @@ export function isStaleClientVersion(clientVersion: unknown, serverVersion: numb
   return clientVersion < server;
 }
 
+/**
+ * The consoles used to be saved as "screen 1", "screen 2"... in English. A
+ * session keeps the name it was opened with, so old invoices and reports still
+ * read that way. Every screen has an Arabic name now, and the shop is Arabic
+ * end to end, so a stored name is resolved against the console it belongs to.
+ */
+const LEGACY_DEVICE_NAME = /^screen\s*(\d+)$/i;
+
+export function arabicDeviceName(deviceId: string | undefined, storedName: string | undefined, devices: Device[]): string {
+  const device = (devices || []).find((d) => d && d.id === deviceId);
+  if (device && device.name) return device.name;
+  const match = LEGACY_DEVICE_NAME.exec(String(storedName || '').trim());
+  if (match) return `جهاز ${match[1]}`;
+  return storedName || 'جهاز';
+}
+
+/** Resolve every stored console name to the name that console has today. */
+export function normalizeDeviceNames(state: LoungeServerState): LoungeServerState {
+  const devices = state.devices || [];
+  const sessions = (state.sessions || []).map((s) => ({
+    ...s,
+    deviceName: arabicDeviceName(s.deviceId, s.deviceName, devices),
+  }));
+  const maintenance = (state.maintenance || []).map((m) => ({
+    ...m,
+    deviceName: arabicDeviceName(m.deviceId, (m as any).deviceName, devices),
+  }));
+  return { ...state, sessions, maintenance };
+}
+
 /** One audit row: what happened, to which record, for how much. */
 export interface AuditRecord {
   action: 'create' | 'delete';
@@ -1284,10 +1314,10 @@ class CentralLoungeStore {
    * without customer contact details or money records.
    */
   public getState(role: UserRole = 'guest'): LoungeServerState {
-    const sanitized: LoungeServerState = {
+    const sanitized: LoungeServerState = normalizeDeviceNames({
       ...this.state,
       auth: { adminPassword: '', itPassword: '' },
-    };
+    });
     return role === 'admin' || role === 'it' ? sanitized : scrubForGuest(sanitized);
   }
 
