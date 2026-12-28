@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
-import { centralStore, isStaleClientEpoch } from '../../../lib/serverStore';
+import { centralStore, isStaleClientEpoch, isStaleClientVersion } from '../../../lib/serverStore';
+import type { LoungeServerState } from '../../../lib/serverStore';
 import { authenticateRequest } from '../../../lib/serverAuth';
 
 export const dynamic = 'force-dynamic';
@@ -9,6 +10,15 @@ const NO_STORE_HEADERS = {
   'Pragma': 'no-cache',
   'Expires': '0',
 };
+
+/**
+ * State that goes back to a browser. The password hashes never leave the server,
+ * not even inside a rejection that carries the fresh state.
+ */
+function browserState(state?: LoungeServerState | null) {
+  if (!state) return state;
+  return { ...state, auth: { adminPassword: '', itPassword: '' } };
+}
 
 export async function GET(req: Request) {
   try {
@@ -42,14 +52,27 @@ export async function POST(req: Request) {
     // Patch writes: only what changed is sent, so a second device editing a
     // different field is merged instead of overwritten.
     if (body.patch && typeof body.patch === 'object') {
-      const result = await centralStore.applyPatch(body.patch, body.resetEpoch);
+      const result = await centralStore.applyPatch(body.patch, body.resetEpoch, body.baseVersion);
+      if (!result.ok && result.code === 'STALE_CLIENT') {
+        // This browser was built on an older version than the one in the store.
+        // Its patch is not applied at all; it gets the fresh state and resyncs.
+        return NextResponse.json(
+          {
+            success: false,
+            code: 'STALE_CLIENT',
+            error: 'A newer version was saved by another device; this browser is out of date.',
+            state: browserState(result.state),
+          },
+          { status: 409, headers: NO_STORE_HEADERS }
+        );
+      }
       if (!result.ok && result.code === 'STALE_RESET_EPOCH') {
         return NextResponse.json(
           {
             success: false,
             code: 'STALE_RESET_EPOCH',
             error: 'State was reset on the server; this device is out of date.',
-            state: result.state,
+            state: browserState(result.state),
           },
           { status: 409, headers: NO_STORE_HEADERS }
         );
@@ -63,7 +86,7 @@ export async function POST(req: Request) {
       }
 
       return NextResponse.json(
-        { success: true, version: result.state?.version, state: result.state },
+        { success: true, version: result.state?.version, state: browserState(result.state) },
         { headers: NO_STORE_HEADERS }
       );
     }
@@ -79,6 +102,21 @@ export async function POST(req: Request) {
           code: 'STALE_RESET_EPOCH',
           error: 'State was reset on the server; this device is out of date.',
           state: centralStore.getState(auth.role),
+        },
+        { status: 409, headers: NO_STORE_HEADERS }
+      );
+    }
+
+    // A whole-state write is gated the same way: a browser holding an older copy
+    // must never overwrite a newer state.
+    const currentVersion = await centralStore.getCurrentVersion();
+    if (isStaleClientVersion(body.baseVersion, currentVersion)) {
+      return NextResponse.json(
+        {
+          success: false,
+          code: 'STALE_CLIENT',
+          error: 'A newer version was saved by another device; this browser is out of date.',
+          state: browserState(centralStore.getState(auth.role)),
         },
         { status: 409, headers: NO_STORE_HEADERS }
       );

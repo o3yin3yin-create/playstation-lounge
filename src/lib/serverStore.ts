@@ -236,6 +236,20 @@ export function isStaleClientEpoch(clientEpoch: unknown, serverEpoch: number | u
   return client < server;
 }
 
+/**
+ * A write names the version it was built on. A browser holding an older copy has
+ * already missed a change another device saved, so its rows are not merged into
+ * the newer state: it is told to resync instead.
+ *
+ * A write that names no version at all is treated as stale, because the server
+ * cannot tell what it was built on.
+ */
+export function isStaleClientVersion(clientVersion: unknown, serverVersion: number | undefined): boolean {
+  const server = typeof serverVersion === 'number' && Number.isFinite(serverVersion) ? serverVersion : 0;
+  if (typeof clientVersion !== 'number' || !Number.isFinite(clientVersion)) return true;
+  return clientVersion < server;
+}
+
 const DB_FILE = path.join(DATA_DIR, 'lounge-db.json');
 const BACKUPS_DIR = path.join(DATA_DIR, 'backups');
 const ARCHIVES_DIR = path.join(DATA_DIR, 'archives');
@@ -879,80 +893,117 @@ class CentralLoungeStore {
 
   /**
    * Merge a patch onto the freshest cloud state and write it with a
-   * compare-and-set. On a version conflict the row is re-read and the patch is
-   * re-applied exactly once, so a concurrent write is merged, never clobbered.
+   * compare-and-set.
+   *
+   * A patch only names the version it was built on. If the server has moved on
+   * since, the browser is holding rows another device has already replaced, and
+   * merging it is exactly how a stale cache deleted the consoles and their
+   * prices. Such a write is refused with STALE_CLIENT and the fresh state goes
+   * back, so the browser resyncs instead of writing over newer data.
    */
   public async applyPatch(
     patch: StatePatch,
-    clientResetEpoch?: number
+    clientResetEpoch?: number,
+    clientBaseVersion?: number
   ): Promise<{ ok: boolean; error?: string; code?: string; state?: LoungeServerState }> {
     await this.ensureInitialized();
 
-    for (let attempt = 0; attempt < 2; attempt++) {
-      let base: LoungeServerState;
-      try {
-        base = (await this.readCloudState()) || this.state;
-      } catch (err: any) {
-        const message = err?.message || String(err);
-        console.error('[Patch] could not read the cloud row:', message);
-        return { ok: false, error: message };
-      }
+    let base: LoungeServerState;
+    try {
+      base = (await this.readCloudState()) || this.state;
+    } catch (err: any) {
+      const message = err?.message || String(err);
+      console.error('[Patch] could not read the cloud row:', message);
+      return { ok: false, error: message };
+    }
 
-      // The reset deleted the rows this client is still carrying. Hand the
-      // fresh state back instead of merging the deleted records in again.
-      if (isStaleClientEpoch(clientResetEpoch, base.resetEpoch)) {
-        this.state = base;
-        return {
-          ok: false,
-          code: 'STALE_RESET_EPOCH',
-          error: 'the data was reset on the server; this device is out of date',
-          state: base,
-        };
-      }
+    // The reset deleted the rows this client is still carrying. Hand the
+    // fresh state back instead of merging the deleted records in again.
+    if (isStaleClientEpoch(clientResetEpoch, base.resetEpoch)) {
+      this.state = base;
+      return {
+        ok: false,
+        code: 'STALE_RESET_EPOCH',
+        error: 'the data was reset on the server; this device is out of date',
+        state: base,
+      };
+    }
 
-      const merged = mergePatch(base, patch);
-      merged.version = (base.version || 0) + 1;
-      merged.auth = base.auth;
-      dropCollectionWipes(base, merged);
+    // The browser is behind the server. Its patch was computed against rows that
+    // no longer exist, so it is never merged: the newer state wins and the
+    // browser is told to resync.
+    if (isStaleClientVersion(clientBaseVersion, base.version)) {
+      this.state = base;
+      return {
+        ok: false,
+        code: 'STALE_CLIENT',
+        error: 'another device saved a newer version; this one is out of date',
+        state: base,
+      };
+    }
 
-      // Retention runs on every write path, not only the legacy full-state one:
-      // records past the window move to lounge_archives first and are pruned
-      // only when that write succeeded.
-      if (isSupabaseConfigured()) {
-        const { activeSessions, activeExpenses, archiveSessions, archiveExpenses } = splitByRetention(merged);
-        if (archiveSessions.length > 0 || archiveExpenses.length > 0) {
-          const archived = await this.archiveToSupabase(archiveSessions, archiveExpenses);
-          if (archived) {
-            merged.sessions = activeSessions;
-            merged.expenses = activeExpenses;
-          } else {
-            console.error('[Archive] archive failed - keeping every record in the active state.');
-          }
+    const merged = mergePatch(base, patch);
+    merged.version = (base.version || 0) + 1;
+    merged.auth = base.auth;
+    dropCollectionWipes(base, merged);
+
+    // Retention runs on every write path, not only the legacy full-state one:
+    // records past the window move to lounge_archives first and are pruned
+    // only when that write succeeded.
+    if (isSupabaseConfigured()) {
+      const { activeSessions, activeExpenses, archiveSessions, archiveExpenses } = splitByRetention(merged);
+      if (archiveSessions.length > 0 || archiveExpenses.length > 0) {
+        const archived = await this.archiveToSupabase(archiveSessions, archiveExpenses);
+        if (archived) {
+          merged.sessions = activeSessions;
+          merged.expenses = activeExpenses;
+        } else {
+          console.error('[Archive] archive failed - keeping every record in the active state.');
         }
-      }
-
-      if (!isSupabaseConfigured()) {
-        this.state = merged;
-        this.persist(merged);
-        return { ok: true, state: merged };
-      }
-
-      try {
-        const written = await this.casWrite(merged);
-        if (written) {
-          this.state = merged;
-          this.notify();
-          return { ok: true, state: merged };
-        }
-        console.warn('[Patch] version conflict, re-reading and re-applying once');
-      } catch (err: any) {
-        const message = err?.message || String(err);
-        console.error('[Patch] WRITE FAILED:', message);
-        return { ok: false, error: message };
       }
     }
 
-    return { ok: false, error: 'version conflict: patch rejected twice' };
+    if (!isSupabaseConfigured()) {
+      this.state = merged;
+      this.persist(merged);
+      return { ok: true, state: merged };
+    }
+
+    try {
+      const written = await this.casWrite(merged);
+      if (written) {
+        this.state = merged;
+        this.notify();
+        return { ok: true, state: merged };
+      }
+    } catch (err: any) {
+      const message = err?.message || String(err);
+      console.error('[Patch] WRITE FAILED:', message);
+      return { ok: false, error: message };
+    }
+
+    // The row changed between the read and the write. Re-applying the patch on
+    // top of the newer state would put the stale rows back, so it is refused.
+    const fresh = await this.readCloudState().catch(() => null);
+    const state = fresh || base;
+    this.state = state;
+    return {
+      ok: false,
+      code: 'STALE_CLIENT',
+      error: 'another device saved a newer version; this one is out of date',
+      state,
+    };
+  }
+
+  /** The version the store is at right now, read from the cloud row first. */
+  public async getCurrentVersion(): Promise<number> {
+    try {
+      const cloud = await this.readCloudState();
+      if (cloud) return cloud.version || 0;
+    } catch (err: any) {
+      console.error('[Version] could not read the cloud row:', err?.message || err);
+    }
+    return this.state.version || 0;
   }
 
   /**

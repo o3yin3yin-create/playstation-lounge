@@ -197,6 +197,10 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   // send only the difference, so two devices editing different fields both land.
   const lastSyncedRef = useRef<any>(null);
   const serverVersionRef = useRef(0);
+  // False until a snapshot that came from the server has been adopted. The UI
+  // stays locked before that: a cache that is older than the server must never
+  // be editable, because a write built on it deletes whatever the cache lacks.
+  const hydratedRef = useRef(false);
   const broadcastChannelRef = useRef<BroadcastChannel | null>(null);
   const completedSessionsRef = useRef<Set<string>>(new Set());
   // The reset epoch this browser knows about. A newer one from the server means
@@ -301,7 +305,9 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       }
     } catch {}
 
-    setIsLoaded(true);
+    // Loading the cache is not enough to start: the overlay stays up until the
+    // first server snapshot lands, or until the fetch fails and the shop is
+    // genuinely offline.
 
     // Listen to network status
     const handleOnline = () => {
@@ -463,6 +469,18 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
           setSyncStatus('synced');
           return;
         }
+        if (data && data.code === 'STALE_CLIENT') {
+          // Another device saved a newer version, so this browser's rows are
+          // older than the store. The write was refused outright: adopt the
+          // newer state and say so, instead of pushing the old rows again.
+          hasPendingChangesRef.current = false;
+          if (data.state) applyServerState(data.state);
+          setSyncWarning(
+            'حد تاني حفظ نسخة أحدث على السيرفر، فآخر تعديل من الجهاز ده ما اتحفظش. البيانات اتحدّثت للنسخة الأحدث — راجع التغيير وكرره.'
+          );
+          setSyncStatus('synced');
+          return;
+        }
         if (data && data.code === 'TOTAL_MISMATCH_CORRECTED' && data.state) {
           applyServerState(data.state, data.correctedSessionIds || []);
           setSyncWarning(
@@ -501,15 +519,20 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
   // 8. Smart Server State Merger (Never stomps on local mutations)
   const applyServerState = useCallback((incoming: any, authoritativeSessionIds?: string[]) => {
-    if (!incoming || typeof incoming !== 'object') return;
+    if (!incoming || typeof incoming !== 'object' || !Array.isArray(incoming.devices)) return;
 
     // Stale snapshot guard. The 12s poll, the SSE stream and cross-tab
     // broadcasts can all deliver the same snapshot, and one can arrive after a
     // newer one. Applying an older snapshot is what made the shift card flip
     // between "open" and "closed" and made fresh menu items blink out.
-    if (typeof incoming.version === 'number' && incoming.version < serverVersionRef.current) {
+    const hasServerVersion = typeof incoming.version === 'number';
+    // The very first snapshot is adopted whatever version it carries: the cache
+    // the browser booted with proves nothing about where the store is now.
+    const isFirstSnapshot = hasServerVersion && !hydratedRef.current;
+    if (!isFirstSnapshot && hasServerVersion && incoming.version < serverVersionRef.current) {
       return;
     }
+    if (hasServerVersion) hydratedRef.current = true;
 
     // --- RESET EPOCH (CRITICAL) ---
     // An IT reset deleted the sessions, invoices, expenses and loyalty history
@@ -740,16 +763,23 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       } catch {}
     }
 
-    // Initial server fetch
-    fetch('/api/lounge')
+    // Initial server fetch, before anything is editable. The cached copy is
+    // only a fallback for a shop that is really offline.
+    const bootController = new AbortController();
+    const bootTimeout = setTimeout(() => bootController.abort(), 8000);
+    fetch('/api/lounge', { credentials: 'include', cache: 'no-store', signal: bootController.signal })
       .then((res) => res.json())
       .then((data) => {
         applyServerState(data);
       })
       .catch(() => {
-        // Fallback to offline state
+        // The server could not be reached: the cashier keeps working on the
+        // cache and the writes go out when the connection is back.
         setSyncStatus('offline');
-      });
+        hydratedRef.current = true;
+        setIsLoaded(true);
+      })
+      .finally(() => clearTimeout(bootTimeout));
 
     // SSE connection
     try {
@@ -1581,6 +1611,33 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       }}
     >
       {children}
+
+      {syncWarning && (
+        <div
+          className="fixed inset-x-0 top-0 z-[10000] flex items-start gap-2 bg-amber-400 px-3 py-2 text-sm font-semibold text-black shadow-lg"
+          dir="rtl"
+        >
+          <span className="flex-1 leading-6">{syncWarning}</span>
+          <button
+            type="button"
+            onClick={() => setSyncWarning(null)}
+            className="shrink-0 rounded bg-black/10 px-2 py-1 text-xs"
+          >
+            تمام
+          </button>
+        </div>
+      )}
+
+      {!isLoaded && (
+        <div
+          className="fixed inset-0 z-[10001] flex flex-col items-center justify-center gap-3 bg-[#0B0B0B] text-white"
+          dir="rtl"
+        >
+          <div className="h-9 w-9 animate-spin rounded-full border-2 border-white/20 border-t-white" />
+          <p className="text-sm">بيتم جلب أحدث نسخة من السيرفر…</p>
+          <p className="text-xs text-white/50">مش هينفع تعدّل قبل ما البيانات توصل</p>
+        </div>
+      )}
     </LoungeContext.Provider>
   );
 };
