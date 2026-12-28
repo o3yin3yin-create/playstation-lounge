@@ -434,9 +434,18 @@ const LEGACY_IT_PASSWORD = '3Yin-3Yin';
  * Turn whatever credentials were stored before into salted scrypt hashes,
  * preferring the environment so rotating a passcode is a host-side change.
  */
+// Hashing a passcode is deliberately slow, and the state is hydrated on every
+// read now. The result only depends on the stored value and the env, so it is
+// memoized instead of re-hashing scrypt on each request.
+const credentialCache = new Map<string, AuthSettings>();
+
 function normalizeCredentials(stored: any): AuthSettings {
   const envAdmin = (process.env.ADMIN_PASSWORD || '').trim();
   const envIt = (process.env.IT_PASSWORD || '').trim();
+
+  const cacheKey = JSON.stringify([stored || {}, envAdmin, envIt]);
+  const cached = credentialCache.get(cacheKey);
+  if (cached) return { ...cached };
 
   let adminHash: string;
   let itHash: string;
@@ -465,7 +474,10 @@ function normalizeCredentials(stored: any): AuthSettings {
     );
   }
 
-  return { adminPassword: adminHash, itPassword: itHash };
+  const result = { adminPassword: adminHash, itPassword: itHash };
+  if (credentialCache.size > 20) credentialCache.clear();
+  credentialCache.set(cacheKey, result);
+  return { ...result };
 }
 
 /**
