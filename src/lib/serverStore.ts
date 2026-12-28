@@ -1097,13 +1097,14 @@ class CentralLoungeStore {
     const { data, error } = await supabase
       .from('lounge_audit')
       .select('id, created_at, action, entity, entity_id, label, amount, user_name, user_role')
-      .order('created_at', { ascending: false })
-      .limit(limit);
+      .order('created_at', { ascending: false });
     if (error) {
       console.error('[Audit] read failed:', error.message);
       return [];
     }
-    return data || [];
+    // The slice happens here, not in the query: a range header on this table
+    // came back with a single row instead of the page that was asked for.
+    return (data || []).slice(0, limit);
   }
 
   /** The version the store is at right now, read from the cloud row first. */
