@@ -157,6 +157,29 @@ interface LoungeContextType {
 
 const LoungeContext = createContext<LoungeContextType | undefined>(undefined);
 
+/**
+ * The fields a write can carry. Used to tell a server snapshot echoing back
+ * through the state (no work to do) from a real edit that happened to land in
+ * the same tick (which must still be saved).
+ */
+const SYNCED_KEYS = [
+  'devices',
+  'games',
+  'menuItems',
+  'sessions',
+  'expenses',
+  'customers',
+  'maintenance',
+  'tournaments',
+  'currentShift',
+  'settings',
+] as const;
+
+function sameAsSynced(payload: any, synced: any): boolean {
+  if (!payload || !synced) return false;
+  return SYNCED_KEYS.every((key) => JSON.stringify(payload[key] ?? null) === JSON.stringify(synced[key] ?? null));
+}
+
 const STORAGE_KEY = 'playstation_lounge_state_prod_v1';
 const COMPLETED_SESSIONS_KEY = 'clash_locally_completed_sessions_v1';
 const RESET_EPOCH_KEY = 'clash_reset_epoch_v1';
@@ -405,6 +428,19 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     return patch;
   }, []);
 
+  // The snapshot applier, reachable from the push engine defined above it.
+  const applyServerStateRef = useRef<(incoming: any, authoritativeSessionIds?: string[]) => void>(() => {});
+
+  /** Pull the current state from the server right now (used after a refusal). */
+  const resyncFromServer = useCallback(async () => {
+    try {
+      const res = await fetch('/api/lounge', { credentials: 'include', cache: 'no-store' });
+      if (!res.ok) return;
+      const data = await res.json().catch(() => null);
+      if (data) applyServerStateRef.current(data);
+    } catch {}
+  }, []);
+
   const pushToServer = useCallback(async (customPayload?: any) => {
     const payload = customPayload || getCurrentPayload();
     if (!navigator.onLine) {
@@ -423,11 +459,18 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       const patch = buildPatch(lastSyncedRef.current, payload);
 
       // Never send deletions for a collection this browser has not loaded yet:
-      // an empty list here means "not synced", not "the owner deleted it".
+      // an empty list there means "not synced", not "the owner deleted it".
+      //
+      // The baseline decides that, not the payload. Testing the payload alone
+      // dropped the deletion of the last row in a collection: deleting the only
+      // expense left an empty list, the deletion was thrown away, no request was
+      // sent, and the row came back on the next snapshot as if nothing happened.
       if (patch.deleted) {
         for (const key of Object.keys(patch.deleted)) {
           const localCount = Array.isArray((payload as any)[key]) ? (payload as any)[key].length : 0;
-          if (localCount === 0) delete (patch.deleted as any)[key];
+          const synced = lastSyncedRef.current?.[key];
+          const syncedCount = Array.isArray(synced) ? synced.length : 0;
+          if (localCount === 0 && syncedCount === 0) delete (patch.deleted as any)[key];
         }
         if (Object.keys(patch.deleted).length === 0) delete patch.deleted;
       }
@@ -456,6 +499,7 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
           serverVersionRef.current = body.version;
         }
         lastSyncedRef.current = payload;
+        setSyncWarning(null);
         setSyncStatus('synced');
         // Anything typed while this request was in flight still has to go out,
         // so the pending flag only clears when the sequence has not moved.
@@ -497,14 +541,22 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         setSyncStatus('offline');
       } else if (res.status === 401) {
         // Staff credentials needed or expired; keep local data safe
+        setSyncWarning('الجهاز مش مسجل دخول أو الجلسة انتهت، فالتعديل ما اتحفظش. سجّل الدخول تاني.');
         setSyncStatus('offline');
+        resyncFromServer();
       } else {
+        // Never fail silently: the row would look saved while the server never
+        // got it, and the next snapshot would quietly put it back.
+        const data = await res.json().catch(() => null);
+        const reason = (data && (data.error || data.message)) || `HTTP ${res.status}`;
+        setSyncWarning(`التعديل ما اتحفظش على السيرفر: ${reason}`);
         setSyncStatus('offline');
+        resyncFromServer();
       }
     } catch {
       setSyncStatus('offline');
     }
-  }, [getCurrentPayload, buildPatch]);
+  }, [getCurrentPayload, buildPatch, resyncFromServer]);
 
   // 6. Debounced Push Worker (Batches multiple quick local mutations)
   const debouncedPushToServer = useCallback((customPayload?: any) => {
@@ -755,6 +807,10 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     } catch {}
   }, [authSettings, currentShift, customers, expenses, games, maintenance, menuItems, settings, tournaments]);
 
+  useEffect(() => {
+    applyServerStateRef.current = applyServerState;
+  }, [applyServerState]);
+
   // 9. Sync & Event Source Initialization
   useEffect(() => {
     let eventSource: EventSource | null = null;
@@ -827,12 +883,18 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   // 10. Local Mutation Observer (Synchronous Local Persistence + Cross-tab Broadcast + Debounced Server Sync)
   useEffect(() => {
     if (!isLoaded) return;
-    if (isIncomingUpdate.current) {
-      isIncomingUpdate.current = false;
-      return;
-    }
 
     const payload = getCurrentPayload();
+
+    // A snapshot from the server re-renders the state; that echo is not an edit
+    // and must not be pushed back. A real edit that lands in the same tick used
+    // to be swallowed by a flag that ate whatever came next, so a delete made
+    // right after a poll was never sent and silently came back on the next one.
+    // The echo is recognised by comparing with what the server sent instead.
+    if (isIncomingUpdate.current) {
+      isIncomingUpdate.current = false;
+      if (sameAsSynced(payload, lastSyncedRef.current)) return;
+    }
 
     // 1. Synchronous disk write to localStorage (Guaranteed 0ms offline safety)
     try {
