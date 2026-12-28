@@ -12,7 +12,7 @@ import {
   Server,
   Lock
 } from 'lucide-react';
-import { useLounge } from '../../context/LoungeContext';
+import { useLounge, clearLocalLoungeCache } from '../../context/LoungeContext';
 
 interface ITControlModalProps {
   onClose: () => void;
@@ -127,6 +127,10 @@ export const ITControlModal: React.FC<ITControlModalProps> = ({ onClose }) => {
       } catch {
         /* download blocked: the reset already ran */
       }
+      // The numbers on this screen come from the browser's copy of the state,
+      // so it is dropped before the reload: nothing from before the wipe can be
+      // shown (or pushed back) afterwards.
+      clearLocalLoungeCache();
       setResetMsg({
         type: 'success',
         text:

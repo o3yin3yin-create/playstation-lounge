@@ -48,6 +48,14 @@ export interface LoungeServerState {
   settings: LoungeSettings;
   auth: AuthSettings;
   version: number;
+  /**
+   * Bumped on every IT reset. A browser that holds an older epoch is holding
+   * data the reset already deleted, so its writes are refused and its cache is
+   * thrown away instead of being merged back in.
+   */
+  resetEpoch?: number;
+  /** When the last reset ran, ISO string. */
+  resetAt?: string;
 }
 
 import os from 'os';
@@ -148,6 +156,62 @@ export function mergePatch(base: LoungeServerState, patch: StatePatch): LoungeSe
   if (patch.currentShift) merged.currentShift = { ...base.currentShift, ...patch.currentShift };
 
   return merged as LoungeServerState;
+}
+
+/**
+ * The state left behind by an IT reset.
+ *
+ * `operational` wipes the running business (sessions, invoices, expenses,
+ * loyalty history, maintenance, tournaments, the shift) and keeps the shop's
+ * setup: consoles, games, the menu and its prices, settings and logins.
+ * `full` additionally puts the setup back to the shipped defaults.
+ */
+export function buildResetState(base: LoungeServerState, mode: 'operational' | 'full'): LoungeServerState {
+  const closedShift = { ...initialShift, status: 'closed' as const } as LoungeServerState['currentShift'];
+  const common = {
+    auth: base.auth,
+    version: (base.version || 0) + 1,
+    resetEpoch: (base.resetEpoch || 0) + 1,
+    resetAt: new Date().toISOString(),
+  };
+
+  if (mode === 'full') {
+    return {
+      devices: initialDevices.map((d) => ({ ...d, status: 'available' as const })),
+      games: initialGames,
+      menuItems: initialMenuItems,
+      sessions: [],
+      expenses: [],
+      customers: [],
+      maintenance: [],
+      tournaments: [],
+      currentShift: closedShift,
+      settings: defaultLoungeSettings,
+      ...common,
+    };
+  }
+
+  return {
+    ...base,
+    sessions: [],
+    expenses: [],
+    customers: [],
+    maintenance: [],
+    tournaments: [],
+    currentShift: closedShift,
+    devices: (base.devices || []).map((d) => ({ ...d, status: 'available' as const })),
+    ...common,
+  };
+}
+
+/**
+ * A browser whose reset epoch is behind the server's is holding rows that a
+ * reset already deleted. Its writes must not be merged, or the wipe comes back.
+ */
+export function isStaleClientEpoch(clientEpoch: unknown, serverEpoch: number | undefined): boolean {
+  const client = typeof clientEpoch === 'number' && Number.isFinite(clientEpoch) ? clientEpoch : 0;
+  const server = typeof serverEpoch === 'number' && Number.isFinite(serverEpoch) ? serverEpoch : 0;
+  return client < server;
 }
 
 const DB_FILE = path.join(DATA_DIR, 'lounge-db.json');
@@ -492,7 +556,9 @@ class CentralLoungeStore {
       currentShift: parsed.currentShift || initialShift,
       settings: parsed.settings || defaultLoungeSettings,
       auth: normalizeCredentials(parsed.auth),
-      version: parsed.version || 1
+      version: parsed.version || 1,
+      resetEpoch: typeof parsed.resetEpoch === 'number' ? parsed.resetEpoch : 0,
+      resetAt: typeof parsed.resetAt === 'string' ? parsed.resetAt : undefined,
     };
   }
 
@@ -750,7 +816,10 @@ class CentralLoungeStore {
    * compare-and-set. On a version conflict the row is re-read and the patch is
    * re-applied exactly once, so a concurrent write is merged, never clobbered.
    */
-  public async applyPatch(patch: StatePatch): Promise<{ ok: boolean; error?: string; state?: LoungeServerState }> {
+  public async applyPatch(
+    patch: StatePatch,
+    clientResetEpoch?: number
+  ): Promise<{ ok: boolean; error?: string; code?: string; state?: LoungeServerState }> {
     await this.ensureInitialized();
 
     for (let attempt = 0; attempt < 2; attempt++) {
@@ -761,6 +830,18 @@ class CentralLoungeStore {
         const message = err?.message || String(err);
         console.error('[Patch] could not read the cloud row:', message);
         return { ok: false, error: message };
+      }
+
+      // The reset deleted the rows this client is still carrying. Hand the
+      // fresh state back instead of merging the deleted records in again.
+      if (isStaleClientEpoch(clientResetEpoch, base.resetEpoch)) {
+        this.state = base;
+        return {
+          ok: false,
+          code: 'STALE_RESET_EPOCH',
+          error: 'the data was reset on the server; this device is out of date',
+          state: base,
+        };
       }
 
       const merged = mergePatch(base, patch);
@@ -1043,48 +1124,77 @@ class CentralLoungeStore {
    * Sanitized state update with anti-wipe protection & financial defense
    */
   /**
-   * IT-only destructive reset. Returns the state as it was before the wipe so
-   * the caller can hand the operator a JSON backup before anything is lost.
+   * IT-only destructive reset. Wipes the operational records and bumps the
+   * reset epoch, so every browser can tell that the data it is holding was
+   * deleted on purpose.
+   *
+   * The wipe is written to Supabase with a compare-and-set retry loop and only
+   * reported as done when that write actually landed: a reset that silently
+   * lost to a version conflict is exactly what made the button look broken.
    */
-  public resetData(mode: 'operational' | 'full'): { snapshot: LoungeServerState; state: LoungeServerState } {
-    const snapshot = JSON.parse(JSON.stringify(this.state)) as LoungeServerState;
-    const auth = this.state.auth;
-    const closedShift = { ...initialShift, status: 'closed' as const } as LoungeServerState['currentShift'];
-    let next: LoungeServerState;
+  public async resetData(mode: 'operational' | 'full'): Promise<{
+    ok: boolean;
+    error?: string;
+    snapshot?: LoungeServerState;
+    state?: LoungeServerState;
+  }> {
+    await this.ensureInitialized();
 
-    if (mode === 'full') {
-      next = {
-        devices: initialDevices,
-        games: initialGames,
-        menuItems: initialMenuItems,
-        sessions: [],
-        expenses: [],
-        customers: [],
-        maintenance: [],
-        tournaments: [],
-        currentShift: closedShift,
-        settings: defaultLoungeSettings,
-        auth,
-        version: this.state.version + 1,
-      };
-    } else {
-      next = {
-        ...this.state,
-        sessions: [],
-        expenses: [],
-        customers: [],
-        maintenance: [],
-        tournaments: [],
-        currentShift: closedShift,
-        devices: this.state.devices.map((d) => ({ ...d, status: 'available' as const })),
-        version: this.state.version + 1,
-      };
+    let lastError = 'reset could not be written';
+
+    for (let attempt = 0; attempt < 3; attempt++) {
+      let base: LoungeServerState;
+      try {
+        base = (await this.readCloudState()) || this.state;
+      } catch (err: any) {
+        lastError = err?.message || String(err);
+        console.error('[Reset] could not read the current state:', lastError);
+        continue;
+      }
+
+      const snapshot = JSON.parse(JSON.stringify(base)) as LoungeServerState;
+      const next = buildResetState(base, mode);
+
+      if (!isSupabaseConfigured()) {
+        this.state = next;
+        this.persist(next);
+        this.notify();
+        return { ok: true, snapshot, state: next };
+      }
+
+      try {
+        const written = await this.casWrite(next);
+        if (written) {
+          this.state = next;
+          this.writeLocalMirror(next);
+          this.notify();
+          console.log(`[Reset] ${mode} reset written, version ${next.version}, epoch ${next.resetEpoch}.`);
+          return { ok: true, snapshot, state: next };
+        }
+        lastError = 'another write landed first (version conflict)';
+      } catch (err: any) {
+        lastError = err?.message || String(err);
+      }
+      console.error('[Reset] write attempt failed:', lastError);
     }
 
-    this.state = next;
-    this.persist(next);
-    this.notify();
-    return { snapshot, state: next };
+    return { ok: false, error: lastError };
+  }
+
+  /**
+   * Local mirror of the state, written immediately instead of through the
+   * debounced persist path. On Vercel the filesystem is ephemeral, so this is
+   * only a warm-instance convenience and never the source of truth.
+   */
+  private writeLocalMirror(stateToSave: LoungeServerState) {
+    try {
+      ensureStorageDirs();
+      const tempFile = `${DB_FILE}.tmp.${Date.now()}`;
+      fs.writeFileSync(tempFile, JSON.stringify(stateToSave, null, 2), 'utf-8');
+      fs.renameSync(tempFile, DB_FILE);
+    } catch {
+      // Read-only filesystem on serverless: expected, not an error.
+    }
   }
 
   public updateState(

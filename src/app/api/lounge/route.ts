@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { centralStore } from '../../../lib/serverStore';
+import { centralStore, isStaleClientEpoch } from '../../../lib/serverStore';
 import { authenticateRequest } from '../../../lib/serverAuth';
 
 export const dynamic = 'force-dynamic';
@@ -41,7 +41,18 @@ export async function POST(req: Request) {
     // Patch writes: only what changed is sent, so a second device editing a
     // different field is merged instead of overwritten.
     if (body.patch && typeof body.patch === 'object') {
-      const result = await centralStore.applyPatch(body.patch);
+      const result = await centralStore.applyPatch(body.patch, body.resetEpoch);
+      if (!result.ok && result.code === 'STALE_RESET_EPOCH') {
+        return NextResponse.json(
+          {
+            success: false,
+            code: 'STALE_RESET_EPOCH',
+            error: 'State was reset on the server; this device is out of date.',
+            state: result.state,
+          },
+          { status: 409, headers: NO_STORE_HEADERS }
+        );
+      }
       if (!result.ok) {
         console.error('[API /api/lounge] patch rejected:', result.error);
         return NextResponse.json(
@@ -57,6 +68,20 @@ export async function POST(req: Request) {
     }
 
     await centralStore.ensureInitialized();
+
+    // The legacy whole-state write carries the same guard: a browser that still
+    // holds pre-reset rows must not be able to write them back.
+    if (isStaleClientEpoch(body.resetEpoch, centralStore.getState('it').resetEpoch)) {
+      return NextResponse.json(
+        {
+          success: false,
+          code: 'STALE_RESET_EPOCH',
+          error: 'State was reset on the server; this device is out of date.',
+          state: centralStore.getState(auth.role),
+        },
+        { status: 409, headers: NO_STORE_HEADERS }
+      );
+    }
 
     // 2. Perform sanitized state update. The server recomputes every closed
     //    bill itself, so the totals that arrive from the browser are never

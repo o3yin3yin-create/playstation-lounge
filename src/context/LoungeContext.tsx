@@ -155,8 +155,21 @@ const LoungeContext = createContext<LoungeContextType | undefined>(undefined);
 
 const STORAGE_KEY = 'playstation_lounge_state_prod_v1';
 const COMPLETED_SESSIONS_KEY = 'clash_locally_completed_sessions_v1';
+const RESET_EPOCH_KEY = 'clash_reset_epoch_v1';
 const AUTH_TOKEN_KEY = 'clash_auth_token';
 const AUTH_ROLE_KEY = 'clash_auth_role';
+
+/**
+ * Drop every cached copy of the lounge state from this browser. Used right
+ * after an IT reset so the next load cannot show the deleted numbers again.
+ */
+export function clearLocalLoungeCache() {
+  if (typeof window === 'undefined') return;
+  try {
+    localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(COMPLETED_SESSIONS_KEY);
+  } catch {}
+}
 
 export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [devices, setDevices] = useState<Device[]>(initialDevices);
@@ -186,6 +199,9 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const serverVersionRef = useRef(0);
   const broadcastChannelRef = useRef<BroadcastChannel | null>(null);
   const completedSessionsRef = useRef<Set<string>>(new Set());
+  // The reset epoch this browser knows about. A newer one from the server means
+  // the data it is holding was deleted on purpose.
+  const resetEpochRef = useRef<number>(0);
   const hasPendingChangesRef = useRef(false);
   const lastMutationTimeRef = useRef(0);
   // Counts local mutations so a push only clears the pending flag when nothing
@@ -253,6 +269,12 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     } catch (e) {
       console.warn('[Offline-First] Local cache parse warning:', e);
     }
+
+    // Read the reset epoch this browser last saw
+    try {
+      const savedEpoch = Number(localStorage.getItem(RESET_EPOCH_KEY) || '0');
+      if (Number.isFinite(savedEpoch) && savedEpoch > 0) resetEpochRef.current = savedEpoch;
+    } catch {}
 
     // Read cached role
     try {
@@ -384,7 +406,11 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         method: 'POST',
         headers,
         credentials: 'include',
-        body: JSON.stringify({ patch, baseVersion: serverVersionRef.current }),
+        body: JSON.stringify({
+          patch,
+          baseVersion: serverVersionRef.current,
+          resetEpoch: resetEpochRef.current,
+        }),
       });
 
       if (res.ok) {
@@ -402,6 +428,14 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         // was sent. The record is saved with the server's figures, so adopt them
         // instead of pushing the same numbers again.
         const data = await res.json().catch(() => null);
+        if (data && data.code === 'STALE_RESET_EPOCH') {
+          // This device was holding rows the reset deleted. Drop them and adopt
+          // the server state instead of pushing the old numbers again.
+          hasPendingChangesRef.current = false;
+          if (data.state) applyServerState(data.state);
+          setSyncStatus('synced');
+          return;
+        }
         if (data && data.code === 'TOTAL_MISMATCH_CORRECTED' && data.state) {
           applyServerState(data.state, data.correctedSessionIds || []);
           setSyncWarning(
@@ -447,6 +481,71 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     // newer one. Applying an older snapshot is what made the shift card flip
     // between "open" and "closed" and made fresh menu items blink out.
     if (typeof incoming.version === 'number' && incoming.version < serverVersionRef.current) {
+      return;
+    }
+
+    // --- RESET EPOCH (CRITICAL) ---
+    // An IT reset deleted the sessions, invoices, expenses and loyalty history
+    // on the server. Merging the server snapshot into this browser's cache is
+    // what kept the old numbers alive (and pushed them back into the database),
+    // so a newer epoch throws the local copy away and adopts the server state.
+    const incomingEpoch = typeof incoming.resetEpoch === 'number' ? incoming.resetEpoch : 0;
+    if (incomingEpoch > resetEpochRef.current) {
+      resetEpochRef.current = incomingEpoch;
+      try {
+        localStorage.setItem(RESET_EPOCH_KEY, String(incomingEpoch));
+      } catch {}
+
+      completedSessionsRef.current.clear();
+      try {
+        localStorage.removeItem(COMPLETED_SESSIONS_KEY);
+      } catch {}
+
+      isIncomingUpdate.current = true;
+
+      const freshSessions: GameSession[] = Array.isArray(incoming.sessions) ? incoming.sessions : [];
+      const freshExpenses: Expense[] = Array.isArray(incoming.expenses) ? incoming.expenses : [];
+      sessionsRef.current = freshSessions;
+      setSessions(freshSessions);
+      setExpenses(freshExpenses);
+      if (Array.isArray(incoming.customers)) setCustomers(incoming.customers);
+      if (Array.isArray(incoming.maintenance)) setMaintenance(incoming.maintenance);
+      if (Array.isArray(incoming.tournaments)) setTournaments(incoming.tournaments);
+      if (Array.isArray(incoming.games)) setGames(incoming.games);
+      if (Array.isArray(incoming.menuItems)) setMenuItems(incoming.menuItems);
+      if (Array.isArray(incoming.devices) && incoming.devices.length > 0) {
+        devicesRef.current = incoming.devices;
+        setDevices(incoming.devices);
+      }
+      if (incoming.currentShift) setCurrentShift(incoming.currentShift);
+      if (incoming.settings) setSettings(incoming.settings);
+      if (typeof incoming.version === 'number') {
+        serverVersionRef.current = Math.max(serverVersionRef.current, incoming.version);
+      }
+
+      const freshPayload = {
+        devices: incoming.devices || devicesRef.current,
+        games: incoming.games || [],
+        menuItems: incoming.menuItems || [],
+        sessions: freshSessions,
+        expenses: freshExpenses,
+        customers: incoming.customers || [],
+        maintenance: incoming.maintenance || [],
+        tournaments: incoming.tournaments || [],
+        currentShift: incoming.currentShift,
+        settings: incoming.settings,
+      };
+      lastSyncedRef.current = freshPayload;
+      hasPendingChangesRef.current = false;
+      try {
+        localStorage.setItem(
+          STORAGE_KEY,
+          JSON.stringify({ ...freshPayload, _updatedAt: Date.now() })
+        );
+      } catch {}
+
+      setSyncStatus('synced');
+      setIsLoaded(true);
       return;
     }
 

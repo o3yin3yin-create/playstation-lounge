@@ -66,7 +66,22 @@ export async function POST(req: Request) {
   }
 
   await centralStore.ensureInitialized();
-  const { snapshot } = centralStore.resetData(mode);
+  const result = await centralStore.resetData(mode);
+
+  if (!result.ok) {
+    // A reset that did not reach the database is reported as a failure: saying
+    // it worked while the old rows survive is the bug this route exists to fix.
+    console.error('[reset] did not persist:', result.error);
+    return NextResponse.json(
+      {
+        success: false,
+        error: `التصفير متمسحش في قاعدة البيانات: ${result.error || 'سبب غير معروف'}`,
+      },
+      { status: 503, headers: NO_STORE_HEADERS }
+    );
+  }
+
+  const { snapshot, state } = result;
 
   // Archived months live in their own table, outside the store state.
   let archiveCleared = false;
@@ -77,10 +92,8 @@ export async function POST(req: Request) {
     if (error) console.error('[reset] archive clear failed:', error.message);
   }
 
-  await centralStore.flush();
-
   // Never hand password hashes back to the browser.
-  const safeSnapshot = { ...(snapshot as unknown as Record<string, unknown>) };
+  const safeSnapshot = { ...((snapshot || {}) as unknown as Record<string, unknown>) };
   delete safeSnapshot.auth;
 
   return NextResponse.json(
@@ -88,7 +101,9 @@ export async function POST(req: Request) {
       success: true,
       mode,
       archiveCleared,
-      clearedAt: new Date().toISOString(),
+      clearedAt: state?.resetAt || new Date().toISOString(),
+      resetEpoch: state?.resetEpoch,
+      version: state?.version,
       backup: safeSnapshot,
     },
     { headers: NO_STORE_HEADERS }
