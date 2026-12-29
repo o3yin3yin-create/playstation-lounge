@@ -867,6 +867,10 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       .then((res) => res.json())
       .then((data) => {
         applyServerStateRef.current(data);
+        // The first answer is the baseline the version check compares against.
+        lastVersion = Number(data?.version ?? -1);
+        lastEpoch = Number(data?.resetEpoch ?? -1);
+        lastFullAt = Date.now();
       })
       .catch(() => {
         // The server could not be reached: the cashier keeps working on the
