@@ -228,6 +228,14 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   // stays locked before that: a cache that is older than the server must never
   // be editable, because a write built on it deletes whatever the cache lacks.
   const hydratedRef = useRef(false);
+  // Rows this browser created and the server has not acknowledged yet. The
+  // server's list is otherwise authoritative: a row that is gone from it was
+  // deleted somewhere, and keeping the local copy alive is what made a deleted
+  // expense come back a moment later.
+  const pendingCreateRef = useRef<{ expenses: Set<string>; sessions: Set<string> }>({
+    expenses: new Set<string>(),
+    sessions: new Set<string>(),
+  });
   const broadcastChannelRef = useRef<BroadcastChannel | null>(null);
   const completedSessionsRef = useRef<Set<string>>(new Set());
   // The reset epoch this browser knows about. A newer one from the server means
@@ -499,6 +507,8 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
           serverVersionRef.current = body.version;
         }
         lastSyncedRef.current = payload;
+        pendingCreateRef.current.expenses.clear();
+        pendingCreateRef.current.sessions.clear();
         setSyncWarning(null);
         setSyncStatus('synced');
         // Anything typed while this request was in flight still has to go out,
@@ -718,7 +728,12 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         }
       });
 
-      const finalSessions = Array.from(mergedMap.values());
+      // Same rule for sessions: a session the server no longer has was deleted,
+      // unless this browser created it and has not managed to send it yet.
+      const serverSessionIds = new Set((incoming.sessions || []).map((x: GameSession) => x.id));
+      const finalSessions = Array.from(mergedMap.values()).filter(
+        (x) => serverSessionIds.has(x.id) || pendingCreateRef.current.sessions.has(x.id)
+      );
       sessionsRef.current = finalSessions;
       return finalSessions;
     });
@@ -744,9 +759,14 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     // --- EXPENSES MERGE ---
     setExpenses((prevExp) => {
       if (!Array.isArray(incoming.expenses)) return prevExp;
-      const localExpIds = new Set(prevExp.map((e) => e.id));
-      const newFromSrv = incoming.expenses.filter((e: Expense) => !localExpIds.has(e.id));
-      return [...prevExp, ...newFromSrv];
+      // The server's list is the truth. A local row it does not have is either
+      // still waiting to be sent, or was deleted (here or on another device) —
+      // keeping it is what brought a deleted expense back a second later.
+      const serverIds = new Set(incoming.expenses.map((e: Expense) => e.id));
+      const stillPending = prevExp.filter(
+        (e) => !serverIds.has(e.id) && pendingCreateRef.current.expenses.has(e.id)
+      );
+      return [...incoming.expenses, ...stillPending];
     });
 
     // Non-conflicting entities
@@ -974,6 +994,7 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       hourlyRate: rate,
     };
 
+    pendingCreateRef.current.sessions.add(newSession.id);
     setSessions((prev) => [newSession, ...prev]);
     setDevices((prev) =>
       prev.map((d) => (d.id === deviceId ? { ...d, status: 'busy' } : d))
@@ -1239,6 +1260,7 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       id: `exp-${Date.now()}`,
       date: new Date().toISOString(),
     };
+    pendingCreateRef.current.expenses.add(newExp.id);
     setExpenses((prev) => [newExp, ...prev]);
   };
 
