@@ -606,8 +606,13 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     // what kept the old numbers alive (and pushed them back into the database),
     // so a newer epoch throws the local copy away and adopts the server state.
     const incomingEpoch = typeof incoming.resetEpoch === 'number' ? incoming.resetEpoch : 0;
-    if (incomingEpoch > resetEpochRef.current) {
-      resetEpochRef.current = incomingEpoch;
+    // A newer reset epoch means the rows this browser holds were deleted on
+    // purpose. The first snapshot after a load is treated the same way: the
+    // server's state replaces whatever the cache had, instead of being merged
+    // into it, so a device that was closed while the shop changed shows the
+    // shop as it is now — not the numbers it remembers.
+    if (incomingEpoch > resetEpochRef.current || isFirstSnapshot) {
+      resetEpochRef.current = Math.max(resetEpochRef.current, incomingEpoch);
       try {
         localStorage.setItem(RESET_EPOCH_KEY, String(incomingEpoch));
       } catch {}
