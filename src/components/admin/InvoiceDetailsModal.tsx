@@ -77,9 +77,9 @@ export const InvoiceDetailsModal: React.FC<InvoiceDetailsModalProps> = ({ sessio
             {/* Store Brand */}
             <div className="text-center border-b border-dashed border-zinc-300 pb-3">
               <h3 className="font-bold text-lg text-black tracking-widest">CLASH</h3>
-              <p className="text-[11px] text-zinc-600">PlayStation Lounge & Cafe</p>
+              <p className="text-[11px] text-zinc-600">صالة بلايستيشن وكافيه</p>
               <div className="text-[10px] text-zinc-500 mt-1">
-                Receipt #{invoiceNumber} • {formattedDate} {formattedTime}
+                فاتورة #{invoiceNumber} • {formattedDate} {formattedTime}
               </div>
             </div>
 

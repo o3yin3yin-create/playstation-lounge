@@ -81,7 +81,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ session, onClose }
           >
             <div className="text-center border-b border-dashed border-zinc-300 pb-3">
               <h3 className="font-bold text-base text-black tracking-wider">CLASH</h3>
-              <p className="text-[11px] text-zinc-600">PlayStation Lounge & Cafe</p>
+              <p className="text-[11px] text-zinc-600">صالة بلايستيشن وكافيه</p>
               <div className="text-[10px] text-zinc-500 mt-0.5">
                 {formatArabicDate(new Date())} - {formatArabicTime(new Date())}
               </div>
@@ -177,7 +177,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ session, onClose }
               <div className="flex items-center justify-between p-3.5 rounded-2xl bg-[#1A1A1A] border border-[#333333]">
                 <div>
                   <span className="text-xs font-medium text-[#DEDEDE] block">الخصم (ج.م):</span>
-                  <span className="text-[10px] text-[#8C8C8C]">Max: {formatCurrency(stats.timeCost + stats.ordersCost)}</span>
+                  <span className="text-[10px] text-[#8C8C8C]">الحد الأقصى: {formatCurrency(stats.timeCost + stats.ordersCost)}</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <NumericInput
@@ -266,7 +266,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ session, onClose }
               className="py-2.5 px-6 rounded-full bg-white hover:bg-[#E5E5E5] text-black text-xs font-bold flex items-center gap-1.5 shadow-md shadow-black/30 transition-colors"
             >
               <Check className="w-4 h-4" />
-              <span>Complete & Pay ({formatCurrency(stats.grandTotal)})</span>
+              <span>إتمام ودفع ({formatCurrency(stats.grandTotal)})</span>
             </button>
           ) : (
             <button

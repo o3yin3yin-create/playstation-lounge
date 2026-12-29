@@ -48,7 +48,7 @@ export const AddDeviceModal: React.FC<AddDeviceModalProps> = ({ onClose }) => {
       hourlyRateSingle: singleRate,
       hourlyRateMulti: multiRate,
       controllersCount,
-      notes: notes.trim() || '4K Gaming TV',
+      notes: notes.trim() || 'شاشة 4K',
       games: selectedGames,
     });
 
