@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { formatArabicDateTime } from '@/lib/calculations';
 import {
   Wallet,
@@ -78,25 +78,59 @@ export const FinancialDashboard: React.FC = () => {
   const [showSettingsModal, setShowSettingsModal] = useState(false);
   const [showExportModal, setShowExportModal] = useState(false);
 
+  // The browser carries the last 30 days. Everything older stays on the server:
+  // its totals come down as a few numbers, and the rows themselves only when
+  // someone asks to see the older invoices.
+  const [historyTotals, setHistoryTotals] = useState<{
+    sessions: { count: number; timeRevenue: number; cafeRevenue: number; discounts: number };
+    expenses: { count: number; amount: number };
+  } | null>(null);
+  const [older, setOlder] = useState<{ sessions: GameSession[]; expenses: Expense[] } | null>(null);
+
+  useEffect(() => {
+    const token = localStorage.getItem('clash_auth_token');
+    fetch('/api/lounge/history?summary=1', {
+      cache: 'no-store',
+      headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+    })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => data?.totals && setHistoryTotals(data.totals))
+      .catch(() => undefined);
+  }, []);
+
+  const loadOlder = () => {
+    const token = localStorage.getItem('clash_auth_token');
+    fetch('/api/lounge/history', {
+      cache: 'no-store',
+      headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+    })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => data && setOlder({ sessions: data.sessions || [], expenses: data.expenses || [] }))
+      .catch(() => undefined);
+  };
+
   const completedSessions = sessions.filter((s) => s.status === 'completed');
+  const olderCompleted = older?.sessions || [];
+  const allCompleted = [...completedSessions, ...olderCompleted];
+  const olderExpenses = older?.expenses || [];
+  const allExpenses = [...expenses, ...olderExpenses];
 
-  const totalTimeRevenue = completedSessions.reduce(
-    (acc, s) => acc + (s.totalTimeCost || 0),
-    0
-  );
+  const totalTimeRevenue =
+    completedSessions.reduce((acc, s) => acc + (s.totalTimeCost || 0), 0) +
+    (historyTotals?.sessions.timeRevenue || 0);
 
-  const totalCafeRevenue = completedSessions.reduce(
-    (acc, s) => acc + (s.totalOrdersCost || 0),
-    0
-  );
+  const totalCafeRevenue =
+    completedSessions.reduce((acc, s) => acc + (s.totalOrdersCost || 0), 0) +
+    (historyTotals?.sessions.cafeRevenue || 0);
 
-  const totalDiscounts = completedSessions.reduce(
-    (acc, s) => acc + (s.discount || 0),
-    0
-  );
+  const totalDiscounts =
+    completedSessions.reduce((acc, s) => acc + (s.discount || 0), 0) +
+    (historyTotals?.sessions.discounts || 0);
 
   const totalGrossRevenue = Math.max(0, totalTimeRevenue + totalCafeRevenue - totalDiscounts);
-  const totalExpenses = expenses.reduce((acc, e) => acc + (Math.max(0, e.amount) || 0), 0);
+  const totalExpenses =
+    expenses.reduce((acc, e) => acc + (Math.max(0, e.amount) || 0), 0) +
+    (historyTotals?.expenses.amount || 0);
   const netProfit = totalGrossRevenue - totalExpenses;
 
   // Drawer math counts cash only; card and Vodafone Cash never sit in the till.
@@ -334,12 +368,20 @@ export const FinancialDashboard: React.FC = () => {
           </div>
 
           <div className="space-y-2 max-h-80 overflow-y-auto pr-1">
-            {expenses.length === 0 ? (
+            {historyTotals && historyTotals.expenses.count > 0 && !older && (
+              <button
+                onClick={loadOlder}
+                className="w-full py-2 rounded-2xl border border-dashed border-[#333333] text-[11px] text-[#8C8C8C] hover:text-white hover:border-white transition-colors"
+              >
+                عرض {historyTotals.expenses.count} مصروف أقدم من ٣٠ يوم
+              </button>
+            )}
+            {allExpenses.length === 0 ? (
               <div className="text-center py-8 text-xs text-[#8C8C8C] border border-dashed border-[#333333] rounded-2xl">
                 مفيش مصاريف النهاردة
               </div>
             ) : (
-              expenses.map((exp) => (
+              allExpenses.map((exp) => (
                 <div
                   key={exp.id}
                   className="p-3 rounded-2xl bg-[#1A1A1A] border border-[#333333]/60 flex items-center justify-between text-xs"
@@ -401,12 +443,20 @@ export const FinancialDashboard: React.FC = () => {
           </div>
 
           <div className="space-y-2 max-h-80 overflow-y-auto pr-1">
-            {completedSessions.length === 0 ? (
+            {historyTotals && historyTotals.sessions.count > 0 && !older && (
+              <button
+                onClick={loadOlder}
+                className="w-full py-2 rounded-2xl border border-dashed border-[#333333] text-[11px] text-[#8C8C8C] hover:text-white hover:border-white transition-colors"
+              >
+                عرض {historyTotals.sessions.count} فاتورة أقدم من ٣٠ يوم
+              </button>
+            )}
+            {allCompleted.length === 0 ? (
               <div className="text-center py-8 text-xs text-[#8C8C8C] border border-dashed border-[#333333] rounded-2xl">
                 مفيش فواتير مقفولة لسه
               </div>
             ) : (
-              completedSessions.map((sess) => (
+              allCompleted.map((sess) => (
                 <div
                   key={sess.id}
                   onClick={() => setSelectedInvoiceSession(sess)}

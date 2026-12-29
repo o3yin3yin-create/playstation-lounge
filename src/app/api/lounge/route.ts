@@ -15,9 +15,31 @@ const NO_STORE_HEADERS = {
  * State that goes back to a browser. The password hashes never leave the server,
  * not even inside a rejection that carries the fresh state.
  */
+/** How much finished work rides along on every sync. Older rows live behind /api/lounge/history. */
+const HISTORY_DAYS = 30;
+
+function isOlderThanDays(iso: string | undefined, days: number) {
+  if (!iso) return false;
+  const t = new Date(iso).getTime();
+  return Number.isFinite(t) && t < Date.now() - days * 86_400_000;
+}
+
+/**
+ * The browser gets the shop it is working in, not its whole archive: finished
+ * sessions and expenses older than 30 days are left on the server and fetched
+ * only when someone opens the history. Active sessions are always included.
+ */
+function trimHistory(state: LoungeServerState): LoungeServerState {
+  const sessions = state.sessions.filter(
+    (s) => s.status === 'active' || !isOlderThanDays(s.startTime, HISTORY_DAYS)
+  );
+  const expenses = state.expenses.filter((e) => !isOlderThanDays(e.date, HISTORY_DAYS));
+  return { ...state, sessions, expenses };
+}
+
 function browserState(state?: LoungeServerState | null) {
   if (!state) return state;
-  return normalizeDeviceNames({ ...state, auth: { adminPassword: '', itPassword: '' } });
+  return normalizeDeviceNames({ ...trimHistory(state), auth: { adminPassword: '', itPassword: '' } });
 }
 
 export async function GET(req: Request) {

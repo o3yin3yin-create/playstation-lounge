@@ -897,6 +897,12 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
           lastVersion = Number(data?.version ?? -1);
           lastEpoch = Number(data?.resetEpoch ?? -1);
           lastFullAt = Date.now();
+          // The other tabs on this device get it from here, not from the server.
+          try {
+            broadcastChannelRef.current?.postMessage(data);
+          } catch {
+            /* no channel in this browser */
+          }
           return data;
         })
         .catch(() => {
@@ -926,9 +932,33 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         .catch(() => setSyncStatus('offline'));
     };
 
-    versionTimer = setInterval(checkVersion, 15000);
+    // Only one tab on a device talks to the server. The rest read what it
+    // broadcasts, so five open tabs cost the same as one.
+    const tabId = Math.random().toString(36).slice(2);
+    const LEADER_KEY = 'clash_sync_leader';
+    const claimLeader = () => {
+      try {
+        const now = Date.now();
+        const raw = localStorage.getItem(LEADER_KEY);
+        const lease = raw ? JSON.parse(raw) : null;
+        if (!lease || lease.id === tabId || !lease.until || lease.until < now) {
+          localStorage.setItem(LEADER_KEY, JSON.stringify({ id: tabId, until: now + 70_000 }));
+          return true;
+        }
+        return false;
+      } catch {
+        return true;
+      }
+    };
+
+    const guardedCheck = () => {
+      if (!claimLeader()) return;
+      checkVersion();
+    };
+
+    versionTimer = setInterval(guardedCheck, 30000);
     onVisibilityChange = () => {
-      if (document.visibilityState === 'visible') checkVersion();
+      if (document.visibilityState === 'visible') guardedCheck();
     };
     document.addEventListener('visibilitychange', onVisibilityChange);
 
