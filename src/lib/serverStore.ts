@@ -956,6 +956,35 @@ class CentralLoungeStore {
     };
   }
 
+  /**
+   * Just the version counter and reset epoch.
+   *
+   * An idle tab asks this instead of downloading the whole shop: a few bytes in
+   * both directions, and the full state is fetched only when the number moved.
+   */
+  public async getVersion(): Promise<{ version: number; resetEpoch: number }> {
+    const supabase = getSupabase();
+    if (supabase) {
+      try {
+        const { data, error } = await supabase
+          .from('lounge_store')
+          .select('version, resetEpoch:data->resetEpoch')
+          .eq('key', 'main_state')
+          .maybeSingle();
+        if (!error && data) {
+          return {
+            version: Number((data as { version?: number }).version) || 0,
+            resetEpoch: Number((data as { resetEpoch?: number }).resetEpoch) || 0,
+          };
+        }
+      } catch {
+        /* fall through to the in-memory copy */
+      }
+    }
+    const local = this.getState('it');
+    return { version: local?.version || 0, resetEpoch: local?.resetEpoch || 0 };
+  }
+
   private async readCloudState(): Promise<LoungeServerState | null> {
     const supabase = getSupabase();
     if (!supabase) return null;

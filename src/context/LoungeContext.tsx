@@ -840,8 +840,11 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
   // 9. Sync & Event Source Initialization
   useEffect(() => {
-    let eventSource: EventSource | null = null;
-    let pollInterval: NodeJS.Timeout | null = null;
+    let versionTimer: ReturnType<typeof setInterval> | null = null;
+    let onVisibilityChange: (() => void) | null = null;
+    let lastVersion = -1;
+    let lastEpoch = -1;
+    let lastFullAt = Date.now();
 
     // Cross-tab broadcast synchronization
     if (typeof window !== 'undefined' && 'BroadcastChannel' in window) {
@@ -874,32 +877,60 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       })
       .finally(() => clearTimeout(bootTimeout));
 
-    // SSE connection
-    try {
-      eventSource = new EventSource('/api/lounge/events');
-      eventSource.onmessage = (event) => {
-        try {
-          const parsed = JSON.parse(event.data);
-          applyServerStateRef.current(parsed);
-        } catch {}
-      };
-    } catch {}
-
-    // Polling heartbeat every 12 seconds
-    pollInterval = setInterval(() => {
-      fetch('/api/lounge')
+    // Live updates without a stream and without a busy poll.
+    //
+    // An open EventSource cannot see changes made on another serverless instance
+    // (the store's subscribers only know this process), so it was never the real
+    // live path: the 12-second poll was. Both are replaced by asking for the
+    // version counter, a few bytes, and pulling the whole state only when it
+    // moved. Nothing runs while the tab is hidden: a backgrounded phone must not
+    // keep the shop's function alive all night.
+    const pullState = () =>
+      fetch('/api/lounge', { credentials: 'include', cache: 'no-store' })
         .then((res) => res.json())
         .then((data) => {
           applyServerStateRef.current(data);
+          lastVersion = Number(data?.version ?? -1);
+          lastEpoch = Number(data?.resetEpoch ?? -1);
+          lastFullAt = Date.now();
+          return data;
         })
         .catch(() => {
           setSyncStatus('offline');
+          return null;
         });
-    }, 12000);
+
+    const checkVersion = () => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
+      const token = localStorage.getItem(AUTH_TOKEN_KEY);
+      fetch('/api/lounge/version', {
+        credentials: 'include',
+        cache: 'no-store',
+        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+      })
+        .then((res) => res.json())
+        .then((info) => {
+          const moved =
+            Number(info?.version) !== lastVersion ||
+            Number(info?.resetEpoch ?? 0) !== (lastEpoch < 0 ? 0 : lastEpoch);
+          // A full refresh every five minutes anyway, so a lost counter cannot
+          // leave a tab showing a different shop forever.
+          if (moved || Date.now() - lastFullAt > 5 * 60_000) {
+            void pullState();
+          }
+        })
+        .catch(() => setSyncStatus('offline'));
+    };
+
+    versionTimer = setInterval(checkVersion, 15000);
+    onVisibilityChange = () => {
+      if (document.visibilityState === 'visible') checkVersion();
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
 
     return () => {
-      if (eventSource) eventSource.close();
-      if (pollInterval) clearInterval(pollInterval);
+      if (versionTimer) clearInterval(versionTimer);
+      if (onVisibilityChange) document.removeEventListener('visibilitychange', onVisibilityChange);
       if (broadcastChannelRef.current) {
         broadcastChannelRef.current.close();
         broadcastChannelRef.current = null;
