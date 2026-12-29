@@ -1,6 +1,7 @@
 import React from 'react';
 import { AdminAuthGuard } from '../../components/auth/AdminAuthGuard';
 import { AdminHeaderBar } from '../../components/admin/AdminHeaderBar';
+import { PushNotifications } from '../../components/shared/PushNotifications';
 
 export default function AdminLayout({
   children,
@@ -12,6 +13,7 @@ export default function AdminLayout({
       <main className="flex-1 w-full max-w-6xl mx-auto">
         <AdminAuthGuard>
           <AdminHeaderBar />
+          <PushNotifications />
           {children}
         </AdminAuthGuard>
       </main>

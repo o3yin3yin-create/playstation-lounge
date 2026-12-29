@@ -28,6 +28,25 @@ export const ClashHome: React.FC = () => {
   const [showAddDeviceModal, setShowAddDeviceModal] = useState(false);
   const [showManageDevicesModal, setShowManageDevicesModal] = useState(false);
 
+  // A notification tap opens /?alarm=<sessionId>: land straight in that session's
+  // close flow instead of making the staff member hunt for the device.
+  React.useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    const sessionId = params.get('alarm');
+    if (!sessionId) return;
+    const target = sessions.find((s) => s.id === sessionId && s.status === 'active');
+    if (target) {
+      setSelectedDevice(devices.find((d) => d.id === target.deviceId) || null);
+      setCheckoutSession(target);
+    }
+    params.delete('alarm');
+    const clean = window.location.pathname + (params.toString() ? `?${params.toString()}` : '');
+    window.history.replaceState(null, '', clean);
+    // Runs once per load, after the first state snapshot arrives.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sessions.length]);
+
   // Force live ticking for on-capsule timers
   const [, setTick] = useState(0);
   React.useEffect(() => {
