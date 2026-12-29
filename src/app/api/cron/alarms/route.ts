@@ -30,6 +30,21 @@ export async function GET(req: Request) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
+  // A probe sends one push right now without touching the alarm list. It is how
+  // the shop's phones get proven end to end, and it is secret-gated like the tick.
+  const url = new URL(req.url);
+  const probe = url.searchParams.get('probe');
+  if (probe) {
+    const result = await sendToAll({
+      title: 'إشعار تجريبي من Clash',
+      body: 'لو الإشعار ده وصل والتطبيق مقفول، يبقى الإشعارات شغالة.',
+      url: `/?alarm=${encodeURIComponent(probe)}`,
+      tag: 'clash-probe',
+      sessionId: probe,
+    });
+    return NextResponse.json({ ok: true, probe, ...result }, { headers: { 'Cache-Control': 'no-store' } });
+  }
+
   try {
     const state = await centralStore.getFreshState('it');
     const now = Date.now();
