@@ -159,11 +159,11 @@ export const InvoiceDetailsModal: React.FC<InvoiceDetailsModalProps> = ({ sessio
                 <>
                   <div className="flex justify-between text-emerald-700 font-bold">
                     <span>مدفوع مقدم:</span>
-                    <span>- {formatCurrency(session.paidInAdvance || 0)}</span>
+                    <span>- {formatCurrency(Math.min(session.paidInAdvance || 0, session.grandTotal || 0))}</span>
                   </div>
                   <div className="flex justify-between text-zinc-700 font-bold">
                     <span>اتحصّل عند الإغلاق:</span>
-                    <span>{formatCurrency(Math.max(0, (session.grandTotal || 0) - (session.paidInAdvance || 0)))}</span>
+                    <span>{formatCurrency(Math.max(0, (session.grandTotal || 0) - Math.min(session.paidInAdvance || 0, session.grandTotal || 0)))}</span>
                   </div>
                 </>
               )}

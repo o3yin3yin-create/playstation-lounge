@@ -28,6 +28,11 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ session, onClose }
   const [isCompleted, setIsCompleted] = useState(false);
 
   const stats = calculateSessionLiveStats({ ...session, discount }, undefined, settings);
+  // Only the part of the advance that this bill can absorb is deducted; a
+  // customer who paid a full hour and left inside the grace period is not
+  // charged again, and the bill never shows a negative remainder.
+  const advanceApplied = Math.min(session.paidInAdvance || 0, stats.grandTotal);
+  const balanceDue = Math.max(0, stats.grandTotal - advanceApplied);
 
   const handleCheckout = () => {
     const res = endSession({
@@ -142,15 +147,15 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ session, onClose }
                   <span>- {formatCurrency(discount)}</span>
                 </div>
               )}
-              {(session.paidInAdvance || 0) > 0 && (
+              {advanceApplied > 0 && (
                 <>
                   <div className="flex justify-between text-emerald-700 font-bold">
                     <span>مدفوع مقدم:</span>
-                    <span>- {formatCurrency(session.paidInAdvance || 0)}</span>
+                    <span>- {formatCurrency(advanceApplied)}</span>
                   </div>
                   <div className="flex justify-between text-zinc-700 font-bold">
                     <span>المطلوب دفعه الآن:</span>
-                    <span>{formatCurrency(Math.max(0, stats.grandTotal - (session.paidInAdvance || 0)))}</span>
+                    <span>{formatCurrency(balanceDue)}</span>
                   </div>
                 </>
               )}
@@ -186,15 +191,15 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ session, onClose }
                 </div>
               </div>
 
-              {(session.paidInAdvance || 0) > 0 && (
+              {advanceApplied > 0 && (
                 <div className="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/40 text-xs space-y-1">
                   <div className="flex justify-between text-emerald-300 font-bold">
                     <span>مدفوع مقدم (اتحصّل عند فتح الجلسة):</span>
-                    <span>{formatCurrency(session.paidInAdvance || 0)}</span>
+                    <span>{formatCurrency(advanceApplied)}</span>
                   </div>
                   <div className="flex justify-between text-white font-black">
                     <span>الباقي المطلوب عند الإغلاق:</span>
-                    <span>{formatCurrency(Math.max(0, stats.grandTotal - (session.paidInAdvance || 0)))}</span>
+                    <span>{formatCurrency(balanceDue)}</span>
                   </div>
                 </div>
               )}

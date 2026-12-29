@@ -313,12 +313,14 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
                   <>
                     <div className="flex justify-between text-emerald-300">
                       <span>مدفوع مقدم:</span>
-                      <span className="font-bold">{formatCurrency(session.paidInAdvance || 0)}</span>
+                      <span className="font-bold">
+                        {formatCurrency(Math.min(session.paidInAdvance || 0, stats.grandTotal))}
+                      </span>
                     </div>
                     <div className="flex justify-between text-[#DEDEDE]">
                       <span>الباقي عند الإغلاق:</span>
                       <span className="font-bold">
-                        {formatCurrency(Math.max(0, stats.grandTotal - (session.paidInAdvance || 0)))}
+                        {formatCurrency(Math.max(0, stats.grandTotal - Math.min(session.paidInAdvance || 0, stats.grandTotal)))}
                       </span>
                     </div>
                   </>
