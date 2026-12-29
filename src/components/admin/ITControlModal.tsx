@@ -381,7 +381,7 @@ export const ITControlModal: React.FC<ITControlModalProps> = ({ onClose }) => {
 
               <div className="p-3.5 rounded-2xl bg-[#1A1A1A] border border-[#333333]/60 flex items-center justify-between text-xs">
                 <span className="text-[#8C8C8C]">المزامنة اللحظية:</span>
-                <span className="font-bold text-white">شغالة SSE + BroadcastChannel</span>
+                <span className="font-bold text-white">شغالة (تحديث لحظي)</span>
               </div>
             </div>
 

@@ -46,7 +46,7 @@ export const InvoiceDetailsModal: React.FC<InvoiceDetailsModalProps> = ({ sessio
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-base font-bold text-white">Invoice #{invoiceNumber}</h2>
+                <h2 className="text-base font-bold text-white">فاتورة #{invoiceNumber}</h2>
                 <span className="text-[10px] px-2 py-0.5 rounded-full font-bold bg-white/5 text-black border border-emerald-500/20 flex items-center gap-1">
                   <CheckCircle2 className="w-3 h-3" />
                   مدفوع
