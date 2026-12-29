@@ -18,8 +18,9 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const routes = ['/admin','/admin/cafe','/admin/finance','/admin/games','/admin/customers','/admin/maintenance','/admin/tournaments','/customer','/customer/menu','/customer/games','/customer/tournaments','/login'];
   const hits = {};
   for (const r of routes) {
-    await page.goto(BASE + r, { waitUntil: 'networkidle2' });
-    await sleep(900);
+    await page.goto(BASE + r, { waitUntil: 'domcontentloaded' });
+    await page.waitForFunction(() => !document.body.innerText.includes('بيتم جلب أحدث نسخة'), { timeout: 20000 }).catch(() => {});
+    await sleep(1200);
     const txt = await page.evaluate(() => document.body.innerText);
     const words = (txt.match(/[A-Za-z][A-Za-z'&-]{1,}/g) || []);
     for (const w of words) if (!ALLOW.has(w)) hits[w] = (hits[w] || 0) + 1;
