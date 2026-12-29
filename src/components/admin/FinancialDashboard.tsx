@@ -231,6 +231,10 @@ export const FinancialDashboard: React.FC = () => {
           <div className="text-xs font-bold text-white mb-1">إجمالي الإيرادات</div>
           <div className="text-2xl font-black text-white">{formatCurrency(totalGrossRevenue)}</div>
           <p className="text-[11px] text-[#8C8C8C] mt-2">لعب: {formatCurrency(totalTimeRevenue)} • كافيه: {formatCurrency(totalCafeRevenue)}</p>
+          <p className="text-[11px] text-[#DEDEDE] mt-1">
+            مدفوع مقدم: <span className="font-bold">{formatCurrency(shiftTotals.advanceCollected)}</span>
+            {' '}• محصّل عند الإغلاق: <span className="font-bold">{formatCurrency(shiftTotals.collectedAtClose)}</span>
+          </p>
         </div>
 
         {/* Cafe Sales */}

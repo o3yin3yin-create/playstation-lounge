@@ -14,12 +14,13 @@ import {
   Trash2,
   Check,
   Gamepad2,
-  Sparkles
+  Sparkles,
+  Wallet
 } from 'lucide-react';
 import { Device, GameSession, PlayMode, SessionType } from '../../types';
 import { useLounge } from '../../context/LoungeContext';
 import { NumericInput } from '../shared/NumericInput';
-import { calculateSessionLiveStats, formatTimer, formatCurrency, formatMinutes } from '../../lib/calculations';
+import { calculateSessionLiveStats, formatTimer, formatCurrency, formatMinutes, sessionPriceAtOpen } from '../../lib/calculations';
 
 interface DeviceDetailsModalProps {
   device: Device;
@@ -50,6 +51,13 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
   const [sessionType, setSessionType] = useState<SessionType>('open');
   const [plannedMinutes, setPlannedMinutes] = useState<number>(60);
   const [customerName, setCustomerName] = useState<string>('');
+  // The customer may pay the whole session up front when it opens.
+  const [paidInAdvance, setPaidInAdvance] = useState<boolean>(false);
+  const advancePrice = sessionPriceAtOpen(
+    mode === 'single' ? device.hourlyRateSingle : device.hourlyRateMulti,
+    sessionType,
+    plannedMinutes
+  );
 
   // Settings tab inside details
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
@@ -84,6 +92,7 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
       sessionType,
       plannedMinutes: sessionType === 'fixed' ? plannedMinutes : undefined,
       customerName: customerName.trim() || undefined,
+      paidInAdvance: paidInAdvance ? advancePrice : undefined,
     });
     onClose();
   };
@@ -300,6 +309,20 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
                   <span>طلبات الكافيه ({session.orders.length} صنف):</span>
                   <span className="font-semibold text-white">{formatCurrency(stats.ordersCost)}</span>
                 </div>
+                {(session.paidInAdvance || 0) > 0 && (
+                  <>
+                    <div className="flex justify-between text-emerald-300">
+                      <span>مدفوع مقدم:</span>
+                      <span className="font-bold">{formatCurrency(session.paidInAdvance || 0)}</span>
+                    </div>
+                    <div className="flex justify-between text-[#DEDEDE]">
+                      <span>الباقي عند الإغلاق:</span>
+                      <span className="font-bold">
+                        {formatCurrency(Math.max(0, stats.grandTotal - (session.paidInAdvance || 0)))}
+                      </span>
+                    </div>
+                  </>
+                )}
                 <div className="flex justify-between text-sm font-bold text-white pt-2 border-t border-[#333333]/60">
                   <span>الإجمالي الحالي:</span>
                   <span className="text-white text-base">{formatCurrency(stats.grandTotal)}</span>
@@ -420,6 +443,29 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
                   </div>
                 </div>
               )}
+
+              <button
+                type="button"
+                onClick={() => setPaidInAdvance((v) => !v)}
+                className={`w-full p-3 rounded-2xl border text-start transition-all ${
+                  paidInAdvance
+                    ? 'bg-emerald-500/15 border-emerald-500/60 text-white'
+                    : 'bg-[#1A1A1A] border-[#333333] text-[#8C8C8C] hover:text-white'
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-bold flex items-center gap-1.5">
+                    <Wallet className="w-4 h-4" />
+                    مدفوع مقدم
+                  </span>
+                  <span className={`text-[11px] font-bold ${paidInAdvance ? 'text-emerald-300' : 'text-[#8C8C8C]'}`}>
+                    {paidInAdvance ? `اتحصّل ${formatCurrency(advancePrice)}` : 'اضغط لو العميل دفع قبل ما يبدأ'}
+                  </span>
+                </div>
+                <div className="text-[10px] text-[#8C8C8C] mt-1">
+                  المبلغ بيتحسب بسعر الجلسة كاملة، وبيتخصم من الحساب وقت الإغلاق.
+                </div>
+              </button>
 
               <div>
                 <label className="block text-xs text-[#8C8C8C] mb-1">اسم العميل (اختياري):</label>

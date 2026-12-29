@@ -1539,6 +1539,10 @@ class CentralLoungeStore {
           customerPhone: raw.customerPhone ? sanitizeText(raw.customerPhone, 20) : undefined,
           hourlyRate: sanitizeMoney(raw.hourlyRate, 0, 50_000),
           discount: sanitizeMoney(raw.discount, 0, 50_000),
+          paidInAdvance:
+            raw.paidInAdvance === undefined || raw.paidInAdvance === null
+              ? undefined
+              : sanitizeMoney(raw.paidInAdvance, 0, 50_000),
           orders,
         };
 

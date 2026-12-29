@@ -63,6 +63,8 @@ export interface GameSession {
   customerPhone?: string;
   status: 'active' | 'completed' | 'cancelled';
   hourlyRate: number; // rate applied for this session
+  /** Money the customer paid when the session was opened, before playing. */
+  paidInAdvance?: number;
   totalTimeMinutes?: number;
   totalTimeCost?: number;
   totalOrdersCost?: number;

@@ -142,6 +142,18 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ session, onClose }
                   <span>- {formatCurrency(discount)}</span>
                 </div>
               )}
+              {(session.paidInAdvance || 0) > 0 && (
+                <>
+                  <div className="flex justify-between text-emerald-700 font-bold">
+                    <span>مدفوع مقدم:</span>
+                    <span>- {formatCurrency(session.paidInAdvance || 0)}</span>
+                  </div>
+                  <div className="flex justify-between text-zinc-700 font-bold">
+                    <span>المطلوب دفعه الآن:</span>
+                    <span>{formatCurrency(Math.max(0, stats.grandTotal - (session.paidInAdvance || 0)))}</span>
+                  </div>
+                </>
+              )}
               <div className="flex justify-between text-sm font-black text-black border-t-2 border-dashed border-black pt-2">
                 <span>الإجمالي النهائي:</span>
                 <span>{formatCurrency(stats.grandTotal)}</span>
@@ -173,6 +185,19 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({ session, onClose }
                   <span className="text-xs text-[#8C8C8C]">ج.م</span>
                 </div>
               </div>
+
+              {(session.paidInAdvance || 0) > 0 && (
+                <div className="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/40 text-xs space-y-1">
+                  <div className="flex justify-between text-emerald-300 font-bold">
+                    <span>مدفوع مقدم (اتحصّل عند فتح الجلسة):</span>
+                    <span>{formatCurrency(session.paidInAdvance || 0)}</span>
+                  </div>
+                  <div className="flex justify-between text-white font-black">
+                    <span>الباقي المطلوب عند الإغلاق:</span>
+                    <span>{formatCurrency(Math.max(0, stats.grandTotal - (session.paidInAdvance || 0)))}</span>
+                  </div>
+                </div>
+              )}
 
               {/* Payment Method */}
               <div>

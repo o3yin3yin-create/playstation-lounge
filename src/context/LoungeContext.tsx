@@ -85,6 +85,8 @@ interface LoungeContextType {
     plannedMinutes?: number;
     customerName?: string;
     customerPhone?: string;
+    /** Full session price already collected when the session opens. */
+    paidInAdvance?: number;
   }) => void;
   
   endSession: (params: {
@@ -963,6 +965,7 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     plannedMinutes,
     customerName,
     customerPhone,
+    paidInAdvance,
   }: {
     deviceId: string;
     mode: PlayMode;
@@ -970,6 +973,8 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     plannedMinutes?: number;
     customerName?: string;
     customerPhone?: string;
+    /** Full session price already collected when the session opens. */
+    paidInAdvance?: number;
   }) => {
     const targetDevice = devices.find((d) => d.id === deviceId);
     if (!targetDevice) return;
@@ -997,6 +1002,7 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       customerPhone: sanitizePhone(customerPhone),
       status: 'active',
       hourlyRate: rate,
+      paidInAdvance: paidInAdvance && paidInAdvance > 0 ? sanitizeMoney(paidInAdvance, 0, 50_000) : undefined,
     };
 
     pendingCreateRef.current.sessions.add(newSession.id);
@@ -1036,6 +1042,7 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       totalTimeCost: totals.totalTimeCost,
       totalOrdersCost: totals.totalOrdersCost,
       grandTotal: totals.grandTotal,
+      paidInAdvance: totals.paidInAdvance || undefined,
       paymentMethod,
     };
 

@@ -198,12 +198,33 @@ export interface SessionTotals {
   totalOrdersCost: number;
   discount: number;
   grandTotal: number;
+  /** What was already collected when the session opened. */
+  paidInAdvance: number;
+  /** What is left to collect at the counter. */
+  balanceDue: number;
+}
+
+/**
+ * The price of a session when it is opened, which is what a customer pays in
+ * advance: the full booked time for a fixed session, one hour for an open one.
+ */
+export function sessionPriceAtOpen(
+  hourlyRate: number,
+  sessionType: 'open' | 'fixed',
+  plannedMinutes?: number
+): number {
+  const rate = Number(hourlyRate) || 0;
+  if (sessionType === 'fixed') {
+    const minutes = Math.max(10, Math.min(1440, Math.floor(plannedMinutes || 60)));
+    return Math.max(0, Math.round((rate * minutes) / 60));
+  }
+  return Math.max(0, Math.round(rate));
 }
 
 export function finalizeSessionTotals(
   session: Pick<
     GameSession,
-    'startTime' | 'endTime' | 'hourlyRate' | 'orders' | 'discount' | 'sessionType' | 'plannedMinutes'
+    'startTime' | 'endTime' | 'hourlyRate' | 'orders' | 'discount' | 'sessionType' | 'plannedMinutes' | 'paidInAdvance'
   >,
   settings: LoungeSettings = defaultLoungeSettings
 ): SessionTotals {
@@ -221,12 +242,18 @@ export function finalizeSessionTotals(
     ? Math.max(0, Math.min(Math.round(rawDiscount * 100) / 100, subtotal))
     : 0;
 
+  const grandTotal = Math.max(0, subtotal - safeDiscount);
+  const advance = Number(session.paidInAdvance);
+  const paidInAdvance = Number.isFinite(advance) ? Math.max(0, Math.min(Math.round(advance), grandTotal)) : 0;
+
   return {
     totalTimeMinutes: stats.exactMinutes,
     totalTimeCost,
     totalOrdersCost,
     discount: safeDiscount,
-    grandTotal: Math.max(0, subtotal - safeDiscount),
+    grandTotal,
+    paidInAdvance,
+    balanceDue: Math.max(0, grandTotal - paidInAdvance),
   };
 }
 
@@ -237,6 +264,10 @@ export function finalizeSessionTotals(
  * separately, and only cash expenses are subtracted from what should be there.
  */
 export interface ShiftTotals {
+  /** Collected before the session started (paid in advance). */
+  advanceCollected: number;
+  /** Collected at the counter when the session closed. */
+  collectedAtClose: number;
   cashRevenue: number;
   cardRevenue: number;
   vodafoneCashRevenue: number;
@@ -278,7 +309,18 @@ export function computeShiftTotals(
     .reduce((sum, e) => sum + Math.max(0, e.amount || 0), 0);
   const totalExpenses = shiftExpenses.reduce((sum, e) => sum + Math.max(0, e.amount || 0), 0);
 
+  const advanceCollected = closedInShift.reduce(
+    (sum, s) => sum + Math.max(0, Math.min(s.paidInAdvance || 0, s.grandTotal || 0)),
+    0
+  );
+  const collectedAtClose = closedInShift.reduce(
+    (sum, s) => sum + Math.max(0, (s.grandTotal || 0) - Math.max(0, Math.min(s.paidInAdvance || 0, s.grandTotal || 0))),
+    0
+  );
+
   return {
+    advanceCollected,
+    collectedAtClose,
     cashRevenue,
     cardRevenue,
     vodafoneCashRevenue,
