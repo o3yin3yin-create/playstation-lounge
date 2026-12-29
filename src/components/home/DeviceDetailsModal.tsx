@@ -39,7 +39,7 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
   onTransfer,
   onCheckout,
 }) => {
-  const { games, startSession, deleteDevice, updateDeviceRates, updateDeviceGames, settings } = useLounge();
+  const { games, startSession, deleteDevice, updateDeviceRates, updateDeviceGames, settings, recordPaidInAdvance } = useLounge();
 
   // Active session stats
   const [stats, setStats] = useState(() =>
@@ -309,6 +309,15 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
                   <span>طلبات الكافيه ({session.orders.length} صنف):</span>
                   <span className="font-semibold text-white">{formatCurrency(stats.ordersCost)}</span>
                 </div>
+                {(session.paidInAdvance || 0) === 0 && session.status === 'active' && (
+                  <button
+                    type="button"
+                    onClick={() => recordPaidInAdvance(session.id)}
+                    className="w-full mt-1 py-2 rounded-xl border border-emerald-500/40 bg-emerald-500/10 text-[11px] font-bold text-emerald-300 hover:bg-emerald-500/20 transition-colors"
+                  >
+                    العميل دفع مقدم — سجّل {formatCurrency(sessionPriceAtOpen(session.hourlyRate, session.sessionType, session.plannedMinutes))}
+                  </button>
+                )}
                 {(session.paidInAdvance || 0) > 0 && (
                   <>
                     <div className="flex justify-between text-emerald-300">
@@ -465,7 +474,9 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
                   </span>
                 </div>
                 <div className="text-[10px] text-[#8C8C8C] mt-1">
-                  المبلغ بيتحسب بسعر الجلسة كاملة، وبيتخصم من الحساب وقت الإغلاق.
+                  {sessionType === 'fixed'
+                    ? 'المبلغ بيتحسب بسعر الجلسة كاملة، وبيتخصم من الحساب وقت الإغلاق.'
+                    : 'المبلغ بيتحسب بسعر ساعة واحدة، وبيتخصم من الحساب وقت الإغلاق.'}
                 </div>
               </button>
 

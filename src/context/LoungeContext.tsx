@@ -35,7 +35,8 @@ import {
   defaultLoungeSettings, 
   defaultAuthSettings,
   finalizeSessionTotals,
-  computeShiftTotals
+  computeShiftTotals,
+  sessionPriceAtOpen
 } from '../lib/calculations';
 import {
   sanitizeMoney,
@@ -99,6 +100,8 @@ interface LoungeContextType {
   removeOrderFromSession: (sessionId: string, orderItemId: string) => void;
   
   transferSession: (sessionId: string, targetDeviceId: string) => void;
+  /** Records the deposit on a session that is already running. */
+  recordPaidInAdvance: (sessionId: string) => void;
   /** Adds minutes to a fixed session at the rate already locked on it. */
   extendSession: (sessionId: string, minutes: number) => void;
   
@@ -1232,6 +1235,24 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   };
 
 
+  /**
+   * The customer pays after sitting down, not only before.
+   *
+   * For an open session there is no booked total to collect, so the deposit is
+   * one hour at the rate the session was opened at; a booked session collects
+   * its full price. Same rule at close: the deposit is deducted, never refunded.
+   */
+  const recordPaidInAdvance = (sessionId: string) => {
+    setSessions((prev) =>
+      prev.map((s) => {
+        if (s.id !== sessionId || s.status !== 'active') return s;
+        if ((s.paidInAdvance || 0) > 0) return s;
+        const price = sessionPriceAtOpen(s.hourlyRate, s.sessionType, s.plannedMinutes);
+        return { ...s, paidInAdvance: sanitizeMoney(price, 0, 50_000) };
+      })
+    );
+  };
+
   const extendSession = (sessionId: string, minutes: number) => {
     const extra = Math.round(sanitizeMoney(minutes, 1, 600));
     setSessions((prev) =>
@@ -1766,6 +1787,7 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         addOrderToSession,
         removeOrderFromSession,
         transferSession,
+        recordPaidInAdvance,
         extendSession,
         quickCafeSale,
         addExpense,
