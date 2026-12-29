@@ -141,3 +141,10 @@ export async function GET(req: Request) {
     return NextResponse.json({ error: String((err as Error).message) }, { status: 500 });
   }
 }
+
+/**
+ * pg_cron calls this with an HTTP POST, so the same tick answers both methods.
+ */
+export async function POST(req: Request) {
+  return GET(req);
+}
