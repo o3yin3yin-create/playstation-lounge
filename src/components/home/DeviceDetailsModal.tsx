@@ -21,6 +21,7 @@ import { Device, GameSession, PlayMode, SessionType } from '../../types';
 import { useLounge } from '../../context/LoungeContext';
 import { NumericInput } from '../shared/NumericInput';
 import { calculateSessionLiveStats, formatTimer, formatCurrency, formatMinutes, sessionPriceAtOpen } from '../../lib/calculations';
+import { DurationWheel } from '../shared/DurationWheel';
 
 interface DeviceDetailsModalProps {
   device: Device;
@@ -450,23 +451,16 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
 
               {sessionType === 'fixed' && (
                 <div className="p-3 rounded-2xl bg-[#1A1A1A] border border-[#333333] space-y-2">
-                  <div className="text-[11px] text-[#8C8C8C] font-medium">اختيار المدة:</div>
-                  <div className="grid grid-cols-4 gap-1.5 text-xs">
-                    {[30, 60, 90, 120].map((mins) => (
-                      <button
-                        key={mins}
-                        type="button"
-                        onClick={() => setPlannedMinutes(mins)}
-                        className={`py-1.5 rounded-xl border font-medium ${
-                          plannedMinutes === mins
-                            ? 'bg-white text-black border-white'
-                            : 'bg-[#1F1F1F] border-[#333333] text-[#DEDEDE] hover:text-white'
-                        }`}
-                      >
-                        {mins}m
-                      </button>
-                    ))}
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] text-[#8C8C8C] font-medium">اختيار المدة:</span>
+                    <span className="text-[11px] font-bold text-white tabular-nums">
+                      {formatMinutes(plannedMinutes)} · {formatCurrency(advancePrice)}
+                    </span>
                   </div>
+                  <DurationWheel minutes={plannedMinutes} onChange={setPlannedMinutes} />
+                  {plannedMinutes < 10 && (
+                    <div className="text-[10px] font-bold text-amber-300">أقل مدة ١٠ دقايق.</div>
+                  )}
                 </div>
               )}
 
@@ -525,7 +519,8 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
 
               <button
                 type="submit"
-                className="w-full py-3.5 rounded-full bg-white hover:bg-[#E5E5E5] text-black text-xs font-bold flex items-center justify-center gap-2 shadow-lg shadow-black/30 transition-colors mt-2"
+                disabled={sessionType === 'fixed' && plannedMinutes < 10}
+                className="w-full py-3.5 rounded-full bg-white hover:bg-[#E5E5E5] text-black text-xs font-bold flex items-center justify-center gap-2 shadow-lg shadow-black/30 transition-colors mt-2 disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 <Play className="w-4 h-4 fill-white" />
                 <span>ابدأ الجلسة</span>
