@@ -61,3 +61,15 @@ describe('session billing', () => {
     expect(finalizeSessionTotals(session(60, 100, { discount: -50 }), settings).grandTotal).toBe(100);
   });
 });
+
+describe('a recovered bill with cafe money and no cafe lines', () => {
+  it('is recognised so the printed bill can name the cafe amount', async () => {
+    const { hasUnrecordedCafe } = await import('../src/lib/calculations');
+    expect(hasUnrecordedCafe({ orders: [], totalOrdersCost: 45 } as any)).toBe(true);
+    expect(hasUnrecordedCafe({ orders: undefined, totalOrdersCost: 45 } as any)).toBe(true);
+    expect(hasUnrecordedCafe({ orders: [], totalOrdersCost: 0 } as any)).toBe(false);
+    expect(
+      hasUnrecordedCafe({ orders: [{ id: 'o1', name: 'بيبسي', price: 20, quantity: 1 }], totalOrdersCost: 20 } as any)
+    ).toBe(false);
+  });
+});

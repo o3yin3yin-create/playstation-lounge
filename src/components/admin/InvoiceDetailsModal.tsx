@@ -17,7 +17,7 @@ import {
   Smartphone
 } from 'lucide-react';
 import { GameSession } from '../../types';
-import { formatCurrency, formatMinutes, formatPaymentMethod } from '../../lib/calculations';
+import { formatCurrency, formatMinutes, formatPaymentMethod, hasUnrecordedCafe } from '../../lib/calculations';
 
 interface InvoiceDetailsModalProps {
   session: GameSession;
@@ -122,6 +122,19 @@ export const InvoiceDetailsModal: React.FC<InvoiceDetailsModalProps> = ({ sessio
                 </>
               )}
             </div>
+
+            {/* Cafe money whose lines were never recorded (recovered bills). */}
+            {hasUnrecordedCafe(session) && (
+              <div className="border-b border-dashed border-zinc-300 pb-3 space-y-1.5 text-xs">
+                <div className="flex justify-between font-bold text-black">
+                  <span>كافيه:</span>
+                  <span>{formatCurrency(session.totalOrdersCost || 0)}</span>
+                </div>
+                <div className="text-[10px] text-zinc-500 leading-5">
+                  (بنود الكافيه مش مسجلة على الفاتورة دي — المبلغ محفوظ من سجل التدقيق)
+                </div>
+              </div>
+            )}
 
             {/* Cafe Items Breakdown */}
             {session.orders && session.orders.length > 0 && (

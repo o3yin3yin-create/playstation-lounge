@@ -205,6 +205,20 @@ export interface SessionTotals {
 }
 
 /**
+ * A bill that carries cafe money but no cafe lines.
+ *
+ * The bills recovered from the audit log after the December wipe have their
+ * cafe total and none of their items: the amount is real and the lines were
+ * never recorded. A printed bill has to say that, or the customer sees a total
+ * that its own lines do not add up to.
+ */
+export function hasUnrecordedCafe(
+  session: Pick<GameSession, 'orders' | 'totalOrdersCost'>
+): boolean {
+  return (Number(session.totalOrdersCost) || 0) > 0 && (!session.orders || session.orders.length === 0);
+}
+
+/**
  * The price of a session when it is opened, which is what a customer pays in
  * advance: the full booked time for a fixed session, one hour for an open one.
  */
