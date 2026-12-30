@@ -49,6 +49,20 @@ export const PushNotifications: React.FC = () => {
   const [note, setNote] = useState<string | null>(null);
   const [dismissed, setDismissed] = useState(false);
 
+  /** Hand the browser's subscription to the server. Idempotent. */
+  const saveToServer = useCallback(async (sub: PushSubscription) => {
+    try {
+      const res = await fetch('/api/push/subscribe', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...authHeaders() },
+        body: JSON.stringify({ subscription: sub.toJSON(), label: navigator.userAgent.slice(0, 80) }),
+      });
+      return res.ok;
+    } catch {
+      return false;
+    }
+  }, []);
+
   const register = useCallback(async () => {
     if (typeof window === 'undefined') return;
     if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
@@ -64,15 +78,26 @@ export const PushNotifications: React.FC = () => {
       await navigator.serviceWorker.ready;
       const existing = await reg.pushManager.getSubscription();
       if (existing && Notification.permission === 'granted') {
-        setEndpoint(existing.endpoint);
-        setState('on');
+        // The browser can hold a subscription the server has never seen (a row
+        // that was pruned, a phone set up before this device, a new endpoint
+        // after an iOS update). Saying "enabled" without saving it is what made
+        // the test button fail with nothing in the log, so the device is handed
+        // to the server again every time the app opens.
+        const saved = await saveToServer(existing);
+        if (saved) {
+          setEndpoint(existing.endpoint);
+          setState('on');
+        } else {
+          setState('off');
+          setNote('الجهاز مش مسجل على السيرفر. دوس «فعّل الإشعارات» تاني.');
+        }
         return;
       }
       setState(Notification.permission === 'denied' ? 'denied' : 'off');
     } catch {
       setState('error');
     }
-  }, []);
+  }, [saveToServer]);
 
   useEffect(() => {
     try {
@@ -107,12 +132,7 @@ export const PushNotifications: React.FC = () => {
           applicationServerKey: urlBase64ToUint8Array(keyJson.publicKey),
         }));
 
-      const save = await fetch('/api/push/subscribe', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', ...authHeaders() },
-        body: JSON.stringify({ subscription: sub.toJSON(), label: navigator.userAgent.slice(0, 80) }),
-      });
-      if (!save.ok) {
+      if (!(await saveToServer(sub))) {
         setState('error');
         setNote('السيرفر رفض التسجيل. سجّل دخول تاني وجرب.');
         return;
@@ -123,23 +143,56 @@ export const PushNotifications: React.FC = () => {
       setState('error');
       setNote('مش عارف أفعّل الإشعارات على الجهاز ده.');
     }
+  }, [saveToServer]);
+
+  const postTest = useCallback(async (target: string) => {
+    const res = await fetch('/api/push/test', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...authHeaders() },
+      body: JSON.stringify({ endpoint: target }),
+    });
+    const json = await res.json().catch(() => null);
+    return { res, json };
   }, []);
 
   const sendTest = useCallback(async () => {
     if (!endpoint) return;
     setNote('بنبعت إشعار تجريبي…');
     try {
-      const res = await fetch('/api/push/test', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', ...authHeaders() },
-        body: JSON.stringify({ endpoint }),
-      });
-      const json = await res.json();
-      setNote(json?.ok ? 'الإشعار التجريبي اتبعت — استنى ثانية.' : 'الإرسال فشل. جرب تقفل الإشعارات وتفعّلها تاني.');
+      const { res, json } = await postTest(endpoint);
+      if (json?.ok) {
+        setNote('الإشعار التجريبي اتبعت — استنى ثانية.');
+        return;
+      }
+      if (json?.reason === 'vapid-missing') {
+        setNote('مفتاح الإشعارات مش متظبط على السيرفر.');
+        return;
+      }
+      if (json?.reason === 'not-subscribed' || json?.reason === 'expired') {
+        // The server has no live row for this device. Register it again and
+        // send once more, so the button fixes itself instead of asking the
+        // cashier to toggle notifications off and on.
+        setNote('الجهاز مش مسجل على السيرفر — بنسجله ونبعت تاني…');
+        const reg = await navigator.serviceWorker.ready;
+        const sub = await reg.pushManager.getSubscription();
+        if (sub && (await saveToServer(sub))) {
+          setEndpoint(sub.endpoint);
+          const retry = await postTest(sub.endpoint);
+          setNote(retry.json?.ok ? 'الإشعار التجريبي اتبعت — استنى ثانية.' : 'لسه فشل. قوللي وهبص في سجل الإشعارات.');
+        } else {
+          setNote('مش عارف أسجل الجهاز. سجّل دخول تاني وجرب.');
+        }
+        return;
+      }
+      if (!res.ok) {
+        setNote(res.status === 401 ? 'سجّل دخول تاني وجرب.' : 'الإرسال فشل.');
+        return;
+      }
+      setNote('الإرسال فشل.');
     } catch {
       setNote('الإرسال فشل.');
     }
-  }, [endpoint]);
+  }, [endpoint, postTest, saveToServer]);
 
   const dismiss = () => {
     try {

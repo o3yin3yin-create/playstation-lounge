@@ -71,11 +71,38 @@ export async function sendToAll(payload: PushPayload): Promise<{ sent: number; r
   return { sent, removed, total: subs.length, skipped: false };
 }
 
-export async function sendToEndpoint(endpoint: string, payload: PushPayload) {
-  if (!configured()) return { ok: false, reason: 'VAPID keys are not set' as const };
+export type TestFailure =
+  | 'vapid-missing'
+  | 'not-subscribed'
+  | 'expired'
+  | 'send-failed';
+
+/**
+ * One push to one device, with the reason kept.
+ *
+ * Every failure used to leave the phone with a generic "try turning it off and
+ * on", and two of them left no trace on the server at all. Each one now says
+ * what happened and lands in the push log, so a device that cannot receive can
+ * be diagnosed instead of guessed at.
+ */
+export async function sendToEndpoint(
+  endpoint: string,
+  payload: PushPayload
+): Promise<{ ok: boolean; status?: number; reason?: TestFailure }> {
+  if (!configured()) {
+    await logEvent('push-test-failed', payload.sessionId || null, 'reason=vapid-missing');
+    return { ok: false, reason: 'vapid-missing' as const };
+  }
   const subs = await listSubscriptions();
   const sub = subs.find((s) => s.endpoint === endpoint);
-  if (!sub) return { ok: false, reason: 'not-subscribed' as const };
+  if (!sub) {
+    await logEvent(
+      'push-test-failed',
+      payload.sessionId || null,
+      `reason=not-subscribed endpoint=${endpoint.slice(0, 40)}`
+    );
+    return { ok: false, reason: 'not-subscribed' as const };
+  }
   try {
     const res = await webpush.sendNotification(
       { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
@@ -86,8 +113,13 @@ export async function sendToEndpoint(endpoint: string, payload: PushPayload) {
     return { ok: true, status: res?.statusCode || 201 };
   } catch (err) {
     const status = (err as { statusCode?: number }).statusCode;
-    if (status === 404 || status === 410) await dropSubscriptionById(sub.id);
-    await logEvent('push-test-failed', payload.sessionId || null, String(status || (err as Error).message));
-    return { ok: false, reason: 'send-failed' as const, status };
+    const expired = status === 404 || status === 410;
+    if (expired) await dropSubscriptionById(sub.id);
+    await logEvent(
+      'push-test-failed',
+      payload.sessionId || null,
+      `reason=${expired ? 'expired' : 'send-failed'} status=${status || '-'} ${String((err as Error).message || '')}`.slice(0, 200)
+    );
+    return { ok: false, reason: expired ? ('expired' as const) : ('send-failed' as const), status };
   }
 }
