@@ -192,6 +192,23 @@ const AUTH_TOKEN_KEY = 'clash_auth_token';
 const AUTH_ROLE_KEY = 'clash_auth_role';
 
 /**
+ * The token this device signs in with, sent on every state read too.
+ *
+ * A read without it is answered for a guest: the shop without its money, its
+ * orders or its customer names. Caching that copy is how a closed bill used to
+ * get erased on the next write, so the read now says who is asking.
+ */
+function authHeaders(): Record<string, string> | undefined {
+  if (typeof window === 'undefined') return undefined;
+  try {
+    const token = localStorage.getItem(AUTH_TOKEN_KEY);
+    return token ? { Authorization: `Bearer ${token}` } : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
  * Drop every cached copy of the lounge state from this browser. Used right
  * after an IT reset so the next load cannot show the deleted numbers again.
  */
@@ -447,7 +464,11 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   /** Pull the current state from the server right now (used after a refusal). */
   const resyncFromServer = useCallback(async () => {
     try {
-      const res = await fetch('/api/lounge', { credentials: 'include', cache: 'no-store' });
+      const res = await fetch('/api/lounge', {
+        credentials: 'include',
+        cache: 'no-store',
+        headers: authHeaders(),
+      });
       if (!res.ok) return;
       const data = await res.json().catch(() => null);
       if (data) applyServerStateRef.current(data);
@@ -866,7 +887,12 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     // only a fallback for a shop that is really offline.
     const bootController = new AbortController();
     const bootTimeout = setTimeout(() => bootController.abort(), 8000);
-    fetch('/api/lounge', { credentials: 'include', cache: 'no-store', signal: bootController.signal })
+    fetch('/api/lounge', {
+      credentials: 'include',
+      cache: 'no-store',
+      signal: bootController.signal,
+      headers: authHeaders(),
+    })
       .then((res) => res.json())
       .then((data) => {
         applyServerStateRef.current(data);
@@ -893,7 +919,7 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     // moved. Nothing runs while the tab is hidden: a backgrounded phone must not
     // keep the shop's function alive all night.
     const pullState = () =>
-      fetch('/api/lounge', { credentials: 'include', cache: 'no-store' })
+      fetch('/api/lounge', { credentials: 'include', cache: 'no-store', headers: authHeaders() })
         .then((res) => res.json())
         .then((data) => {
           applyServerStateRef.current(data);

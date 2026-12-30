@@ -227,6 +227,59 @@ export function dropCollectionWipes(base: LoungeServerState, merged: LoungeServe
 }
 
 /**
+ * The browser describes a session; it never owns an invoice.
+ *
+ * A device that read the shop as a guest (no money fields, no orders, no
+ * customer name) and then wrote its copy back erased every closed bill in the
+ * shop: the patch carried the whole sessions array, and the merge took it as
+ * the truth. So a closed session's figures always come from the server's own
+ * copy, and a session this write closes has its totals computed here.
+ */
+export function protectBookedInvoices(
+  base: LoungeServerState,
+  merged: LoungeServerState,
+  settings: LoungeSettings = defaultLoungeSettings
+): string[] {
+  const known = new Map<string, GameSession>((base.sessions || []).map((s) => [s.id, s]));
+  const kept: string[] = [];
+
+  merged.sessions = (merged.sessions || []).map((session) => {
+    const previous = known.get(session.id);
+
+    if (previous && previous.status === 'completed') {
+      // History is written once. Nothing an arriving payload says about a
+      // closed bill is taken: not the totals, not the orders, not the payer.
+      kept.push(session.id);
+      return {
+        ...session,
+        status: 'completed' as const,
+        endTime: previous.endTime,
+        totalTimeMinutes: previous.totalTimeMinutes,
+        totalTimeCost: previous.totalTimeCost,
+        totalOrdersCost: previous.totalOrdersCost,
+        grandTotal: previous.grandTotal,
+        paymentMethod: previous.paymentMethod,
+        discount: previous.discount,
+        orders: previous.orders,
+        customerName: previous.customerName,
+        customerPhone: previous.customerPhone,
+        paidInAdvance: previous.paidInAdvance,
+      };
+    }
+
+    if (session.status === 'completed' && session.endTime) {
+      // A bill closed by this write is priced by the server, the same way the
+      // cashier's device prices it, instead of on the payload's word.
+      return { ...session, ...finalizeSessionTotals(session, settings) };
+    }
+
+    return session;
+  });
+
+  return kept;
+}
+
+/**
  * A browser whose reset epoch is behind the server's is holding rows that a
  * reset already deleted. Its writes must not be merged, or the wipe comes back.
  */
@@ -1069,6 +1122,12 @@ class CentralLoungeStore {
     merged.version = (base.version || 0) + 1;
     merged.auth = base.auth;
     dropCollectionWipes(base, merged);
+    // The payload may have been built from a guest copy of the shop, which
+    // carries no money. Closed bills are kept exactly as the server has them.
+    const keptInvoices = protectBookedInvoices(base, merged, base.settings || defaultLoungeSettings);
+    if (keptInvoices.length > 0) {
+      console.log(`[Patch] kept the recorded figures of ${keptInvoices.length} closed invoices.`);
+    }
 
     // Retention runs on every write path, not only the legacy full-state one:
     // records past the window move to lounge_archives first and are pruned
