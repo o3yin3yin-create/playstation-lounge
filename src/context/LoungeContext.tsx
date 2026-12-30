@@ -1,6 +1,7 @@
 'use client';
 
-import React, { createContext, useContext, useState, useEffect, useRef, useCallback } from 'react';
+import React, { createContext, useContext, useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import { usePathname } from 'next/navigation';
 import {
   Device,
   Game,
@@ -188,6 +189,19 @@ function sameAsSynced(payload: any, synced: any): boolean {
 const STORAGE_KEY = 'playstation_lounge_state_prod_v1';
 const COMPLETED_SESSIONS_KEY = 'clash_locally_completed_sessions_v1';
 const RESET_EPOCH_KEY = 'clash_reset_epoch_v1';
+
+/**
+ * The customer screens keep their own copies.
+ *
+ * They are the same origin as the till, so sharing one storage key meant a
+ * player screen and the cashier app overwrote each other's state: the guest
+ * copy (no money, no orders, no names) landed where the till reads from, and
+ * the next write put it on the server. Separate keys, and the customer view
+ * never writes at all.
+ */
+const CUSTOMER_STORAGE_KEY = 'clash_customer_view_v1';
+const CUSTOMER_COMPLETED_KEY = 'clash_customer_completed_v1';
+const CUSTOMER_EPOCH_KEY = 'clash_customer_epoch_v1';
 const AUTH_TOKEN_KEY = 'clash_auth_token';
 const AUTH_ROLE_KEY = 'clash_auth_role';
 
@@ -221,6 +235,17 @@ export function clearLocalLoungeCache() {
 }
 
 export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const pathname = usePathname();
+  /** The player-facing screens: read-only, guest data, their own storage. */
+  const isCustomerView = !!pathname && pathname.startsWith('/customer');
+  const keys = useMemo(
+    () =>
+      isCustomerView
+        ? { state: CUSTOMER_STORAGE_KEY, completed: CUSTOMER_COMPLETED_KEY, epoch: CUSTOMER_EPOCH_KEY }
+        : { state: STORAGE_KEY, completed: COMPLETED_SESSIONS_KEY, epoch: RESET_EPOCH_KEY },
+    [isCustomerView]
+  );
+
   const [devices, setDevices] = useState<Device[]>(initialDevices);
   const [games, setGames] = useState<Game[]>(initialGames);
   const [menuItems, setMenuItems] = useState<MenuItem[]>(initialMenuItems);
@@ -290,7 +315,7 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
     // Read stored completed sessions set to prevent resurrection of closed sessions
     try {
-      const savedCompleted = localStorage.getItem(COMPLETED_SESSIONS_KEY);
+      const savedCompleted = localStorage.getItem(keys.completed);
       if (savedCompleted) {
         const ids: string[] = JSON.parse(savedCompleted);
         if (Array.isArray(ids)) {
@@ -301,7 +326,7 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
     // Read cached state immediately
     try {
-      const cached = localStorage.getItem(STORAGE_KEY);
+      const cached = localStorage.getItem(keys.state);
       if (cached) {
         const parsed = JSON.parse(cached);
         if (parsed && typeof parsed === 'object') {
@@ -350,7 +375,7 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
     // Read the reset epoch this browser last saw
     try {
-      const savedEpoch = Number(localStorage.getItem(RESET_EPOCH_KEY) || '0');
+      const savedEpoch = Number(localStorage.getItem(keys.epoch) || '0');
       if (Number.isFinite(savedEpoch) && savedEpoch > 0) resetEpochRef.current = savedEpoch;
     } catch {}
 
@@ -467,7 +492,7 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       const res = await fetch('/api/lounge', {
         credentials: 'include',
         cache: 'no-store',
-        headers: authHeaders(),
+        headers: isCustomerView ? undefined : authHeaders(),
       });
       if (!res.ok) return;
       const data = await res.json().catch(() => null);
@@ -476,6 +501,8 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   }, []);
 
   const pushToServer = useCallback(async (customPayload?: any) => {
+    // A customer screen shows the shop; it never changes it.
+    if (isCustomerView) return;
     const payload = customPayload || getCurrentPayload();
     if (!navigator.onLine) {
       setSyncStatus('offline');
@@ -648,12 +675,12 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     if (incomingEpoch > resetEpochRef.current || isFirstSnapshot) {
       resetEpochRef.current = Math.max(resetEpochRef.current, incomingEpoch);
       try {
-        localStorage.setItem(RESET_EPOCH_KEY, String(incomingEpoch));
+        localStorage.setItem(keys.epoch, String(incomingEpoch));
       } catch {}
 
       completedSessionsRef.current.clear();
       try {
-        localStorage.removeItem(COMPLETED_SESSIONS_KEY);
+        localStorage.removeItem(keys.completed);
       } catch {}
 
       isIncomingUpdate.current = true;
@@ -694,7 +721,7 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       hasPendingChangesRef.current = false;
       try {
         localStorage.setItem(
-          STORAGE_KEY,
+          keys.state,
           JSON.stringify({ ...freshPayload, _updatedAt: Date.now() })
         );
       } catch {}
@@ -862,7 +889,7 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         auth: undefined,
         _updatedAt: Date.now(),
       };
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(mergedPayload));
+      localStorage.setItem(keys.state, JSON.stringify(mergedPayload));
     } catch {}
   }, [authSettings, currentShift, customers, expenses, games, maintenance, menuItems, settings, tournaments]);
 
@@ -899,7 +926,7 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       credentials: 'include',
       cache: 'no-store',
       signal: bootController.signal,
-      headers: authHeaders(),
+      headers: isCustomerView ? undefined : authHeaders(),
     })
       .then((res) => res.json())
       .then((data) => {
@@ -927,7 +954,11 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     // moved. Nothing runs while the tab is hidden: a backgrounded phone must not
     // keep the shop's function alive all night.
     const pullState = () =>
-      fetch('/api/lounge', { credentials: 'include', cache: 'no-store', headers: authHeaders() })
+      fetch('/api/lounge', {
+        credentials: 'include',
+        cache: 'no-store',
+        headers: isCustomerView ? undefined : authHeaders(),
+      })
         .then((res) => res.json())
         .then((data) => {
           applyServerStateRef.current(data);
@@ -949,7 +980,7 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
     const checkVersion = () => {
       if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
-      const token = localStorage.getItem(AUTH_TOKEN_KEY);
+      const token = isCustomerView ? null : localStorage.getItem(AUTH_TOKEN_KEY);
       fetch('/api/lounge/version', {
         credentials: 'include',
         cache: 'no-store',
@@ -1031,7 +1062,7 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
     // 1. Synchronous disk write to localStorage (Guaranteed 0ms offline safety)
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      localStorage.setItem(keys.state, JSON.stringify(payload));
     } catch {}
 
     // 2. Broadcast to other open tabs
@@ -1152,7 +1183,7 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     completedSessionsRef.current.add(sessionId);
     try {
       localStorage.setItem(
-        COMPLETED_SESSIONS_KEY,
+        keys.completed,
         JSON.stringify(Array.from(completedSessionsRef.current))
       );
     } catch {}

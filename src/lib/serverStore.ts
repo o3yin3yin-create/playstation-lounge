@@ -645,20 +645,27 @@ function normalizeCredentials(stored: any): AuthSettings {
  * Guests (the customer-facing screens) get the venue status, not the books:
  * no customer names or phone numbers, no expenses, no cashier details.
  */
-function scrubForGuest(state: LoungeServerState): LoungeServerState {
+export function scrubForGuest(state: LoungeServerState): LoungeServerState {
   return {
     ...state,
-    sessions: (state.sessions || []).map((s) => ({
-      ...s,
-      orders: [],
-      discount: 0,
-      customerName: undefined,
-      customerPhone: undefined,
-      totalTimeCost: undefined,
-      totalOrdersCost: undefined,
-      grandTotal: undefined,
-      paymentMethod: undefined,
-    })),
+    // The customer screen needs the floor, not the books: which console is busy
+    // and for how long. No closed bill and no total ever leaves the server for a
+    // guest, and a running session goes out with no rate and no order lines.
+    sessions: (state.sessions || [])
+      .filter((s) => s.status === 'active')
+      .map((s) => ({
+        id: s.id,
+        deviceId: s.deviceId,
+        deviceName: s.deviceName,
+        status: 'active' as const,
+        startTime: s.startTime,
+        sessionType: s.sessionType,
+        plannedMinutes: s.plannedMinutes,
+        mode: s.mode,
+        hourlyRate: 0,
+        discount: 0,
+        orders: [] as SessionOrderItem[],
+      })) as GameSession[],
     expenses: [],
     customers: [],
     maintenance: [],

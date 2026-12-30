@@ -133,3 +133,37 @@ describe('a closed invoice is never rewritten by a patch', () => {
     expect(merged.sessions).toHaveLength(0);
   });
 });
+
+describe('what a customer screen is allowed to see', () => {
+  it('sends no closed bill and no money, only what is running', async () => {
+    const { scrubForGuest } = await import('../src/lib/serverStore');
+    const active = closedSession({
+      id: 'sess-active',
+      status: 'active',
+      endTime: undefined,
+      grandTotal: undefined,
+      totalTimeCost: undefined,
+      totalOrdersCost: undefined,
+      paidInAdvance: 20,
+    });
+    const base = state([closedSession(), active]);
+    base.expenses = [{ id: 'exp-1', title: 'إيجار', amount: 5000, date: '2026-12-29', category: 'rent' }] as any;
+    base.customers = [{ id: 'c1', name: 'مصطفي', phone: '01000000000', points: 10 }] as any;
+
+    const guest = scrubForGuest(base);
+
+    expect(guest.sessions).toHaveLength(1);
+    const [running] = guest.sessions;
+    expect(running.id).toBe('sess-active');
+    expect(running.status).toBe('active');
+    expect(running.grandTotal).toBeUndefined();
+    expect(running.totalTimeCost).toBeUndefined();
+    expect(running.hourlyRate).toBe(0);
+    expect(running.orders).toEqual([]);
+    expect(running.customerName).toBeUndefined();
+    expect(running.customerPhone).toBeUndefined();
+    expect(guest.expenses).toEqual([]);
+    expect(guest.customers).toEqual([]);
+    expect(guest.auth).toEqual({ adminPassword: '', itPassword: '' });
+  });
+});
