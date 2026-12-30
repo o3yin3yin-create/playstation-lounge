@@ -54,11 +54,17 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
   const [customerName, setCustomerName] = useState<string>('');
   // The customer may pay the whole session up front when it opens.
   const [paidInAdvance, setPaidInAdvance] = useState<boolean>(false);
-  const advancePrice = sessionPriceAtOpen(
-    mode === 'single' ? device.hourlyRateSingle : device.hourlyRateMulti,
-    sessionType,
-    plannedMinutes
-  );
+  // Ten minutes is the shortest session the shop sells, and a fixed session
+  // shorter than that has no price to show: sessionPriceAtOpen would fall back
+  // to a full hour, which reads like a wrong number on the screen.
+  const durationValid = sessionType !== 'fixed' || plannedMinutes >= 10;
+  const advancePrice = durationValid
+    ? sessionPriceAtOpen(
+        mode === 'single' ? device.hourlyRateSingle : device.hourlyRateMulti,
+        sessionType,
+        plannedMinutes
+      )
+    : 0;
 
   // Settings tab inside details
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
@@ -454,7 +460,9 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-[11px] text-[#8C8C8C] font-medium">اختيار المدة:</span>
                     <span className="text-[11px] font-bold text-white tabular-nums">
-                      {formatMinutes(plannedMinutes)} · {formatCurrency(advancePrice)}
+                      {plannedMinutes >= 10
+                        ? `${formatMinutes(plannedMinutes)} · ${formatCurrency(advancePrice)}`
+                        : 'اختار المدة'}
                     </span>
                   </div>
                   <DurationWheel minutes={plannedMinutes} onChange={setPlannedMinutes} />
@@ -519,7 +527,7 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
 
               <button
                 type="submit"
-                disabled={sessionType === 'fixed' && plannedMinutes < 10}
+                disabled={!durationValid}
                 className="w-full py-3.5 rounded-full bg-white hover:bg-[#E5E5E5] text-black text-xs font-bold flex items-center justify-center gap-2 shadow-lg shadow-black/30 transition-colors mt-2 disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 <Play className="w-4 h-4 fill-white" />
