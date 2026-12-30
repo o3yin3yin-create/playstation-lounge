@@ -560,7 +560,7 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
           hasPendingChangesRef.current = false;
           if (data.state) applyServerStateRef.current(data.state);
           setSyncWarning(
-            'حد تاني حفظ نسخة أحدث على السيرفر، فآخر تعديل من الجهاز ده ما اتحفظش. البيانات اتحدّثت للنسخة الأحدث — راجع التغيير وكرره.'
+            'حد تاني حفظ قبلك، فآخر تعديل من الجهاز ده ما اتحفظش. التعديل اللي بعده بيمشي عادي.'
           );
           setSyncStatus('synced');
           return;
@@ -593,6 +593,14 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       setSyncStatus('offline');
     }
   }, [getCurrentPayload, buildPatch, resyncFromServer]);
+
+  // A refusal is worth a glance, not a permanent bar across the till: the note
+  // clears itself, and the cashier can dismiss it sooner.
+  useEffect(() => {
+    if (!syncWarning) return;
+    const timer = setTimeout(() => setSyncWarning(null), 12000);
+    return () => clearTimeout(timer);
+  }, [syncWarning]);
 
   // 6. Debounced Push Worker (Batches multiple quick local mutations)
   const debouncedPushToServer = useCallback((customPayload?: any) => {
@@ -1847,14 +1855,15 @@ export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
       {syncWarning && (
         <div
-          className="fixed inset-x-0 top-0 z-[10000] flex items-start gap-2 bg-amber-400 px-3 py-2 text-sm font-semibold text-black shadow-lg"
+          className="fixed inset-x-2 top-2 z-[10000] flex items-start gap-2 rounded-2xl border border-amber-300/40 bg-[#2A1F08] px-3 py-2 text-[12px] font-semibold text-amber-100 shadow-lg"
           dir="rtl"
+          role="status"
         >
           <span className="flex-1 leading-6">{syncWarning}</span>
           <button
             type="button"
             onClick={() => setSyncWarning(null)}
-            className="shrink-0 rounded bg-black/10 px-2 py-1 text-xs"
+            className="shrink-0 rounded-lg border border-amber-300/30 px-2 py-1 text-[11px] text-amber-100"
           >
             تمام
           </button>
