@@ -48,7 +48,6 @@ export function buildNavItems(pathname: string): { items: NavItem[]; isAdminRout
       { href: '/customer/games', title: 'تصفح الألعاب', short: 'الألعاب', icon: Gamepad2, active: pathname === '/customer/games' },
       { href: '/customer/menu', title: 'منيو الكافيه', short: 'المنيو', icon: Coffee, active: pathname === '/customer/menu' },
       { href: '/customer/tournaments', title: 'البطولات', short: 'البطولات', icon: Trophy, active: pathname === '/customer/tournaments' },
-      { href: '/admin', title: 'دخول الموظفين', short: 'الموظفين', icon: ArrowLeftRight, active: false, switchView: true },
     ],
   };
 }

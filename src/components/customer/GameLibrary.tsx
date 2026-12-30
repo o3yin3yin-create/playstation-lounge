@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { Search, Users } from 'lucide-react';
 import { useLounge } from '../../context/LoungeContext';
 import { formatGameCount } from '../../lib/calculations';
+import { CustomerLogo } from './CustomerLogo';
 
 export const GameLibrary: React.FC = () => {
   const { games, devices } = useLounge();
@@ -19,9 +20,7 @@ export const GameLibrary: React.FC = () => {
       <div dir="ltr" className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#333333]/60">
         <div dir="ltr" className="text-left">
           <div className="flex items-baseline gap-2">
-            <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white flex items-baseline">
-              <span dir="ltr" className="inline-block">Clash<span className="text-white">.</span></span>
-            </h1>
+            <CustomerLogo />
             <span className="text-xs font-bold text-[#8C8C8C] uppercase tracking-wider">مكتبة الألعاب</span>
           </div>
           <p className="text-xs text-[#8C8C8C] mt-1">

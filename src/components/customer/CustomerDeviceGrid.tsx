@@ -5,6 +5,7 @@ import { Clock, Gamepad2, X } from 'lucide-react';
 import { useLounge } from '../../context/LoungeContext';
 import { calculateSessionLiveStats, formatMinutes } from '../../lib/calculations';
 import { Device } from '../../types';
+import { CustomerLogo } from './CustomerLogo';
 
 export const CustomerDeviceGrid: React.FC = () => {
   const { devices, sessions, games, settings } = useLounge();
@@ -34,9 +35,7 @@ export const CustomerDeviceGrid: React.FC = () => {
       
       {/* Top Header Bar: Big bold "Clash." in white with orange dot */}
       <div dir="ltr" className="flex items-center justify-between px-2 py-1">
-        <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-white select-none flex items-baseline">
-          <span dir="ltr" className="inline-block">Clash<span className="text-white ms-0.5">.</span></span>
-        </h1>
+        <CustomerLogo size="lg" />
       </div>
 
       {/* Outer Curved Container matching Admin Screen */}

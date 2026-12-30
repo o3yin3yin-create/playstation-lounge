@@ -237,7 +237,7 @@ export function clearLocalLoungeCache() {
 export const LoungeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const pathname = usePathname();
   /** The player-facing screens: read-only, guest data, their own storage. */
-  const isCustomerView = !!pathname && pathname.startsWith('/customer');
+  const isCustomerView = !!pathname && (pathname === '/' || pathname.startsWith('/customer'));
   const keys = useMemo(
     () =>
       isCustomerView
