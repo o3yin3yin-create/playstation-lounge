@@ -309,6 +309,21 @@ export const DeviceDetailsModal: React.FC<DeviceDetailsModalProps> = ({
                   <span>طلبات الكافيه ({session.orders.length} صنف):</span>
                   <span className="font-semibold text-white">{formatCurrency(stats.ordersCost)}</span>
                 </div>
+                {/* The count and the total were the only thing here: the cashier
+                    could see 20 ج.م of cafe and not what it was. */}
+                {session.orders.length > 0 && (
+                  <ul className="space-y-1 rounded-xl bg-black/20 px-2.5 py-2">
+                    {session.orders.map((order) => (
+                      <li key={order.id} className="flex justify-between text-[11px] text-[#B4B4B4]">
+                        <span>
+                          {order.name}
+                          <span className="text-[#8C8C8C]"> ×{order.quantity}</span>
+                        </span>
+                        <span className="text-[#DEDEDE]">{formatCurrency(order.price * order.quantity)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
                 {(session.paidInAdvance || 0) === 0 && session.status === 'active' && (
                   <button
                     type="button"
