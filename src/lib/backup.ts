@@ -67,11 +67,12 @@ export function cairoDay(at: Date = new Date()): string {
   return parts;
 }
 
-/** The days that fall outside the window and should be deleted from the repo. */
+/** The days that fall outside the window and should be deleted. */
 export function expiredBackups(fileNames: string[], today: string, keep = KEEP_DAYS): string[] {
   const cutoff = new Date(`${today}T00:00:00Z`).getTime() - (keep - 1) * 86_400_000;
   return fileNames.filter((name) => {
-    const match = /^(\d{4}-\d{2}-\d{2})\.json$/.exec(name);
+    // Daily files, and the safety copies taken before a restore.
+    const match = /^(?:pre-restore-)?(\d{4}-\d{2}-\d{2})[T.]/.exec(name) || /^(\d{4}-\d{2}-\d{2})\.json$/.exec(name);
     if (!match) return false;
     return new Date(`${match[1]}T00:00:00Z`).getTime() < cutoff;
   });

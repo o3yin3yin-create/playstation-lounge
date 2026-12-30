@@ -41,5 +41,8 @@ describe('the nightly snapshot', () => {
     const names = ['2026-12-30.json', '2026-12-01.json', '2026-11-30.json', 'notes.txt', '2026-11-01.json'];
     expect(expiredBackups(names, '2026-12-30')).toEqual(['2026-11-30.json', '2026-11-01.json']);
     expect(expiredBackups(['2026-12-01.json'], '2026-12-30')).toEqual([]);
+    expect(
+      expiredBackups(['pre-restore-2026-11-20T10-00-00-000Z.json', 'pre-restore-2026-12-29T10-00-00-000Z.json'], '2026-12-30')
+    ).toEqual(['pre-restore-2026-11-20T10-00-00-000Z.json']);
   });
 });
