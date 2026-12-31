@@ -21,6 +21,15 @@ function authorized(req: Request) {
 }
 
 export async function GET(req: Request) {
+  return run(req);
+}
+
+/** pg_cron calls this with net.http_post, so the tick answers to POST too. */
+export async function POST(req: Request) {
+  return run(req);
+}
+
+async function run(req: Request) {
   if (!authorized(req)) {
     return NextResponse.json({ ok: false, error: 'Unauthorized' }, { status: 401 });
   }
